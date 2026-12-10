@@ -461,7 +461,8 @@
       affiliateLink.href = affUrl;
       affiliateLink.textContent = cfg.AFFILIATE_CTA_TEXT || "Compare lower-fee platform";
 
-      var altName = cfg.AFFILIATE_COMPARE_NAME || "Payhip Free";
+      var altName = cfg.AFFILIATE_COMPARE_NAME || "Systeme.io Free";
+      var altLabel = cfg.AFFILIATE_COMPARE_LABEL || "0% platform fee";
       if (!result.error && result.grossPrice > 0) {
         var cmp = calculateComparisonSavings(result.grossPrice, result.totalFee, cfg);
         if (cmp.savingsPerSale > 0.009) {
@@ -472,18 +473,24 @@
             formatMoney(cmp.savingsPer100, state.currency) +
             " per 100 sales) with " +
             altName +
-            " (5% fee vs. current fees).";
+            " (" +
+            altLabel +
+            " vs. current fees).";
         } else {
           affiliateHeadline.textContent =
             "Selling digital downloads with $0/month fixed cost? Compare " +
             altName +
-            " (5% platform fee + standard processing).";
+            " (" +
+            altLabel +
+            " + standard processing).";
         }
       } else {
         affiliateHeadline.textContent =
           "Cut platform fees on digital downloads with " +
           altName +
-          " ($0/month, 5% transaction fee).";
+          " ($0/month, " +
+          altLabel +
+          ").";
       }
 
       affiliateBox.hidden = false;
