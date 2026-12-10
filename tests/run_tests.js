@@ -403,6 +403,37 @@ assertEq(PI.detectLang(null), "en", "Subpages default to English");
 assertEq(PI.detectLang("ja"), "ja", "Subpages honor ?lang=ja");
 assertEq(PI.detectLang("fr"), "fr", "Subpages honor ?lang=fr");
 
+// 20. Major Marketplaces & EC (Mercari, Yahoo, Rakuma, minne, STORES, note, eBay, Etsy, Amazon, Shopify, Poshmark, Depop, Shopee, Coupang, Noon)
+var marketIds = [
+  "mercari_jp", "yahoo_fleamarket_jp", "yahoo_auctions_jp", "rakuma_jp", "minne_jp",
+  "stores_jp", "note_jp", "amazon_jp", "ebay", "etsy", "amazon_global", "shopify_basic",
+  "poshmark", "depop_grailed", "shopee_sea", "coupang_kr", "noon_ae"
+];
+for (var mi = 0; mi < marketIds.length; mi++) {
+  var mid = marketIds[mi];
+  var mp = E.PRESETS[mid];
+  assert(Boolean(mp), "Marketplace preset exists: " + mid);
+  var mfs = E.buildFeeStructure(mid, [], null, mp.nativeCurrency);
+  var mRes = E.calculateForward(10000, mfs);
+  assert(!mRes.error && mRes.totalFee > 0 && mRes.netPayout < 10000, "Valid calc for " + mid);
+}
+// Exact Mercari & Yahoo!フリマ & eBay math checks
+assertEq(E.calculateForward(10000, E.buildFeeStructure("mercari_jp", [], null, "JPY")).totalFee, 1000, "Mercari ¥10,000 = ¥1,000 (10%)");
+assertEq(E.calculateForward(10000, E.buildFeeStructure("yahoo_fleamarket_jp", [], null, "JPY")).totalFee, 500, "Yahoo!フリマ ¥10,000 = ¥500 (5%)");
+assertEq(E.calculateForward(100, E.buildFeeStructure("ebay", [], null, "USD")).totalFee, 14, "eBay $100 = $14.00 (13.6% + $0.40)");
+// Search hits
+assert(E.filterPresets("ALL", "メルカリ").indexOf("mercari_jp") !== -1, "Search メルカリ -> mercari_jp");
+assert(E.filterPresets("ALL", "ヤフオク").indexOf("yahoo_auctions_jp") !== -1, "Search ヤフオク -> yahoo_auctions_jp");
+assert(E.filterPresets("ALL", "ラクマ").indexOf("rakuma_jp") !== -1, "Search ラクマ -> rakuma_jp");
+assert(E.filterPresets("ALL", "ebay").indexOf("ebay") !== -1, "Search ebay -> ebay");
+assert(E.filterPresets("ALL", "イーベイ").indexOf("ebay") !== -1, "Search イーベイ -> ebay");
+assert(E.filterPresets("ALL", "etsy").indexOf("etsy") !== -1, "Search etsy -> etsy");
+assert(E.filterPresets("ALL", "アマゾン").indexOf("amazon_jp") !== -1, "Search アマゾン -> amazon_jp");
+assert(E.filterPresets("ALL", "ショッピファイ").indexOf("shopify_basic") !== -1, "Search ショッピファイ -> shopify_basic");
+assert(E.filterPresets("ALL", "쿠팡").indexOf("coupang_kr") !== -1, "Search 쿠팡 -> coupang_kr");
+assert(E.filterPresets("ALL", "shopee").indexOf("shopee_sea") !== -1, "Search shopee -> shopee_sea");
+assert(E.filterPresets("ALL", "noon").indexOf("noon_ae") !== -1, "Search noon -> noon_ae");
+
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {
   throw new Error(failed + " tests failed");

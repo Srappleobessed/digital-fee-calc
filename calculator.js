@@ -1151,6 +1151,291 @@
       addons: [],
       note: "Low-cost Eurozone bank-to-bank direct debit via Stripe (capped at €5 per charge on high tickets)."
     },
+    // Major Marketplaces & C2C / E-Commerce Platforms (Japan + Global)
+    mercari_jp: {
+      id: "mercari_jp",
+      shortName: "メルカリ (Mercari)",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "mercari メルカリ めるかり メルカリshops フリマ 日本",
+      formulaText: "10% flat",
+      name: "Mercari Japan / メルカリ・メルカリShops (10%)",
+      platformLabel: "メルカリ販売手数料 (10%)",
+      procLabel: "決済手数料 (込み)",
+      platformPct: 0.10, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [
+        { id: "mercari_ship", label: "ゆうパケットポスト目安 (+¥215)", target: "platform", fixed: 215 },
+        { id: "mercari_payout", label: "銀行振込手数料 (+¥200)", target: "proc", fixed: 200 }
+      ],
+      note: "メルカリ / メルカリShops の販売手数料は一律10%（振込手数料1回¥200）。"
+    },
+    yahoo_fleamarket_jp: {
+      id: "yahoo_fleamarket_jp",
+      shortName: "Yahoo!フリマ",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "yahoo フリマ ヤフーフリマ paypayフリマ 5% 日本",
+      formulaText: "5% flat",
+      name: "Yahoo!フリマ (一律5%)",
+      platformLabel: "Yahoo!フリマ手数料 (5%)",
+      procLabel: "決済手数料 (込み)",
+      platformPct: 0.05, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [
+        { id: "yf_ship", label: "ゆうパケットポストmini目安 (+¥180)", target: "platform", fixed: 180 }
+      ],
+      note: "Yahoo!フリマは業界最安クラスの一律5%（税込）。"
+    },
+    yahoo_auctions_jp: {
+      id: "yahoo_auctions_jp",
+      shortName: "ヤフオク!",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "yahoo auctions ヤフオク やふおく オークション 日本",
+      formulaText: "10% (LYP 8.8%)",
+      name: "Yahoo! Auctions / ヤフオク! (10% 標準)",
+      platformLabel: "落札システム利用料 (10%)",
+      procLabel: "決済手数料 (込み)",
+      platformPct: 0.10, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [],
+      note: "通常10%（LYPプレミアム会員は8.8%）。"
+    },
+    rakuma_jp: {
+      id: "rakuma_jp",
+      shortName: "楽天ラクマ",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "rakuma ラクマ 楽天ラクマ フリマ 日本",
+      formulaText: "10% (実績で4.5%〜)",
+      name: "Rakuten Rakuma / 楽天ラクマ (4.5%–10%)",
+      platformLabel: "ラクマ販売手数料 (10%基準)",
+      procLabel: "決済手数料 (込み)",
+      platformPct: 0.10, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [],
+      note: "基本10%（前月の販売回数・金額に応じて4.5%〜10%の6段階で変動）。"
+    },
+    minne_jp: {
+      id: "minne_jp",
+      shortName: "minne / Creema",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "minne ミンネ creema クリーマ ハンドメイド 日本",
+      formulaText: "10.66% (税込)",
+      name: "minne / Creema ハンドメイド (10.66%–11%)",
+      platformLabel: "minne販売手数料 (10.659%)",
+      procLabel: "決済手数料 (込み)",
+      platformPct: 0.10659, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [
+        { id: "creema_rate", label: "Creema 11.0%に切替 (+0.34%)", target: "platform", pct: 0.00341 }
+      ],
+      note: "minne 10.659%（税込・送料含む）/ Creema 11%（税込）。"
+    },
+    stores_jp: {
+      id: "stores_jp",
+      shortName: "STORES (フリー)",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "stores ストアーズ ネットショップ ec 日本",
+      formulaText: "5.5% + ¥40",
+      name: "STORES フリープラン (5.5% + ¥40)",
+      platformLabel: "販売手数料 (0%)",
+      procLabel: "STORES決済手数料 (5.5% + ¥40)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.055, procFixed: 40,
+      addons: [],
+      note: "STORESフリープランは月額¥0・決済手数料5.5%+¥40（有料プランは3.6%〜）。"
+    },
+    note_jp: {
+      id: "note_jp",
+      shortName: "note (記事販売)",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "note ノート 有料記事 コンテンツ販売 クリエイター 日本",
+      formulaText: "約14.5% (5% + 残10%)",
+      name: "note 有料記事・マガジン (実質14.5%)",
+      platformLabel: "note利用料 (残額の10% = 9.5%)",
+      procLabel: "決済事務手数料 (カード5%)",
+      platformPct: 0.095, platformFixed: 0, procPct: 0.05, procFixed: 0,
+      addons: [
+        { id: "note_carrier", label: "携帯キャリア決済 (+10% → 計23.5%)", target: "proc", pct: 0.09 }
+      ],
+      note: "カード決済5%差引後にプラットフォーム利用料10%（計14.5%・振込手数料¥270）。"
+    },
+    amazon_jp: {
+      id: "amazon_jp",
+      shortName: "Amazon JP",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "amazon アマゾン せどり 物販 ec 日本",
+      formulaText: "10%–15%",
+      name: "Amazon Japan 販売手数料 (10%–15%)",
+      platformLabel: "Amazon販売手数料 (10%目安)",
+      procLabel: "決済手数料 (込み)",
+      platformPct: 0.10, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [
+        { id: "amz_jp_15", label: "アパレル・本・一般15%カテゴリ (+5%)", target: "platform", pct: 0.05 },
+        { id: "amz_jp_small", label: "小口出品基本成約料 (+¥100)", target: "platform", fixed: 100 }
+      ],
+      note: "カテゴリ別8%〜15%（家電8%・一般10%・本/ファッション15%目安）。"
+    },
+    ebay: {
+      id: "ebay",
+      shortName: "eBay",
+      badge: "Market",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "ebay イーベイ 越境ec 輸出 オークション marketplace",
+      formulaText: "13.6% + $0.40",
+      name: "eBay Standard Final Value Fee (13.6% + $0.40)",
+      platformLabel: "eBay Final Value Fee (13.6% + $0.40)",
+      procLabel: "Managed Payments (included)",
+      platformPct: 0.136, platformFixed: 0.40, procPct: 0.00, procFixed: 0,
+      addons: [
+        { id: "ebay_intl", label: "International fee (+1.65%)", target: "platform", pct: 0.0165 },
+        { id: "ebay_fx", label: "eBay currency conversion (+3.25%)", target: "proc", pct: 0.0325 },
+        { id: "ebay_promo", label: "Promoted Listings ad (+5.0%)", target: "platform", pct: 0.05 }
+      ],
+      note: "Standard US/Global eBay category rate (~13.6% + $0.40 on orders >$10; toggle international/FX/ads below)."
+    },
+    etsy: {
+      id: "etsy",
+      shortName: "Etsy",
+      badge: "Market",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "etsy エッツィー ハンドメイド デジタル商品 marketplace",
+      formulaText: "6.5% + $0.20 + 3% + $0.25",
+      name: "Etsy Seller (6.5% + $0.20 listing + 3% + $0.25)",
+      platformLabel: "Etsy transaction & listing (6.5% + $0.20)",
+      procLabel: "Etsy Payments (3.0% + $0.25)",
+      platformPct: 0.065, platformFixed: 0.20, procPct: 0.03, procFixed: 0.25,
+      addons: [
+        { id: "etsy_ads", label: "Offsite Ads attribution (+15%)", target: "platform", pct: 0.15 }
+      ],
+      note: "6.5% transaction + $0.20 listing fee + 3% + $0.25 US Etsy Payments (Offsite Ads +12%–15% if triggered)."
+    },
+    amazon_global: {
+      id: "amazon_global",
+      shortName: "Amazon Seller",
+      badge: "Market",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "amazon アマゾン seller fba marketplace",
+      formulaText: "15% referral",
+      name: "Amazon Marketplace Referral (15% typical)",
+      platformLabel: "Amazon referral fee (15%)",
+      procLabel: "Payment processing (included)",
+      platformPct: 0.15, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [
+        { id: "amz_ind", label: "Individual selling plan (+$0.99/item)", target: "platform", fixed: 0.99 }
+      ],
+      note: "Most Amazon categories charge 15% referral fee (tech 8%). Pro plan $39.99/mo; Individual +$0.99/sale."
+    },
+    shopify_basic: {
+      id: "shopify_basic",
+      shortName: "Shopify Basic",
+      badge: "EC",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "shopify ショッピファイ ec ネットショップ store",
+      formulaText: "2.9% + $0.30",
+      name: "Shopify Payments Basic (2.9% + $0.30)",
+      platformLabel: "Shopify transaction fee (0%)",
+      procLabel: "Shopify Payments (2.9% + $0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.029, procFixed: 0.30,
+      addons: [
+        { id: "shop_3p", label: "External gateway penalty (+2.0%)", target: "platform", pct: 0.02 },
+        { id: "shop_intl", label: "International / Amex (+1.5%)", target: "proc", pct: 0.015 }
+      ],
+      note: "2.9% + $0.30 with Shopify Payments on Basic (~$29–$39/mo). External gateways add +2% platform surcharge."
+    },
+    poshmark: {
+      id: "poshmark",
+      shortName: "Poshmark",
+      badge: "US/CA",
+      nativeCurrency: "USD",
+      countries: ["US", "CA"],
+      keywords: "poshmark ポッシュマーク resale fashion",
+      formulaText: "20% ($15+)",
+      name: "Poshmark Resale (20% on $15+)",
+      platformLabel: "Poshmark commission (20%)",
+      procLabel: "Processing (included)",
+      platformPct: 0.20, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [],
+      note: "Flat 20% commission on sales of $15 or more (flat $2.95 on sales under $15)."
+    },
+    depop_grailed: {
+      id: "depop_grailed",
+      shortName: "Depop / Grailed",
+      badge: "Market",
+      nativeCurrency: "USD",
+      countries: ["US", "GB", "AU", "CA", "DE", "FR", "ES", "IT"],
+      keywords: "depop grailed vinted デポップ グレイルド 古着 resale",
+      formulaText: "3.3% + $0.45",
+      name: "Depop (3.3% + $0.45) / Grailed (9% + card)",
+      platformLabel: "Selling fee (0% Depop)",
+      procLabel: "Payment processing (3.3% + $0.45)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.033, procFixed: 0.45,
+      addons: [
+        { id: "grailed_fee", label: "Switch to Grailed 9% commission (+9.0%)", target: "platform", pct: 0.09 }
+      ],
+      note: "Depop US/UK charges 0% selling fee + 3.3% + $0.45 processing; toggle Grailed for +9% commission."
+    },
+    shopee_sea: {
+      id: "shopee_sea",
+      shortName: "Shopee (SG/TH)",
+      badge: "SG/TH",
+      nativeCurrency: "SGD",
+      countries: ["SG", "TH"],
+      keywords: "shopee ショッピー lazada singapore thailand ec",
+      formulaText: "8.0% est.",
+      name: "Shopee Marketplace SG/TH (~8.0% combined)",
+      platformLabel: "Shopee commission (~5.0%)",
+      procLabel: "Transaction fee (~3.0%)",
+      platformPct: 0.05, platformFixed: 0, procPct: 0.03, procFixed: 0,
+      addons: [
+        { id: "shopee_prog", label: "Free Shipping / Cashback program (+4.0%)", target: "platform", pct: 0.04 }
+      ],
+      note: "Typical ~5% category commission + ~3% transaction fee (Free Shipping / Cashback adds ~3%–5%)."
+    },
+    coupang_kr: {
+      id: "coupang_kr",
+      shortName: "Coupang / 쿠팡",
+      badge: "KR",
+      nativeCurrency: "KRW",
+      countries: ["KR"],
+      keywords: "coupang 쿠팡 クーパン korea ec marketplace",
+      formulaText: "10.8% avg",
+      name: "Coupang Marketplace Korea (4%–10.9%)",
+      platformLabel: "쿠팡 판매수수료 (10.8% 기준)",
+      procLabel: "결제수수료 (포함)",
+      platformPct: 0.108, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [],
+      note: "Korea's #1 e-commerce marketplace: 4.0%–10.9% category commission (most retail ~10.8%)."
+    },
+    noon_ae: {
+      id: "noon_ae",
+      shortName: "Noon (UAE)",
+      badge: "AE",
+      nativeCurrency: "AED",
+      countries: ["AE"],
+      keywords: "noon ヌーン dubai uae marketplace ec",
+      formulaText: "12.0% avg",
+      name: "Noon Marketplace Dubai/UAE (4%–27%, avg 12%)",
+      platformLabel: "Noon referral commission (12% avg)",
+      procLabel: "Processing (included)",
+      platformPct: 0.12, platformFixed: 0, procPct: 0.00, procFixed: 0,
+      addons: [
+        { id: "noon_fash", label: "Fashion / high-commission tier (+8% → 20%)", target: "platform", pct: 0.08 }
+      ],
+      note: "Middle East's top marketplace (AED 0/mo subscription; 4%–27% referral fee by category)."
+    },
     custom: {
       id: "custom",
       shortName: "Custom",
@@ -1172,9 +1457,10 @@
 
   var PILL_ORDER = [
     // Local favorites surfaced first when a country is picked
+    "mercari_jp", "yahoo_fleamarket_jp", "yahoo_auctions_jp", "rakuma_jp", "minne_jp", "stores_jp", "note_jp", "amazon_jp",
     "paypay_jp", "paypay_lite_jp", "rakutenpay_jp", "dbarai_jp", "suica_ic_jp", "airpay_jp", "stripe_jp", "paypal_jp", "booth_jp", "base_jp",
-    "stripe_ae", "paytabs_ae", "tabby_ae",
-    "stripe_sg", "paynow_sg", "grabpay_sea", "paypal_sg",
+    "noon_ae", "stripe_ae", "paytabs_ae", "tabby_ae",
+    "shopee_sea", "stripe_sg", "paynow_sg", "grabpay_sea", "paypal_sg",
     "stripe_gb", "paypal_gb",
     "stripe_au", "paypal_au", "afterpay",
     "stripe_nz", "paypal_nz",
@@ -1183,12 +1469,14 @@
     "mbway_pt",
     "stripe_ca", "interac_ca", "paypal_ca",
     "stripe_eu", "sepa_eu", "paypal_de", "digistore24_de",
-    "kakaopay_kr", "toss_kr_micro", "toss_kr_std", "naver_smartstore_kr",
+    "coupang_kr", "kakaopay_kr", "toss_kr_micro", "toss_kr_std", "naver_smartstore_kr",
     "paypal_es", "hotmart_es",
     "paypal_it", "satispay_it",
     "paypal_fr", "sumup_fr",
-    "stripe_us", "paypal_us", "square_us",
+    "stripe_us", "paypal_us", "square_us", "poshmark", "depop_grailed",
     "klarna",
+    // Global Marketplaces & EC
+    "ebay", "etsy", "amazon_global", "shopify_basic",
     // Global Card Networks & Wallets
     "card_visa", "card_mastercard", "card_amex", "card_jcb", "card_diners", "card_unionpay",
     "apple_google_pay", "alipay_wechat",
