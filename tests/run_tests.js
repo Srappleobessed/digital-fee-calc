@@ -184,6 +184,15 @@ var deBerlin0 = TAX.estimateAnnualTaxes("DE", "de_berlin_none", 80000);
 var deMunichChurch = TAX.estimateAnnualTaxes("DE", "de_munich_church", 80000);
 assert(deMunichChurch.localTax > deBerlin0.localTax, "DE Munich church tax > Berlin 0%");
 
+// 12. Tax Freedom Day calculation across languages
+var tfdEn = E.calculateTaxFreedomDate(30, "en");
+var tfdJa = E.calculateTaxFreedomDate(30, "ja");
+var tfdKo = E.calculateTaxFreedomDate(30, "ko");
+assert(tfdEn !== null && tfdEn.dayOfYear === 110 && tfdEn.label === "Apr 20", "Tax Freedom Day 30% EN = Apr 20");
+assert(tfdJa !== null && tfdJa.label === "4月20日", "Tax Freedom Day 30% JA = 4月20日");
+assert(tfdKo !== null && tfdKo.label === "4월 20일", "Tax Freedom Day 30% KO = 4월 20일");
+assertEq(E.calculateTaxFreedomDate(0, "en"), null, "Tax Freedom Day 0% returns null");
+
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {
   throw new Error(failed + " tests failed");

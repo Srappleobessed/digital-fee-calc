@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Digital Product Fee &amp; Reverse Price Calculator — Gumroad, Lemon Squeezy, Payhip, Stripe</title>
-  <meta name="description" content="Free single-page digital product fee and reverse price calculator in 7 languages. Compute exact net payouts, unit profit, monthly goals, or required listing prices for Gumroad, Lemon Squeezy, Payhip, Stripe, and PayPal.">
+  <title>TakeHome. — Digital Product Fee, Reverse Price &amp; 7-Country Tax Calculator</title>
+  <meta name="description" content="TakeHome shows what actually lands in your pocket. Interactive fee, reverse pricing, monthly goal, and 7-country progressive tax & social insurance calculator for Gumroad, Lemon Squeezy, Payhip, Stripe, and PayPal.">
   <link rel="canonical" href="https://payout-net-calc.100tools.workers.dev/">
-  <meta property="og:title" content="Digital Product Fee &amp; Reverse Price Calculator">
-  <meta property="og:description" content="Calculate net payout, profit margin, monthly income goals, or reverse-calculate listing prices for Gumroad, Lemon Squeezy, Payhip, Stripe, and PayPal.">
+  <meta property="og:title" content="TakeHome. — See what actually lands in your pocket.">
+  <meta property="og:description" content="Drag the slider, flip forward or reverse, compare platforms, and see your Tax Freedom Day across 7 countries.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://payout-net-calc.100tools.workers.dev/">
   <meta name="google-site-verification" content="D_LdFffEVm0AC6YYYstZpQYm0P1f88Gfh-eggj6rZDw">
@@ -16,7 +16,7 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Digital Product Fee & Reverse Price Calculator",
+    "name": "TakeHome — Digital Product Fee, Reverse Price & Tax Calculator",
     "url": "https://payout-net-calc.100tools.workers.dev/",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "All",
@@ -26,7 +26,7 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Free multilingual calculator for digital product creators to compute net payouts, profit margins, monthly sales goals, and reverse-calculate listing prices across Gumroad, Lemon Squeezy, Payhip, Stripe, and PayPal."
+    "description": "Interactive multilingual calculator for creators to compute net payouts, reverse listing prices, monthly sales goals, and 2026 progressive taxes & social insurance across 7 countries."
   }
   </script>
   <script type="application/ld+json">
@@ -36,42 +36,42 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "How much does Gumroad take from a direct sale?",
+        "name": "How much does Gumroad really take on a direct sale?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "For direct sales through your profile or links, Gumroad charges a 10% + $0.50 platform fee plus standard payment processing fees (typically 2.9% + $0.30 for US credit cards), totaling roughly 12.9% + $0.80 per sale. Once monthly paid sales pass $20,000, the platform fee drops to 5% + $0.50 for the rest of the month."
+          "text": "10% + $0.50 for Gumroad plus ~2.9% + $0.30 for card processing — roughly 12.9% + $0.80 per sale. Once you clear $20,000 in a calendar month, Gumroad's cut drops to 5% + $0.50."
         }
       },
       {
         "@type": "Question",
-        "name": "How do I reverse-calculate a listing price to cover all fees?",
+        "name": "How does reverse pricing work?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Use the formula Price = (Target Net Payout + Unit Cost + Total Fixed Fees) / (1 - Total Percentage Fee). For example, to net $50.00 on a Gumroad direct sale (12.9% + $0.80) with $0 cost, charge ($50.00 + $0.80) / (1 - 0.129) = $58.32."
+          "text": "Price = (Target Net + Unit Cost + Fixed Fees) / (1 - Total%). To pocket $50.00 clean on Gumroad Direct (12.9% + $0.80), list it at $58.32."
         }
       },
       {
         "@type": "Question",
-        "name": "Does Gumroad Discover charge processing fees on top of 30%?",
+        "name": "Does Gumroad Discover add card fees on top of 30%?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. Gumroad Discover marketplace sales carry a flat 30% fee per transaction, which already includes payment processing fees."
+          "text": "Nope. Discover's flat 30% already includes payment processing."
         }
       },
       {
         "@type": "Question",
-        "name": "How do Payhip and Lemon Squeezy fees compare to Gumroad?",
+        "name": "How do Payhip and Lemon Squeezy compare?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Payhip's Free Forever plan charges a 5% platform fee plus standard Stripe (2.9% + $0.30) or PayPal processing. Lemon Squeezy acts as a Merchant of Record at 5% + $0.50 for US card orders, plus +1.5% for international orders, +1.5% for PayPal, and +0.5% for subscriptions."
+          "text": "Payhip Free takes 5% + Stripe/PayPal. Lemon Squeezy handles global tax (MoR) at 5% + $0.50 base, plus +1.5% intl, +1.5% PayPal, and +0.5% subscriptions."
         }
       },
       {
         "@type": "Question",
-        "name": "Are sales tax or VAT included in these fee estimates?",
+        "name": "What about sales tax or VAT?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Sales tax and VAT vary by buyer location and are typically collected on top of the product price by Merchant of Record platforms like Gumroad and Lemon Squeezy. This calculator estimates transaction and platform fees on the base listing price."
+          "text": "Merchant of Record platforms collect VAT/sales tax on top of your listing price based on the buyer's location. This calculator models fees on your base price."
         }
       }
     ]
@@ -81,11 +81,14 @@
 <body>
   <header>
     <div class="header-bar">
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/" aria-current="page" data-i18n="navCalc">Calculator</a>
-        <a href="/about" data-i18n="navAbout">About &amp; Sources</a>
-        <a href="/privacy" data-i18n="navPrivacy">Privacy &amp; Disclosure</a>
-      </nav>
+      <div class="brand-group">
+        <a href="/" class="brand-mark">TakeHome<span class="brand-dot" aria-hidden="true"></span></a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/" aria-current="page" data-i18n="navCalc">Calculator</a>
+          <a href="/about" data-i18n="navAbout">Sources</a>
+          <a href="/privacy" data-i18n="navPrivacy">Privacy</a>
+        </nav>
+      </div>
       <div class="header-controls">
         <select id="lang-select" class="lang-select" aria-label="Language">
           <option value="en">EN</option>
@@ -99,72 +102,70 @@
         <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">Dark</button>
       </div>
     </div>
-    <h1 data-i18n="title">Digital Product Fee &amp; Reverse Price Calculator</h1>
-    <p class="lead" data-i18n="lead">Calculate exact net payouts, unit profit, monthly income goals, or reverse-calculate the listing price needed to cover platform and processing fees.</p>
+    <h1 data-i18n="title">How much do you actually keep?</h1>
+    <p class="lead" data-i18n="lead">Drag the slider, flip forward or reverse, and see what platforms, cards, and the taxman really take.</p>
   </header>
 
   <main>
     <noscript>
-      <p class="error-msg">JavaScript is required to run the interactive calculator. Fee tables and formulas remain readable below.</p>
+      <p class="error-msg">Enable JavaScript for the interactive sliders and live calculator. Tables and formulas stay readable below.</p>
     </noscript>
 
     <div class="workspace-grid">
-      <section class="surface-card" aria-label="Calculator inputs">
+      <section aria-label="Calculator controls">
         <div class="mode-toggle" role="group" aria-label="Calculation mode">
-          <button type="button" id="mode-forward" class="mode-btn" aria-pressed="true" data-i18n="modeForward">Forward: Price &rarr; Net</button>
-          <button type="button" id="mode-reverse" class="mode-btn" aria-pressed="false" data-i18n="modeReverse">Reverse: Net &rarr; Price</button>
+          <button type="button" id="mode-forward" class="mode-btn" aria-pressed="true" data-i18n="modeForward">Price &rarr; Pocket</button>
+          <button type="button" id="mode-reverse" class="mode-btn" aria-pressed="false" data-i18n="modeReverse">Pocket &rarr; Price</button>
         </div>
 
         <form class="calc-form" onsubmit="return false;" novalidate>
-          <div class="field-row two-col">
-            <div class="field">
-              <label for="preset-select" data-i18n="labelPlatform">Platform / Fee Schedule</label>
-              <select id="preset-select">
-                <option value="gumroad_direct">Gumroad — Direct Sale (10% + $0.50 + card)</option>
-                <option value="gumroad_discover">Gumroad — Discover Marketplace (30% flat)</option>
-                <option value="gumroad_volume">Gumroad — Direct &gt;$20k/mo (5% + $0.50 + card)</option>
-                <option value="lemonsqueezy">Lemon Squeezy — MoR (5% + $0.50)</option>
-                <option value="payhip_free">Payhip — Free Forever (5% + card)</option>
-                <option value="stripe_us">Stripe — US Card (2.9% + $0.30)</option>
-                <option value="paypal_us">PayPal — US Commercial / Invoice (3.49% + $0.49)</option>
-                <option value="custom">Custom Fee Rate</option>
-              </select>
+          <div>
+            <div class="field-label">
+              <span data-i18n="labelPlatform">Pick a platform</span>
             </div>
-
-            <div class="field">
-              <label for="currency-select" data-i18n="labelCurrency">Currency</label>
-              <select id="currency-select">
-                <option value="USD">USD ($)</option>
-                <option value="EUR">EUR (&euro;)</option>
-                <option value="GBP">GBP (&pound;)</option>
-                <option value="JPY">JPY (&yen;)</option>
-                <option value="KRW">KRW (&#8361;)</option>
-                <option value="CAD">CAD (CA$)</option>
-                <option value="AUD">AUD (A$)</option>
-              </select>
-            </div>
+            <div id="platform-pills" class="pill-grid" role="group" aria-label="Platform"></div>
+            <select id="preset-select" class="sr-only-select" aria-hidden="true" tabindex="-1">
+              <option value="gumroad_direct">Gumroad Direct</option>
+              <option value="gumroad_discover">Gumroad Discover</option>
+              <option value="gumroad_volume">Gumroad &gt;$20k</option>
+              <option value="lemonsqueezy">Lemon Squeezy</option>
+              <option value="payhip_free">Payhip Free</option>
+              <option value="stripe_us">Stripe Direct</option>
+              <option value="paypal_us">PayPal US</option>
+              <option value="custom">Custom</option>
+            </select>
           </div>
 
           <div id="custom-fields" class="field-row custom-col" hidden>
-            <div class="field">
-              <label for="custom-pct" data-i18n="labelCustomPct">Custom Percentage Fee (%)</label>
-              <input type="text" id="custom-pct" inputmode="decimal" value="10" autocomplete="off">
+            <div>
+              <div class="field-label"><label for="custom-pct" data-i18n="labelCustomPct">Percentage fee (%)</label></div>
+              <input type="text" id="custom-pct" class="mini-input" inputmode="decimal" value="10" autocomplete="off">
             </div>
-            <div class="field">
-              <label for="custom-fixed" data-i18n="labelCustomFixed">Custom Fixed Fee</label>
-              <input type="text" id="custom-fixed" inputmode="decimal" value="0.50" autocomplete="off">
+            <div>
+              <div class="field-label"><label for="custom-fixed" data-i18n="labelCustomFixed">Fixed fee</label></div>
+              <input type="text" id="custom-fixed" class="mini-input" inputmode="decimal" value="0.50" autocomplete="off">
             </div>
           </div>
 
-          <div id="addons-container" class="options-group" aria-label="Optional fee surcharges"></div>
-
-          <div class="field">
-            <label id="amount-label" for="amount-input">Product Listing Price</label>
-            <div class="amount-wrap">
-              <span id="currency-prefix" class="currency-prefix" aria-hidden="true">$</span>
+          <div class="price-stage">
+            <div class="price-top-row">
+              <label id="amount-label" for="amount-input">You list it for</label>
+              <select id="currency-select" class="currency-inline" aria-label="Currency">
+                <option value="USD">USD $</option>
+                <option value="EUR">EUR &euro;</option>
+                <option value="GBP">GBP &pound;</option>
+                <option value="JPY">JPY &yen;</option>
+                <option value="KRW">KRW &#8361;</option>
+                <option value="CAD">CAD CA$</option>
+                <option value="AUD">AUD A$</option>
+              </select>
+            </div>
+            <div class="big-amount-wrap">
+              <span id="currency-prefix" class="big-currency" aria-hidden="true">$</span>
               <input type="text" id="amount-input" inputmode="decimal" value="50" autocomplete="off" aria-describedby="preset-note">
             </div>
-            <div class="quick-amounts" aria-label="Quick test amounts">
+            <input type="range" id="price-slider" class="tactile-slider" min="1" max="500" step="1" value="50" aria-label="Price slider">
+            <div class="quick-amounts" aria-label="Quick amounts">
               <button type="button" class="chip-btn" data-quick-amount="10">10</button>
               <button type="button" class="chip-btn" data-quick-amount="29">29</button>
               <button type="button" class="chip-btn" data-quick-amount="49">49</button>
@@ -174,18 +175,20 @@
             <p id="preset-note" class="field-note"></p>
           </div>
 
-          <div class="cost-drawer">
+          <div id="addons-container" class="options-group" aria-label="Optional surcharges"></div>
+
+          <div>
             <label class="checkbox-label">
               <input type="checkbox" id="cost-toggle">
-              <span data-i18n="labelCostToggle">Include unit cost / ad spend</span>
+              <span data-i18n="labelCostToggle">Got ad spend or unit costs?</span>
             </label>
-            <div id="cost-inputs" class="cost-inputs field" hidden>
-              <label for="unit-cost-input" data-i18n="labelUnitCost">Cost per sale (ads, tools, COGS)</label>
+            <div id="cost-inputs" class="cost-inputs" hidden>
+              <div class="field-label"><label for="unit-cost-input" data-i18n="labelUnitCost">Your cost per sale</label></div>
               <div class="amount-wrap">
                 <span id="cost-currency-prefix" class="currency-prefix" aria-hidden="true">$</span>
-                <input type="text" id="unit-cost-input" inputmode="decimal" value="0" autocomplete="off">
+                <input type="text" id="unit-cost-input" class="mini-input" inputmode="decimal" value="0" autocomplete="off">
               </div>
-              <p class="field-note" data-i18n="unitCostHint">Deducted after fees to show real profit and margin. In Reverse mode, included in your required price.</p>
+              <p class="field-note" data-i18n="unitCostHint">Subtracted after fees for real profit. In reverse mode, baked into the price.</p>
             </div>
           </div>
 
@@ -196,18 +199,18 @@
       <section class="result-panel result-column" aria-live="polite" aria-label="Calculation results">
         <div class="result-top">
           <div>
-            <p id="result-primary-label" class="result-primary-label">You Keep — Net Payout</p>
+            <p id="result-primary-label" class="result-primary-label">Lands in your pocket</p>
             <p id="result-primary-value" class="result-primary-value">$42.75</p>
           </div>
           <div class="badge-group">
-            <span id="effective-badge" class="effective-badge">14.50% total fee</span>
+            <span id="effective-badge" class="effective-badge">14.50% bite</span>
             <span id="margin-badge" class="effective-badge margin-pill" hidden>85.50% margin</span>
           </div>
         </div>
 
         <p id="result-warning" class="result-warning" hidden></p>
 
-        <div class="split-bar-wrap" aria-label="Payout and fee breakdown proportion">
+        <div class="split-bar-wrap" aria-label="Pocket vs fees proportion">
           <div class="split-bar">
             <div id="bar-net" class="split-seg net" style="width: 85.5%;"></div>
             <div id="bar-platform" class="split-seg platform" style="width: 11%;"></div>
@@ -215,15 +218,17 @@
             <div id="bar-cost" class="split-seg cost" style="width: 0%;"></div>
           </div>
           <div class="split-legend">
-            <span class="legend-item"><span class="legend-dot net"></span><span id="legend-net">Keep 85.5%</span></span>
+            <span class="legend-item"><span class="legend-dot net"></span><span id="legend-net">Yours 85.5%</span></span>
             <span class="legend-item"><span class="legend-dot platform"></span><span id="legend-platform">Platform 11.0%</span></span>
-            <span class="legend-item"><span class="legend-dot proc"></span><span id="legend-proc">Processing 3.5%</span></span>
+            <span class="legend-item"><span class="legend-dot proc"></span><span id="legend-proc">Card 3.5%</span></span>
             <span id="legend-cost-wrap" class="legend-item" hidden><span class="legend-dot cost"></span><span id="legend-cost">Cost 0.0%</span></span>
           </div>
         </div>
 
-        <div class="volume-bar" role="group" aria-label="Sales volume multiplier">
-          <span class="volume-label" data-i18n="volumeLabel">Volume:</span>
+        <p id="reality-check" class="reality-check"></p>
+
+        <div class="volume-bar" role="group" aria-label="Sales volume">
+          <span class="volume-label" data-i18n="volumeLabel">Scale it:</span>
           <button type="button" class="chip-btn" data-qty="1" aria-pressed="true">1</button>
           <button type="button" class="chip-btn" data-qty="10" aria-pressed="false">10</button>
           <button type="button" class="chip-btn" data-qty="50" aria-pressed="false">50</button>
@@ -233,68 +238,77 @@
 
         <ul class="breakdown">
           <li>
-            <span id="label-gross">Listing Price (Gross)</span>
+            <span id="label-gross">Listing price</span>
             <span id="val-gross" class="val">$50.00</span>
           </li>
           <li>
-            <span id="label-platform-fee">Gumroad platform fee (10% + $0.50)</span>
+            <span id="label-platform-fee">Gumroad (10% + $0.50)</span>
             <span id="val-platform-fee" class="val">-$5.50</span>
           </li>
           <li>
-            <span id="label-proc-fee">Payment processing (2.9% + $0.30)</span>
+            <span id="label-proc-fee">Card processing (2.9% + $0.30)</span>
             <span id="val-proc-fee" class="val">-$1.75</span>
           </li>
           <li>
-            <span data-i18n="rowTotalFees">Total Fees</span>
+            <span data-i18n="rowTotalFees">Total fees taken</span>
             <span id="val-total-fee" class="val">-$7.25</span>
           </li>
           <li id="row-cost-item" hidden>
-            <span data-i18n="rowUnitCost">Unit Cost / Ad Spend</span>
+            <span data-i18n="rowUnitCost">Your cost / ads</span>
             <span id="val-unit-cost" class="val">-$0.00</span>
           </li>
-          <li class="total-row">
-            <span id="label-net">Net Payout</span>
-            <span id="val-net" class="val">$42.75</span>
-          </li>
           <li>
-            <span data-i18n="rowEffective">Effective Fee Rate</span>
+            <span data-i18n="rowEffective">Effective bite</span>
             <span id="val-effective" class="val">14.50%</span>
           </li>
           <li id="row-margin-item" hidden>
-            <span data-i18n="rowMargin">Profit Margin</span>
+            <span data-i18n="rowMargin">Profit margin</span>
             <span id="val-margin" class="val">85.50%</span>
+          </li>
+          <li class="total-row">
+            <span id="label-net">You keep</span>
+            <span id="val-net" class="val">$42.75</span>
           </li>
         </ul>
 
         <div class="result-actions">
-          <button type="button" id="copy-btn" class="primary-btn" data-i18n="btnCopy">Copy Breakdown</button>
-          <button type="button" id="share-btn" class="secondary-btn" data-i18n="btnShare">Copy Share Link</button>
-          <button type="button" id="csv-btn" class="secondary-btn" data-i18n="btnCsv">Export CSV</button>
+          <button type="button" id="copy-btn" class="primary-btn" data-i18n="btnCopy">Copy numbers</button>
+          <button type="button" id="share-btn" class="secondary-btn" data-i18n="btnShare">Share link</button>
+          <button type="button" id="csv-btn" class="secondary-btn" data-i18n="btnCsv">CSV</button>
           <span id="copy-status" class="copy-status" role="status"></span>
         </div>
       </section>
     </div>
 
     <aside id="affiliate-box" class="affiliate-box" hidden aria-label="Lower-fee alternative">
-      <p class="affiliate-kicker" data-i18n="affKicker">Lower-Fee Alternative</p>
+      <p class="affiliate-kicker" data-i18n="affKicker">Keep more of every sale</p>
       <div class="affiliate-row">
         <p id="affiliate-headline" class="affiliate-headline"></p>
         <a id="affiliate-link" class="affiliate-link" href="#" target="_blank" rel="sponsored noopener noreferrer"></a>
       </div>
-      <p class="affiliate-disclosure" data-i18n="affDisclosure">Affiliate Disclosure: We may earn a commission if you sign up through this link, at no extra cost to you.</p>
+      <p class="affiliate-disclosure" data-i18n="affDisclosure">Affiliate note: signing up via this link may earn us a small commission at zero extra cost to you.</p>
     </aside>
 
-    <section class="goal-card" aria-labelledby="goal-heading">
+    <section class="editorial-section" aria-labelledby="rates-heading">
+      <div class="section-head">
+        <h2 id="rates-heading" data-i18n="compareTitle">Who takes the smallest bite?</h2>
+        <span id="compare-subtitle" class="section-sub">On a $50.00 sale — click any bar to switch</span>
+      </div>
+      <div id="compare-race" class="bar-race" aria-label="Visual platform comparison"></div>
+      <p class="field-note" data-i18n="tableFootNote">Verified against official pricing pages (Dec 2026). Fixed fees use USD baselines.</p>
+    </section>
+
+    <section class="editorial-section" aria-labelledby="goal-heading">
       <div class="goal-header">
         <div>
-          <h2 id="goal-heading" data-i18n="goalTitle">Monthly Income Goal Planner</h2>
-          <p data-i18n="goalSub">See how many sales you need at this price to reach your target monthly take-home.</p>
+          <h2 id="goal-heading" data-i18n="goalTitle">How many sales to hit your monthly number?</h2>
+          <p data-i18n="goalSub">Pick a monthly target and see the real workload — plus how many sales go straight to platform fees.</p>
         </div>
         <div class="goal-input-group">
-          <label for="goal-input" data-i18n="goalInputLabel">Target Monthly Take-Home</label>
+          <label for="goal-input" data-i18n="goalInputLabel">Monthly pocket goal</label>
           <div class="amount-wrap">
             <span id="goal-currency-prefix" class="currency-prefix" aria-hidden="true">$</span>
-            <input type="text" id="goal-input" inputmode="decimal" value="1000" autocomplete="off">
+            <input type="text" id="goal-input" class="mini-input" inputmode="decimal" value="1000" autocomplete="off">
           </div>
           <div class="quick-amounts">
             <button type="button" class="chip-btn" data-goal="500">500</button>
@@ -306,230 +320,144 @@
       </div>
 
       <p id="goal-unavailable" class="field-note" hidden></p>
-      <div id="goal-metrics" class="goal-metrics">
-        <div class="metric-box">
-          <p class="metric-label" data-i18n="goalSalesNeeded">Sales Needed / Month</p>
+      <div id="goal-metrics" class="stat-strip">
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="goalSalesNeeded">Sales / month</p>
           <p id="goal-sales" class="metric-value">24 sales</p>
         </div>
-        <div class="metric-box">
-          <p class="metric-label" data-i18n="goalGrossNeeded">Gross Revenue Needed</p>
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="goalGrossNeeded">Gross revenue</p>
           <p id="goal-gross" class="metric-value">$1,200.00</p>
         </div>
-        <div class="metric-box">
-          <p class="metric-label" data-i18n="goalFeesPaid">Monthly Fees Lost</p>
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="goalFeesPaid">Lost to fees / mo</p>
           <p id="goal-fees" class="metric-value">$174.00</p>
         </div>
-        <div class="metric-box">
-          <p class="metric-label" data-i18n="goalZeroFeeDiff">Extra Sales for Fees</p>
-          <p id="goal-extra" class="metric-value">+3 sales</p>
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="goalZeroFeeDiff">Sales spent on fees</p>
+          <p id="goal-extra" class="metric-value">+3</p>
           <p id="goal-extra-sub" class="metric-sub"></p>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="rates-heading">
+    <section class="editorial-section" aria-labelledby="tax-heading">
       <div class="section-head">
-        <h2 id="rates-heading" data-i18n="compareTitle">Live Platform Comparison</h2>
-        <span id="compare-subtitle" class="section-sub">For $50.00 sale (click any row to switch)</span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="colPlatform">Platform</th>
-              <th data-i18n="colFormula">Fee Formula</th>
-              <th class="num" data-i18n="colFees">Total Fees</th>
-              <th class="num" id="col-primary-head">You Keep</th>
-              <th class="num" data-i18n="colDelta">vs. Selected</th>
-            </tr>
-          </thead>
-          <tbody id="compare-tbody">
-            <tr>
-              <td>Gumroad Direct</td>
-              <td>10% + $0.50 + 2.9% + $0.30</td>
-              <td class="num">$7.25 (14.50%)</td>
-              <td class="num">$42.75</td>
-              <td class="num">&mdash;</td>
-            </tr>
-            <tr>
-              <td>Gumroad Discover</td>
-              <td>30% flat</td>
-              <td class="num">$15.00 (30.00%)</td>
-              <td class="num">$35.00</td>
-              <td class="num">-$7.75</td>
-            </tr>
-            <tr>
-              <td>Gumroad (&gt;$20k/mo)</td>
-              <td>5% + $0.50 + 2.9% + $0.30</td>
-              <td class="num">$4.75 (9.50%)</td>
-              <td class="num">$45.25</td>
-              <td class="num">+$2.50</td>
-            </tr>
-            <tr>
-              <td>Payhip Free</td>
-              <td>5% + 2.9% + $0.30</td>
-              <td class="num">$4.25 (8.50%)</td>
-              <td class="num">$45.75</td>
-              <td class="num">+$3.00</td>
-            </tr>
-            <tr>
-              <td>Lemon Squeezy (US)</td>
-              <td>5% + $0.50 (MoR)</td>
-              <td class="num">$3.00 (6.00%)</td>
-              <td class="num">$47.00</td>
-              <td class="num">+$4.25</td>
-            </tr>
-            <tr>
-              <td>PayPal US Commercial</td>
-              <td>3.49% + $0.49</td>
-              <td class="num">$2.24 (4.48%)</td>
-              <td class="num">$47.76</td>
-              <td class="num">+$5.01</td>
-            </tr>
-            <tr>
-              <td>Stripe US Card</td>
-              <td>2.9% + $0.30</td>
-              <td class="num">$1.75 (3.50%)</td>
-              <td class="num">$48.25</td>
-              <td class="num">+$5.50</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="field-note" data-i18n="tableFootNote">Rates verified against official public pricing pages as of December 2026. Fixed fees reflect standard USD baselines.</p>
-    </section>
-
-    <section class="tax-card" aria-labelledby="tax-heading">
-      <h2 id="tax-heading" data-i18n="taxTitle">2026 Progressive Tax, Local Tax &amp; Social Insurance Quick Reference</h2>
-      <p class="tax-sub" data-i18n="taxSub">Estimate annual national progressive tax, state/prefecture/city taxes, and mandatory self-employed social insurance across 7 countries.</p>
-
-      <div class="tax-controls">
-        <div class="field">
-          <label for="tax-country-select" data-i18n="taxCountryLabel">Country</label>
-          <select id="tax-country-select">
-            <option value="US">United States (2026)</option>
-            <option value="JP">Japan (2026 / Reiwa 8)</option>
-            <option value="DE">Germany (2026)</option>
-            <option value="KR">South Korea (2026)</option>
-            <option value="ES">Spain (2026)</option>
-            <option value="IT">Italy (2026)</option>
-            <option value="FR">France (2026)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="tax-region-select" data-i18n="taxRegionLabel">State / Prefecture / City</label>
-          <select id="tax-region-select"></select>
-        </div>
-
-        <div class="field tax-income-row">
-          <label for="tax-income-input" data-i18n="taxIncomeLabel">Annual Net Business Income</label>
-          <div class="amount-wrap">
-            <span id="tax-currency-prefix" class="currency-prefix" aria-hidden="true">$</span>
-            <input type="text" id="tax-income-input" inputmode="decimal" value="80000" autocomplete="off">
-          </div>
+        <div>
+          <h2 id="tax-heading" data-i18n="taxTitle">Now let the taxman take a bite</h2>
+          <p class="lead" data-i18n="taxSub">Slide your yearly income, switch cities, and see your real post-tax take-home, mandatory insurance, and Tax Freedom Day.</p>
         </div>
       </div>
 
-      <div class="tax-sync-row">
-        <p id="tax-region-note" class="tax-region-note"></p>
-        <button type="button" id="tax-sync-btn" class="secondary-btn" data-i18n="taxSyncBtn">Use Calculator Net &times; 12</button>
+      <div id="tax-country-pills" class="tax-pills-row" role="group" aria-label="Country"></div>
+      <select id="tax-country-select" class="sr-only-select" aria-hidden="true" tabindex="-1">
+        <option value="US">US</option>
+        <option value="JP">JP</option>
+        <option value="DE">DE</option>
+        <option value="KR">KR</option>
+        <option value="ES">ES</option>
+        <option value="IT">IT</option>
+        <option value="FR">FR</option>
+      </select>
+
+      <div id="tax-region-pills" class="tax-pills-row" role="group" aria-label="City or Region"></div>
+      <select id="tax-region-select" class="sr-only-select" aria-hidden="true" tabindex="-1"></select>
+
+      <div class="tax-income-stage">
+        <div class="tax-income-top">
+          <label for="tax-income-input" data-i18n="taxIncomeLabel">Yearly net income</label>
+          <button type="button" id="tax-sync-btn" class="secondary-btn" data-i18n="taxSyncBtn">Pull from above &times; 12 mo</button>
+        </div>
+        <div class="big-amount-wrap">
+          <span id="tax-currency-prefix" class="big-currency" aria-hidden="true">$</span>
+          <input type="text" id="tax-income-input" inputmode="decimal" value="80000" autocomplete="off">
+        </div>
+        <input type="range" id="tax-income-slider" class="tactile-slider" min="0" max="300000" step="1000" value="80000" aria-label="Annual income slider">
+        <p id="tax-region-note" class="field-note"></p>
       </div>
 
-      <div class="tax-kpis">
-        <div class="metric-box">
-          <p class="metric-label" data-i18n="taxMetricNational">National Income Tax</p>
+      <div class="tax-freedom-banner">
+        <p class="tax-freedom-kicker" data-i18n="taxFreedomLabel">Your Tax Freedom Day</p>
+        <p id="tax-freedom-text" class="tax-freedom-text"></p>
+        <div class="year-bar" aria-label="Year split between taxes and your pocket">
+          <div id="year-tax-seg" class="year-tax" style="width: 30%;"></div>
+          <div id="year-yours-seg" class="year-yours" style="width: 70%;"></div>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="taxMetricNational">National tax</p>
           <p id="tax-val-national" class="metric-value">$0</p>
         </div>
-        <div class="metric-box">
-          <p class="metric-label" data-i18n="taxMetricLocal">State / City / Local Tax</p>
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="taxMetricLocal">City / local tax</p>
           <p id="tax-val-local" class="metric-value">$0</p>
         </div>
-        <div class="metric-box">
-          <p class="metric-label" data-i18n="taxMetricInsurance">Social Insurance &amp; Pension</p>
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="taxMetricInsurance">Social insurance</p>
           <p id="tax-val-insurance" class="metric-value">$0</p>
         </div>
-        <div class="metric-box highlight-takehome">
-          <p class="metric-label" data-i18n="taxMetricTakeHome">Est. Net Take-Home</p>
+        <div class="stat-item highlight">
+          <p class="metric-label" data-i18n="taxMetricTakeHome">Real take-home</p>
           <p id="tax-val-takehome" class="metric-value">$0</p>
           <p id="tax-val-effective" class="metric-sub"></p>
         </div>
       </div>
 
-      <h3 class="tax-sub-heading" id="tax-brackets-heading" data-i18n="taxBracketsHeading">Progressive Tax Brackets (Your Bracket Highlighted)</h3>
+      <h3 data-i18n="taxBracketsHeading">Progressive tax ladder</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th data-i18n="taxColRange">Taxable Income Range</th>
-              <th class="num" data-i18n="taxColRate">Marginal Rate</th>
-              <th data-i18n="taxColStatus">Status</th>
+              <th data-i18n="taxColRange">Taxable slice</th>
+              <th class="num" data-i18n="taxColRate">Rate</th>
+              <th data-i18n="taxColStatus">You</th>
             </tr>
           </thead>
           <tbody id="tax-brackets-tbody"></tbody>
         </table>
       </div>
 
-      <h3 class="tax-sub-heading" data-i18n="taxInsuranceHeading">Mandatory Social Insurance, Health &amp; Pension (2026)</h3>
+      <h3 data-i18n="taxInsuranceHeading">Mandatory insurance &amp; pension cheat sheet (2026)</h3>
       <div id="tax-insurance-grid" class="insurance-grid"></div>
 
       <div class="tax-sources-bar">
-        <span id="tax-sources-label">Official Government Sources:</span>
+        <span id="tax-sources-label">Official sources monitored:</span>
         <span id="tax-sources-links"></span>
       </div>
-      <p class="field-note" data-i18n="taxDisclaimer">Simplified self-employed / single-filer estimate for quick planning. Confirm exact deductions and local ordinances with official tax authorities.</p>
+      <p class="field-note" data-i18n="taxDisclaimer">Quick single/self-employed estimate for planning. Double-check exact deductions with official tax authorities.</p>
     </section>
 
-    <section aria-labelledby="formula-heading">
-      <h2 id="formula-heading" data-i18n="formulaTitle">Fee &amp; Reverse Pricing Formulas</h2>
-      <pre class="formula">Forward (Net Payout &amp; Profit):
+    <section class="editorial-section" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" data-i18n="faqTitle">Quick answers</h2>
+      <div id="faq-list"></div>
+
+      <details class="clean-fold">
+        <summary data-i18n="formulaTitle">Under the hood: exact math</summary>
+        <pre class="formula">Forward (Pocket &amp; Profit):
   Total Fee  = round(Price * Platform% + PlatformFixed) + round(Price * Proc% + ProcFixed)
-  Net Payout = Price - Total Fee - UnitCost
+  You Keep   = Price - Total Fee - UnitCost
 
-Reverse (Listing Price to Net a Target Amount):
+Reverse (Listing Price to Pocket a Target Amount):
   Listing Price = (Target Net + UnitCost + PlatformFixed + ProcFixed) / (1 - Platform% - Proc%)
-  (Adjusted to the exact cent so net payout meets or exceeds your target)</pre>
+  (Verified to the exact cent so your take-home meets or exceeds your target)</pre>
+      </details>
     </section>
 
-    <section aria-labelledby="faq-heading">
-      <h2 id="faq-heading" data-i18n="faqTitle">Frequently Asked Questions</h2>
-      <div id="faq-list" class="faq-list">
-        <div class="faq-item">
-          <h3>How much does Gumroad take from a direct sale?</h3>
-          <p>For direct sales through your profile or links, Gumroad charges a 10% + $0.50 platform fee plus standard payment processing fees (typically 2.9% + $0.30 for US credit cards), totaling roughly 12.9% + $0.80 per sale. Once monthly paid sales pass $20,000, the platform fee drops to 5% + $0.50 for the rest of the month.</p>
-        </div>
-        <div class="faq-item">
-          <h3>How do I reverse-calculate a listing price to cover all fees?</h3>
-          <p>Use the formula Price = (Target Net Payout + Unit Cost + Total Fixed Fees) / (1 - Total Percentage Fee). For example, to net $50.00 on a Gumroad direct sale (12.9% + $0.80) with $0 cost, charge ($50.00 + $0.80) / (1 - 0.129) = $58.32.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Does Gumroad Discover charge processing fees on top of 30%?</h3>
-          <p>No. Gumroad Discover marketplace sales carry a flat 30% fee per transaction, which already includes payment processing fees.</p>
-        </div>
-        <div class="faq-item">
-          <h3>How do Payhip and Lemon Squeezy fees compare to Gumroad?</h3>
-          <p>Payhip's Free Forever plan charges a 5% platform fee plus standard Stripe (2.9% + $0.30) or PayPal processing. Lemon Squeezy acts as a Merchant of Record at 5% + $0.50 for US card orders, plus +1.5% for international orders, +1.5% for PayPal, and +0.5% for subscriptions.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Are sales tax or VAT included in these fee estimates?</h3>
-          <p>Sales tax and VAT vary by buyer location and are typically collected on top of the product price by Merchant of Record platforms like Gumroad and Lemon Squeezy. This calculator estimates transaction and platform fees on the base listing price.</p>
-        </div>
-      </div>
-    </section>
-
-    <aside id="kofi-box" class="kofi-box" hidden aria-label="Support this tool">
-      <p data-i18n="kofiText">No ads, no popups, no tracking. If this calculator saved you time, you can support its upkeep on Ko-fi.</p>
-      <a id="kofi-link" class="kofi-link" href="#" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
+    <aside id="kofi-box" class="kofi-box" hidden aria-label="Support TakeHome">
+      <p data-i18n="kofiText">Zero ads, zero popups, zero tracking. If TakeHome saved you a headache, toss a coffee in the jar.</p>
+      <a id="kofi-link" class="kofi-link" href="#" target="_blank" rel="noopener noreferrer">Buy a coffee on Ko-fi</a>
     </aside>
   </main>
 
   <footer>
     <nav aria-label="Footer">
       <a href="/" data-i18n="navCalc">Calculator</a>
-      <a href="/about" data-i18n="navAbout">About &amp; Sources</a>
-      <a href="/privacy" data-i18n="navPrivacy">Privacy &amp; Disclosure</a>
+      <a href="/about" data-i18n="navAbout">Sources</a>
+      <a href="/privacy" data-i18n="navPrivacy">Privacy</a>
     </nav>
-    <p data-i18n="footerNote">Independent utility. All product names and trademarks belong to their respective owners. Estimates only — verify live rates with your payment provider.</p>
+    <p data-i18n="footerNote">Made independently. All brand names belong to their owners. Estimates only — always confirm live rates.</p>
   </footer>
 
   <script src="config.js"></script>
