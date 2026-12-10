@@ -259,6 +259,52 @@ var satispayFs = E.buildFeeStructure("satispay_it", [], null, "EUR");
 var sat50 = E.calculateForward(50, satispayFs);
 assertEq(sat50.totalFee, 0.5, "Satispay €50 fee = €0.50 (1.0%)");
 
+// 15. 9 New Countries (AE, SG, GB, AU, NZ, TH, CH, PT, CA) Taxes, Currencies & Search
+var newCountries = ["AE", "SG", "GB", "AU", "NZ", "TH", "CH", "PT", "CA"];
+for (var nc = 0; nc < newCountries.length; nc++) {
+  var ncc = newCountries[nc];
+  var ncObj = TAX.COUNTRIES[ncc];
+  assert(Boolean(ncObj), "New tax country exists: " + ncc);
+  var ncEst = TAX.estimateAnnualTaxes(ncc, ncObj.regions[0].id, ncObj.defaultIncome);
+  assert(ncEst.takeHome > 0 && ncEst.takeHome <= ncObj.defaultIncome, ncc + " valid take-home");
+  var ncPresets = E.filterPresets(ncc, "");
+  assert(ncPresets.length >= 6, ncc + " has local + global payment presets");
+}
+
+// Verify standout regional tax differences across new countries
+var aeFree = TAX.estimateAnnualTaxes("AE", "ae_dubai_freezone", 500000);
+assertEq(aeFree.nationalTax, 0, "Dubai personal income tax = 0");
+var gbEng = TAX.estimateAnnualTaxes("GB", "gb_england", 80000);
+var gbSco = TAX.estimateAnnualTaxes("GB", "gb_scotland", 80000);
+assert(gbSco.nationalTax > gbEng.nationalTax, "UK Scotland higher income tax than England at £80k");
+var chZug = TAX.estimateAnnualTaxes("CH", "ch_zug", 120000);
+var chGva = TAX.estimateAnnualTaxes("CH", "ch_geneva", 120000);
+assert(chGva.localTax > chZug.localTax, "Switzerland Geneva tax > Zug");
+var ptLis = TAX.estimateAnnualTaxes("PT", "pt_lisbon", 50000);
+var ptAco = TAX.estimateAnnualTaxes("PT", "pt_acores", 50000);
+assert(ptAco.nationalTax < ptLis.nationalTax, "Portugal Azores IRS discount < Lisbon");
+var auRes = TAX.estimateAnnualTaxes("AU", "au_resident", 90000);
+assert(auRes.insurance > 0, "Australia resident pays 2% Medicare levy");
+var auWhv = TAX.estimateAnnualTaxes("AU", "au_whv", 45000);
+assertEq(auWhv.insurance, 0, "Australia WHM exempt from Medicare levy");
+
+// Verify multilingual search hits all 9 new countries
+assert(E.filterPresets("ALL", "ドバイ").indexOf("stripe_ae") !== -1, "Search ドバイ -> stripe_ae");
+assert(E.filterPresets("ALL", "シンガポール").indexOf("paynow_sg") !== -1, "Search シンガポール -> paynow_sg");
+assert(E.filterPresets("ALL", "イギリス").indexOf("stripe_gb") !== -1, "Search イギリス -> stripe_gb");
+assert(E.filterPresets("ALL", "オーストラリア").indexOf("stripe_au") !== -1, "Search オーストラリア -> stripe_au");
+assert(E.filterPresets("ALL", "ニュージーランド").indexOf("stripe_nz") !== -1, "Search ニュージーランド -> stripe_nz");
+assert(E.filterPresets("ALL", "タイ").indexOf("promptpay_th") !== -1, "Search タイ -> promptpay_th");
+assert(E.filterPresets("ALL", "スイス").indexOf("twint_ch") !== -1, "Search スイス -> twint_ch");
+assert(E.filterPresets("ALL", "ポルトガル").indexOf("mbway_pt") !== -1, "Search ポルトガル -> mbway_pt");
+assert(E.filterPresets("ALL", "カナダ").indexOf("stripe_ca") !== -1, "Search カナダ -> stripe_ca");
+assertEq(E.detectCountryFromQuery("Australia"), "AU", "Search Australia -> AU (not US)");
+assertEq(E.detectCountryFromQuery("Switzerland"), "CH", "Search Switzerland -> CH");
+assertEq(E.detectCountryFromQuery("Deutschland"), "DE", "Search Deutschland -> DE (not CH)");
+assertEq(E.detectCountryFromQuery("Thailand"), "TH", "Search Thailand -> TH");
+assertEq(E.detectCountryFromQuery("Canada"), "CA", "Search Canada -> CA");
+assertEq(E.detectCountryFromQuery("uk stripe"), "GB", "Search 'uk stripe' -> GB");
+
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {
   throw new Error(failed + " tests failed");

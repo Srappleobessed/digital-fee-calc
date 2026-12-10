@@ -448,6 +448,522 @@
         { label: "impots.gouv.fr — Barème IR", url: "https://www.impots.gouv.fr/" },
         { label: "URSSAF — Auto-entrepreneur", url: "https://www.autoentrepreneur.urssaf.fr/" }
       ]
+    },
+
+    AE: {
+      code: "AE",
+      lang: "en",
+      currency: "AED",
+      defaultIncome: 350000,
+      standardDeduction: 0,
+      name: {
+        en: "Dubai / UAE (2026)",
+        ja: "ドバイ / UAE（2026年）",
+        de: "Dubai / VAE (2026)",
+        ko: "두바이 / UAE (2026년)",
+        es: "Dubái / EAU (2026)",
+        it: "Dubai / EAU (2026)",
+        fr: "Dubaï / EAU (2026)"
+      },
+      nationalTaxName: {
+        en: "Personal Income Tax (0%)",
+        ja: "個人所得税（0% 非課税）",
+        de: "Einkommensteuer (0%)",
+        ko: "개인소득세 (0% 비과세)",
+        es: "IRPF personal (0%)",
+        it: "Imposta personale (0%)",
+        fr: "Impôt sur le revenu (0%)"
+      },
+      brackets: [
+        { min: 0, max: null, rate: 0.00 }
+      ],
+      regions: [
+        { id: "ae_dubai_freezone", label: "Dubai Free Zone (0% Personal · 0% Qualifying Corp)", type: "flat", rate: 0.0, note: "0% personal income tax; Free Zone qualifying corporate income 0% (annual license & visa fees apply separately)" },
+        { id: "ae_dubai_mainland", label: "Dubai Mainland (0% Personal · 9% Corp >AED 375k)", type: "progressive", brackets: [
+          { min: 0, max: 375000, rate: 0.0 }, { min: 375000, max: null, rate: 0.09 }
+        ], note: "0% personal income tax; 9% UAE Corporate Tax applies on business profits above AED 375,000" },
+        { id: "ae_abudhabi", label: "Abu Dhabi (0% Personal · 9% Corp >AED 375k)", type: "progressive", brackets: [
+          { min: 0, max: 375000, rate: 0.0 }, { min: 375000, max: null, rate: 0.09 }
+        ], note: "0% personal tax; mandatory private health insurance applies" }
+      ],
+      insuranceSummary: [
+        { name: "Personal Income Tax (UAE)", rate: "0% on salaries, freelancing & personal investments" },
+        { name: "UAE Corporate Tax (Federal)", rate: "0% up to AED 375,000 profit; 9% above AED 375,000" },
+        { name: "Mandatory Health Insurance (Expat)", rate: "~AED 3,600–6,000/yr private coverage (0% social security for expats)" }
+      ],
+      calcInsurance: function (grossIncome) {
+        return { total: grossIncome > 0 ? 4800 : 0, deductible: 0 };
+      },
+      sources: [
+        { label: "UAE Federal Tax Authority", url: "https://tax.gov.ae/" },
+        { label: "UAE Ministry of Finance — Corporate Tax", url: "https://mof.gov.ae/corporate-tax/" }
+      ]
+    },
+
+    SG: {
+      code: "SG",
+      lang: "en",
+      currency: "SGD",
+      defaultIncome: 100000,
+      standardDeduction: 0,
+      name: {
+        en: "Singapore (YA 2026)",
+        ja: "シンガポール（2026年）",
+        de: "Singapur (2026)",
+        ko: "싱가포르 (2026년)",
+        es: "Singapur (2026)",
+        it: "Singapore (2026)",
+        fr: "Singapour (2026)"
+      },
+      nationalTaxName: {
+        en: "IRAS Resident Income Tax (0%–24%)",
+        ja: "居住者所得税（0%〜24%）",
+        de: "Einkommensteuer (0%–24%)",
+        ko: "거주자 소득세 (0%–24%)",
+        es: "Impuesto sobre la renta (0%–24%)",
+        it: "Imposta sul reddito (0%–24%)",
+        fr: "Impôt sur le revenu (0%–24%)"
+      },
+      brackets: [
+        { min: 0, max: 20000, rate: 0.00 },
+        { min: 20000, max: 30000, rate: 0.02 },
+        { min: 30000, max: 40000, rate: 0.035 },
+        { min: 40000, max: 80000, rate: 0.07 },
+        { min: 80000, max: 120000, rate: 0.115 },
+        { min: 120000, max: 160000, rate: 0.15 },
+        { min: 160000, max: 200000, rate: 0.18 },
+        { min: 200000, max: 240000, rate: 0.19 },
+        { min: 240000, max: 280000, rate: 0.195 },
+        { min: 280000, max: 320000, rate: 0.20 },
+        { min: 320000, max: 500000, rate: 0.22 },
+        { min: 500000, max: 1000000, rate: 0.23 },
+        { min: 1000000, max: null, rate: 0.24 }
+      ],
+      regions: [
+        { id: "sg_ep", label: "Singapore — Foreigner / EP (0% CPF, 0% Local Tax)", type: "sg_local", cpfRate: 0.0, note: "Employment Pass / foreign residents have 0% CPF and 0% capital gains tax" },
+        { id: "sg_citizen", label: "Singapore — Citizen / PR (Mandatory MediSave ~8%–10.5%)", type: "sg_local", cpfRate: 0.09, note: "Self-employed citizens/PRs contribute MediSave (capped at S$72k–S$88k annual ceiling)" }
+      ],
+      insuranceSummary: [
+        { name: "Local / State Tax", rate: "0% (city-state; no regional tax, 0% capital gains tax)" },
+        { name: "CPF MediSave (Citizens / PRs)", rate: "8%–10.5% of net trade income (capped); 0% for foreign EP holders" },
+        { name: "IRAS Top Rate (YA 2026)", rate: "0% first S$20k; 7% up to S$80k; 24% only above S$1,000,000" }
+      ],
+      calcInsurance: function (grossIncome, region) {
+        if (!region || !region.cpfRate) return { total: 0, deductible: 0 };
+        var medisave = Math.min(grossIncome, 88800) * region.cpfRate;
+        return { total: medisave, deductible: medisave };
+      },
+      sources: [
+        { label: "IRAS Individual Income Tax Rates", url: "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates" },
+        { label: "CPF Self-Employed MediSave", url: "https://www.cpf.gov.sg/" }
+      ]
+    },
+
+    GB: {
+      code: "GB",
+      lang: "en",
+      currency: "GBP",
+      defaultIncome: 60000,
+      standardDeduction: 0, // Personal allowance £12,570 built into 0% band
+      name: {
+        en: "United Kingdom (2026–27)",
+        ja: "イギリス（2026–27年）",
+        de: "Vereinigtes Königreich (2026–27)",
+        ko: "영국 (2026–27년)",
+        es: "Reino Unido (2026–27)",
+        it: "Regno Unito (2026–27)",
+        fr: "Royaume-Uni (2026–27)"
+      },
+      nationalTaxName: {
+        en: "UK Income Tax (2026–27)",
+        ja: "イギリス所得税（2026–27年）",
+        de: "UK Einkommensteuer (2026–27)",
+        ko: "영국 소득세 (2026–27년)",
+        es: "Impuesto sobre la renta UK",
+        it: "Imposta sul reddito UK",
+        fr: "Impôt sur le revenu UK"
+      },
+      brackets: [
+        { min: 0, max: 12570, rate: 0.00 },
+        { min: 12570, max: 50270, rate: 0.20 },
+        { min: 50270, max: 125140, rate: 0.40 },
+        { min: 125140, max: null, rate: 0.45 }
+      ],
+      regions: [
+        { id: "gb_england", label: "England / Wales / NI (20% / 40% / 45%)", type: "flat", rate: 0.0, note: "Standard UK Income Tax bands (London, Manchester, Birmingham, Cardiff, Belfast)" },
+        { id: "gb_scotland", label: "Scotland (6 Bands: 19%–48% Regional Override)", type: "override_brackets", brackets: [
+          { min: 0, max: 12570, rate: 0.00 },
+          { min: 12570, max: 16537, rate: 0.19 },
+          { min: 16537, max: 29526, rate: 0.20 },
+          { min: 29526, max: 43662, rate: 0.21 },
+          { min: 43662, max: 75000, rate: 0.42 },
+          { min: 75000, max: 125140, rate: 0.45 },
+          { min: 125140, max: null, rate: 0.48 }
+        ], note: "Scottish Parliament 2026–27 6-band Income Tax (Edinburgh, Glasgow)" }
+      ],
+      insuranceSummary: [
+        { name: "Class 4 National Insurance (Self-Employed)", rate: "6% on profits £12,570–£50,270; 2% above £50,270" },
+        { name: "Personal Allowance (2026–27)", rate: "£12,570 tax-free (tapers by £1 per £2 above £100,000)" },
+        { name: "Scotland vs England", rate: "Scotland adds 21% Intermediate, 42% Higher, 45% Advanced & 48% Top bands" }
+      ],
+      calcInsurance: function (grossIncome) {
+        var band1 = Math.max(0, Math.min(grossIncome, 50270) - 12570) * 0.06;
+        var band2 = Math.max(0, grossIncome - 50270) * 0.02;
+        return { total: band1 + band2, deductible: 0 };
+      },
+      sources: [
+        { label: "GOV.UK Income Tax Rates", url: "https://www.gov.uk/income-tax-rates" },
+        { label: "GOV.UK Scottish Income Tax", url: "https://www.gov.uk/scottish-income-tax" }
+      ]
+    },
+
+    AU: {
+      code: "AU",
+      lang: "en",
+      currency: "AUD",
+      defaultIncome: 95000,
+      standardDeduction: 0, // A$18,200 tax-free threshold built into bracket 0%
+      name: {
+        en: "Australia (2026–27)",
+        ja: "オーストラリア（2026–27年）",
+        de: "Australien (2026–27)",
+        ko: "호주 (2026–27년)",
+        es: "Australia (2026–27)",
+        it: "Australia (2026–27)",
+        fr: "Australie (2026–27)"
+      },
+      nationalTaxName: {
+        en: "ATO Resident Income Tax (2026–27)",
+        ja: "ATO 居住者所得税（2026–27年度）",
+        de: "ATO Einkommensteuer (2026–27)",
+        ko: "호주 ATO 거주자 소득세 (2026–27)",
+        es: "Impuesto ATO Australia (2026–27)",
+        it: "Imposta ATO Australia (2026–27)",
+        fr: "Impôt ATO Australie (2026–27)"
+      },
+      brackets: [
+        { min: 0, max: 18200, rate: 0.00 },
+        { min: 18200, max: 45000, rate: 0.15 },
+        { min: 45000, max: 135000, rate: 0.30 },
+        { min: 135000, max: 190000, rate: 0.37 },
+        { min: 190000, max: null, rate: 0.45 }
+      ],
+      regions: [
+        { id: "au_resident", label: "Australia Resident (NSW / QLD / VIC / WA — 0% State Tax)", type: "flat", rate: 0.0, note: "0% state income tax across Sydney, Cairns/Brisbane, Melbourne & Perth; 2% Medicare Levy applies" },
+        { id: "au_whv", label: "Working Holiday Maker (15% from $1 up to A$45k)", type: "override_brackets", brackets: [
+          { min: 0, max: 45000, rate: 0.15 },
+          { min: 45000, max: 135000, rate: 0.30 },
+          { min: 135000, max: 190000, rate: 0.37 },
+          { min: 190000, max: null, rate: 0.45 }
+        ], noMedicare: true, note: "WHM (Subclass 417/462): 15% from first dollar up to A$45k; exempt from Medicare Levy" }
+      ],
+      insuranceSummary: [
+        { name: "Medicare Levy (Resident)", rate: "2.0% of taxable income (0% for WHM / Medicare-exempt)" },
+        { name: "2026–27 ATO Tax Cut", rate: "15% band on A$18,201–A$45,000 (down from 16%); 30% up to A$135,000" },
+        { name: "Superannuation (Sole Trader)", rate: "Optional for sole traders (12% mandatory for employees; tax-deductible)" }
+      ],
+      calcInsurance: function (grossIncome, region) {
+        if (region && region.noMedicare) return { total: 0, deductible: 0 };
+        var medicare = grossIncome > 26000 ? grossIncome * 0.02 : 0;
+        return { total: medicare, deductible: 0 };
+      },
+      sources: [
+        { label: "ATO Individual Income Tax Rates", url: "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" },
+        { label: "ATO Medicare Levy", url: "https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy" }
+      ]
+    },
+
+    NZ: {
+      code: "NZ",
+      lang: "en",
+      currency: "NZD",
+      defaultIncome: 85000,
+      standardDeduction: 0,
+      name: {
+        en: "New Zealand (2026–27)",
+        ja: "ニュージーランド（2026–27年）",
+        de: "Neuseeland (2026–27)",
+        ko: "뉴질랜드 (2026–27년)",
+        es: "Nueva Zelanda (2026–27)",
+        it: "Nuova Zelanda (2026–27)",
+        fr: "Nouvelle-Zélande (2026–27)"
+      },
+      nationalTaxName: {
+        en: "IRD Income Tax (2026–27)",
+        ja: "IRD 所得税（2026–27年度）",
+        de: "IRD Einkommensteuer (2026–27)",
+        ko: "뉴질랜드 IRD 소득세 (2026–27)",
+        es: "Impuesto IRD Nueva Zelanda",
+        it: "Imposta IRD Nuova Zelanda",
+        fr: "Impôt IRD Nouvelle-Zélande"
+      },
+      brackets: [
+        { min: 0, max: 15600, rate: 0.105 },
+        { min: 15600, max: 53500, rate: 0.175 },
+        { min: 53500, max: 78100, rate: 0.30 },
+        { min: 78100, max: 180000, rate: 0.33 },
+        { min: 180000, max: null, rate: 0.39 }
+      ],
+      regions: [
+        { id: "nz_nationwide", label: "New Zealand Nationwide (Auckland / Wellington / Queenstown — 0% Local)", type: "flat", rate: 0.0, note: "Uniform national IRD tax across all NZ regions; 0% capital gains tax" }
+      ],
+      insuranceSummary: [
+        { name: "ACC Earners' Levy (2026–27)", rate: "1.75% up to NZ$156,641 cap (max NZ$2,741.22/yr)" },
+        { name: "Local / Regional Income Tax", rate: "0% nationwide across New Zealand" },
+        { name: "KiwiSaver (Self-Employed)", rate: "Voluntary (contribute NZ$1,043+/yr for government member credit)" }
+      ],
+      calcInsurance: function (grossIncome) {
+        var acc = Math.min(grossIncome, 156641) * 0.0175;
+        return { total: acc, deductible: 0 };
+      },
+      sources: [
+        { label: "IRD New Zealand Tax Rates", url: "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals" },
+        { label: "ACC Levies (NZ)", url: "https://www.acc.co.nz/" }
+      ]
+    },
+
+    TH: {
+      code: "TH",
+      lang: "en",
+      currency: "THB",
+      defaultIncome: 1200000,
+      standardDeduction: 160000, // Standard personal allowance ฿60k + expense allowance ~฿100k
+      name: {
+        en: "Thailand (2026)",
+        ja: "タイ（2026年）",
+        de: "Thailand (2026)",
+        ko: "태국 (2026년)",
+        es: "Tailandia (2026)",
+        it: "Thailandia (2026)",
+        fr: "Thaïlande (2026)"
+      },
+      nationalTaxName: {
+        en: "Thailand PIT (0%–35%)",
+        ja: "タイ個人所得税 PIT（0%〜35%）",
+        de: "Thailand Einkommensteuer (0%–35%)",
+        ko: "태국 개인소득세 (0%–35%)",
+        es: "Impuesto PIT Tailandia (0%–35%)",
+        it: "Imposta PIT Thailandia (0%–35%)",
+        fr: "Impôt PIT Thaïlande (0%–35%)"
+      },
+      brackets: [
+        { min: 0, max: 150000, rate: 0.00 },
+        { min: 150000, max: 300000, rate: 0.05 },
+        { min: 300000, max: 500000, rate: 0.10 },
+        { min: 500000, max: 750000, rate: 0.15 },
+        { min: 750000, max: 1000000, rate: 0.20 },
+        { min: 1000000, max: 2000000, rate: 0.25 },
+        { min: 2000000, max: 5000000, rate: 0.30 },
+        { min: 5000000, max: null, rate: 0.35 }
+      ],
+      regions: [
+        { id: "th_bangkok", label: "Bangkok / Chiang Mai / Phuket (0% Local Income Tax)", type: "flat", rate: 0.0, note: "Uniform national PIT across all Thai provinces (0% local income tax)" }
+      ],
+      insuranceSummary: [
+        { name: "Social Security (Section 40 / Self-Employed)", rate: "Voluntary ฿70–฿300/month (~฿3,600/yr) for Thai freelancers" },
+        { name: "Personal Allowance & Deduction", rate: "฿60,000 personal allowance + standard expense deduction; first ฿150k net is 0%" },
+        { name: "Foreign-Sourced Income Rule", rate: "Tax residents (>180 days/yr) taxed on remitted foreign income (check DTA)" }
+      ],
+      calcInsurance: function (grossIncome) {
+        return { total: grossIncome > 0 ? 3600 : 0, deductible: 3600 };
+      },
+      sources: [
+        { label: "Revenue Department of Thailand", url: "https://www.rd.go.th/english/" }
+      ]
+    },
+
+    CH: {
+      code: "CH",
+      lang: "de",
+      currency: "CHF",
+      defaultIncome: 110000,
+      standardDeduction: 0,
+      name: {
+        en: "Switzerland (2026)",
+        ja: "スイス（2026年）",
+        de: "Schweiz (2026)",
+        ko: "스위스 (2026년)",
+        es: "Suiza (2026)",
+        it: "Svizzera (2026)",
+        fr: "Suisse (2026)"
+      },
+      nationalTaxName: {
+        en: "Direct Federal Tax (max 11.5%)",
+        ja: "連邦直接税（最大11.5%＋州・市税）",
+        de: "Direkte Bundessteuer (max. 11,5%)",
+        ko: "연방 직접세 (최대 11.5% + 주/시세)",
+        es: "Impuesto federal directo (máx. 11,5%)",
+        it: "Imposta federale diretta (max 11,5%)",
+        fr: "Impôt fédéral direct (max 11,5%)"
+      },
+      // Direct Federal Tax simplified progressive brackets (Single)
+      brackets: [
+        { min: 0, max: 14500, rate: 0.00 },
+        { min: 14500, max: 31600, rate: 0.0077 },
+        { min: 31600, max: 41400, rate: 0.0088 },
+        { min: 41400, max: 55200, rate: 0.0264 },
+        { min: 55200, max: 72500, rate: 0.0297 },
+        { min: 72500, max: 103600, rate: 0.0594 },
+        { min: 103600, max: 176000, rate: 0.088 },
+        { min: 176000, max: null, rate: 0.115 }
+      ],
+      regions: [
+        { id: "ch_zug", label: "Zug (Low-Tax Canton ~10%–13% Local)", type: "progressive", brackets: [
+          { min: 0, max: 20000, rate: 0.03 }, { min: 20000, max: 60000, rate: 0.08 },
+          { min: 60000, max: 150000, rate: 0.115 }, { min: 150000, max: null, rate: 0.135 }
+        ], note: "Canton Zug — one of Europe's lowest combined tax rates (~16%–22% total)" },
+        { id: "ch_zurich", label: "Zürich (Canton + City ~18%–25% Local)", type: "progressive", brackets: [
+          { min: 0, max: 20000, rate: 0.05 }, { min: 20000, max: 60000, rate: 0.13 },
+          { min: 60000, max: 150000, rate: 0.21 }, { min: 150000, max: null, rate: 0.27 }
+        ], note: "Canton & City of Zürich combined cantonal + municipal tax" },
+        { id: "ch_geneva", label: "Genève (High-Tax Canton ~24%–32% Local)", type: "progressive", brackets: [
+          { min: 0, max: 20000, rate: 0.08 }, { min: 20000, max: 60000, rate: 0.18 },
+          { min: 60000, max: 150000, rate: 0.27 }, { min: 150000, max: null, rate: 0.33 }
+        ], note: "Canton & City of Geneva — higher progressive cantonal/municipal burden" },
+        { id: "ch_basel", label: "Basel-Stadt (~20%–26% Local)", type: "progressive", brackets: [
+          { min: 0, max: 20000, rate: 0.06 }, { min: 20000, max: 60000, rate: 0.15 },
+          { min: 60000, max: 150000, rate: 0.22 }, { min: 150000, max: null, rate: 0.26 }
+        ], note: "Basel-Stadt cantonal/city tax estimate" }
+      ],
+      insuranceSummary: [
+        { name: "AHV / IV / EO (Self-Employed)", rate: "10.0%–10.6% of net self-employed income (mandatory 1st pillar)" },
+        { name: "KVG Basic Health Insurance", rate: "Mandatory flat premium ~CHF 400–520/month (~CHF 5,400/yr)" },
+        { name: "Canton & City Tax Spread", rate: "Huge variance: Zug (~16% total) vs Zürich (~26%) vs Genève (~33%+)" }
+      ],
+      calcInsurance: function (grossIncome) {
+        var ahv = grossIncome * 0.10;
+        var kvg = grossIncome > 0 ? 5400 : 0;
+        return { total: ahv + kvg, deductible: ahv + 2600 };
+      },
+      sources: [
+        { label: "ESTV Swiss Federal Tax Calculator", url: "https://swisstaxcalculator.estv.admin.ch/" },
+        { label: "AHV / IV Information Center", url: "https://www.ahv-iv.ch/" }
+      ]
+    },
+
+    PT: {
+      code: "PT",
+      lang: "es",
+      currency: "EUR",
+      defaultIncome: 45000,
+      standardDeduction: 0,
+      name: {
+        en: "Portugal (2026)",
+        ja: "ポルトガル（2026年）",
+        de: "Portugal (2026)",
+        ko: "포르투갈 (2026년)",
+        es: "Portugal (2026)",
+        it: "Portogallo (2026)",
+        fr: "Portugal (2026)"
+      },
+      nationalTaxName: {
+        en: "IRS Progressive Tax (2026, 9 Bands)",
+        ja: "IRS 累進所得税（2026年・9段階）",
+        de: "IRS Einkommensteuer (2026)",
+        ko: "포르투갈 IRS 소득세 (2026년)",
+        es: "IRS Portugal (2026)",
+        it: "IRS Portogallo (2026)",
+        fr: "IRS Portugal (2026)"
+      },
+      brackets: [
+        { min: 0, max: 8342, rate: 0.122 },
+        { min: 8342, max: 12587, rate: 0.152 },
+        { min: 12587, max: 17838, rate: 0.207 },
+        { min: 17838, max: 23089, rate: 0.236 },
+        { min: 23089, max: 29397, rate: 0.306 },
+        { min: 29397, max: 43090, rate: 0.346 },
+        { min: 43090, max: 46566, rate: 0.431 },
+        { min: 46566, max: 86634, rate: 0.446 },
+        { min: 86634, max: null, rate: 0.48 }
+      ],
+      regions: [
+        { id: "pt_lisbon", label: "Mainland — Lisboa / Porto (Standard IRS)", type: "flat", rate: 0.0, note: "Standard mainland Portugal IRS bands (Simplified regime taxes 75% of service revenue)" },
+        { id: "pt_madeira", label: "Madeira Autonomous Region (-30% Lower IRS Bands)", type: "national_discount", mult: 0.78, note: "Madeira applies significantly reduced regional IRS rates on lower/middle bands" },
+        { id: "pt_acores", label: "Açores Autonomous Region (-30% IRS Discount)", type: "national_discount", mult: 0.70, note: "Azores enjoys up to 30% statutory IRS rate reduction compared to mainland" }
+      ],
+      insuranceSummary: [
+        { name: "Segurança Social (Independentes)", rate: "21.4% on 70% of service revenue (~14.98% effective; 1st year exempt)" },
+        { name: "Simplified Regime Coefficient", rate: "Default 75% taxable base for digital/professional services (25% deemed costs)" },
+        { name: "Madeira & Açores Tax Relief", rate: "Autonomous island regions offer reduced IRS bands vs Lisbon/Porto" }
+      ],
+      calcInsurance: function (grossIncome) {
+        var base = grossIncome * 0.70;
+        var ss = base * 0.214;
+        return { total: ss, deductible: Math.max(ss, grossIncome * 0.25) };
+      },
+      sources: [
+        { label: "Portal das Finanças (IRS)", url: "https://info.portaldasfinancas.gov.pt/" },
+        { label: "Segurança Social — Independentes", url: "https://www.seg-social.pt/" }
+      ]
+    },
+
+    CA: {
+      code: "CA",
+      lang: "en",
+      currency: "CAD",
+      defaultIncome: 95000,
+      standardDeduction: 16129, // Federal Basic Personal Amount
+      name: {
+        en: "Canada (2026)",
+        ja: "カナダ（2026年）",
+        de: "Kanada (2026)",
+        ko: "캐나다 (2026년)",
+        es: "Canadá (2026)",
+        it: "Canada (2026)",
+        fr: "Canada (2026)"
+      },
+      nationalTaxName: {
+        en: "CRA Federal Income Tax (2026)",
+        ja: "カナダ連邦所得税（2026年）",
+        de: "Kanada Bundessteuer (2026)",
+        ko: "캐나다 연방 소득세 (2026년)",
+        es: "Impuesto federal Canadá (2026)",
+        it: "Imposta federale Canada (2026)",
+        fr: "Impôt fédéral Canada (2026)"
+      },
+      brackets: [
+        { min: 0, max: 58523, rate: 0.14 },
+        { min: 58523, max: 117045, rate: 0.205 },
+        { min: 117045, max: 181440, rate: 0.26 },
+        { min: 181440, max: 258482, rate: 0.29 },
+        { min: 258482, max: null, rate: 0.33 }
+      ],
+      regions: [
+        { id: "ca_on", label: "Ontario — Toronto (5.05%–13.16% Provincial)", type: "progressive", brackets: [
+          { min: 0, max: 52886, rate: 0.0505 }, { min: 52886, max: 105775, rate: 0.0915 },
+          { min: 105775, max: 150000, rate: 0.1116 }, { min: 150000, max: 220000, rate: 0.1216 },
+          { min: 220000, max: null, rate: 0.1316 }
+        ], note: "Ontario provincial brackets (Toronto, Ottawa)" },
+        { id: "ca_bc", label: "British Columbia — Vancouver (5.06%–20.5%)", type: "progressive", brackets: [
+          { min: 0, max: 49279, rate: 0.0506 }, { min: 49279, max: 98560, rate: 0.077 },
+          { min: 98560, max: 113158, rate: 0.105 }, { min: 113158, max: 137407, rate: 0.1229 },
+          { min: 137407, max: 186306, rate: 0.147 }, { min: 186306, max: 259829, rate: 0.168 },
+          { min: 259829, max: null, rate: 0.205 }
+        ], note: "BC provincial tax (Vancouver, Victoria)" },
+        { id: "ca_ab", label: "Alberta — Calgary (8%–15% Provincial)", type: "progressive", brackets: [
+          { min: 0, max: 60000, rate: 0.08 }, { min: 60000, max: 151234, rate: 0.10 },
+          { min: 151234, max: 181481, rate: 0.12 }, { min: 181481, max: 241974, rate: 0.13 },
+          { min: 241974, max: 362961, rate: 0.14 }, { min: 362961, max: null, rate: 0.15 }
+        ], note: "Alberta low provincial rate + 0% PST (Calgary, Edmonton)" },
+        { id: "ca_qc", label: "Québec — Montréal (14%–25.75% Prov. · 16.5% Fed Abatement)", type: "progressive", brackets: [
+          { min: 0, max: 53255, rate: 0.14 }, { min: 53255, max: 106495, rate: 0.19 },
+          { min: 106495, max: 129590, rate: 0.24 }, { min: 129590, max: null, rate: 0.2575 }
+        ], fedAbatement: 0.165, note: "Québec provincial tax (includes 16.5% federal tax abatement; QPP applies)" }
+      ],
+      insuranceSummary: [
+        { name: "CPP Self-Employed (2026)", rate: "11.9% (2 × 5.95% on earnings $3,500–$71,100; max CA$8,460.90/yr)" },
+        { name: "2026 Federal Lowest Band", rate: "14% up to CA$58,523 (Basic Personal Amount ~CA$16,129)" },
+        { name: "Provincial Tax Differences", rate: "Alberta & BC lowest on middle income; Québec highest (with 16.5% federal abatement)" }
+      ],
+      calcInsurance: function (grossIncome) {
+        var cppBase = Math.max(0, Math.min(grossIncome, 71100) - 3500);
+        var cpp = Math.min(8460.90, cppBase * 0.119);
+        return { total: cpp, deductible: cpp * 0.5 };
+      },
+      sources: [
+        { label: "CRA Federal Tax Rates (Canada)", url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html" },
+        { label: "CRA CPP Contribution Rates", url: "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html" }
+      ]
     }
   };
 
@@ -499,8 +1015,16 @@
 
     var ins = country.calcInsurance(income, region);
     var taxable = Math.max(0, income - (country.standardDeduction || 0) - (ins.deductible || 0));
-    var nat = calcProgressive(taxable, country.brackets);
+    var activeBrackets = (region.type === "override_brackets" && region.brackets) ? region.brackets : country.brackets;
+    var nat = calcProgressive(taxable, activeBrackets);
     var nationalTax = nat.tax;
+
+    if (region.type === "national_discount" && region.mult) {
+      nationalTax = nationalTax * region.mult;
+    }
+    if (region.fedAbatement) {
+      nationalTax = nationalTax * (1 - region.fedAbatement);
+    }
 
     // Japan 2.1% reconstruction surtax
     if (country.surtaxRate) {
@@ -527,7 +1051,6 @@
       var church = nationalTax * (region.churchRate || 0);
       var gewerbe = 0;
       if (region.gewerbeHebesatz > 0 && income > 24500) {
-        // Gewerbesteuer 3.5% * Hebesatz minus §35 EStG credit (max 4.0 * 3.5%)
         var netMult = Math.max(0, region.gewerbeHebesatz - 4.0);
         gewerbe = (income - 24500) * 0.035 * netMult;
       }
@@ -540,6 +1063,7 @@
     return {
       country: country,
       region: region,
+      activeBrackets: activeBrackets,
       income: income,
       taxableIncome: taxable,
       nationalTax: nationalTax,
@@ -556,7 +1080,7 @@
   root.TAX_DATA = {
     LAST_VERIFIED: LAST_VERIFIED,
     COUNTRIES: TAX_COUNTRIES,
-    COUNTRY_ORDER: ["US", "JP", "DE", "KR", "ES", "IT", "FR"],
+    COUNTRY_ORDER: ["US", "JP", "GB", "AU", "NZ", "CA", "SG", "AE", "CH", "DE", "FR", "ES", "IT", "PT", "KR", "TH"],
     LANG_TO_COUNTRY: { en: "US", ja: "JP", de: "DE", ko: "KR", es: "ES", it: "IT", fr: "FR" },
     calcProgressive: calcProgressive,
     estimateAnnualTaxes: estimateAnnualTaxes

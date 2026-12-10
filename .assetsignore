@@ -7,5 +7,6 @@ scripts/
 .assetsignore
 wrangler.jsonc
 tax-monitor-snapshot.json
+tax-monitor.yml
 .DS_Store
 ._*

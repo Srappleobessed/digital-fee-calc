@@ -5,11 +5,15 @@
     USD: { symbol: "$", code: "USD", decimals: 2, fxFromUsd: 1, coffeePrice: 5, defaultAmount: 50, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [10, 29, 49, 99, 250], defaultGoal: 1000, goalPresets: [500, 1000, 3000, 5000] },
     JPY: { symbol: "¥", code: "JPY", decimals: 0, fxFromUsd: 150, coffeePrice: 600, defaultAmount: 5000, sliderMin: 500, sliderMax: 50000, sliderStep: 500, quickAmounts: [1000, 3000, 5000, 10000, 30000], defaultGoal: 150000, goalPresets: [100000, 300000, 500000, 1000000] },
     EUR: { symbol: "€", code: "EUR", decimals: 2, fxFromUsd: 0.92, coffeePrice: 4.5, defaultAmount: 49, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [10, 29, 49, 99, 250], defaultGoal: 1000, goalPresets: [500, 1000, 3000, 5000] },
-    KRW: { symbol: "₩", code: "KRW", decimals: 0, fxFromUsd: 1400, coffeePrice: 5500, defaultAmount: 50000, sliderMin: 5000, sliderMax: 500000, sliderStep: 5000, quickAmounts: [10000, 30000, 50000, 100000, 300000], defaultGoal: 1500000, goalPresets: [1000000, 3000000, 5000000, 10000000] },
     GBP: { symbol: "£", code: "GBP", decimals: 2, fxFromUsd: 0.79, coffeePrice: 4, defaultAmount: 39, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [10, 25, 49, 99, 250], defaultGoal: 1000, goalPresets: [500, 1000, 3000, 5000] },
-    CHF: { symbol: "CHF ", code: "CHF", decimals: 2, fxFromUsd: 0.88, coffeePrice: 5.5, defaultAmount: 49, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [10, 29, 49, 99, 250], defaultGoal: 1000, goalPresets: [500, 1000, 3000, 5000] },
+    AUD: { symbol: "A$", code: "AUD", decimals: 2, fxFromUsd: 1.54, coffeePrice: 6, defaultAmount: 59, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [15, 39, 59, 129, 300], defaultGoal: 1500, goalPresets: [500, 1500, 4000, 7000] },
+    NZD: { symbol: "NZ$", code: "NZD", decimals: 2, fxFromUsd: 1.68, coffeePrice: 6, defaultAmount: 59, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [15, 39, 59, 129, 300], defaultGoal: 1500, goalPresets: [500, 1500, 4000, 7000] },
     CAD: { symbol: "CA$", code: "CAD", decimals: 2, fxFromUsd: 1.38, coffeePrice: 6, defaultAmount: 59, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [15, 39, 59, 129, 300], defaultGoal: 1500, goalPresets: [500, 1500, 4000, 7000] },
-    AUD: { symbol: "A$", code: "AUD", decimals: 2, fxFromUsd: 1.54, coffeePrice: 6, defaultAmount: 59, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [15, 39, 59, 129, 300], defaultGoal: 1500, goalPresets: [500, 1500, 4000, 7000] }
+    CHF: { symbol: "CHF ", code: "CHF", decimals: 2, fxFromUsd: 0.88, coffeePrice: 5.5, defaultAmount: 49, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [10, 29, 49, 99, 250], defaultGoal: 1000, goalPresets: [500, 1000, 3000, 5000] },
+    SGD: { symbol: "S$", code: "SGD", decimals: 2, fxFromUsd: 1.34, coffeePrice: 6, defaultAmount: 59, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [15, 39, 59, 129, 300], defaultGoal: 1500, goalPresets: [500, 1500, 4000, 7000] },
+    AED: { symbol: "AED ", code: "AED", decimals: 2, fxFromUsd: 3.67, coffeePrice: 20, defaultAmount: 199, sliderMin: 10, sliderMax: 2000, sliderStep: 10, quickAmounts: [50, 99, 199, 499, 999], defaultGoal: 5000, goalPresets: [2000, 5000, 15000, 30000] },
+    THB: { symbol: "฿", code: "THB", decimals: 0, fxFromUsd: 35, coffeePrice: 90, defaultAmount: 1500, sliderMin: 100, sliderMax: 20000, sliderStep: 100, quickAmounts: [300, 990, 1500, 3500, 9900], defaultGoal: 40000, goalPresets: [20000, 50000, 100000, 200000] },
+    KRW: { symbol: "₩", code: "KRW", decimals: 0, fxFromUsd: 1400, coffeePrice: 5500, defaultAmount: 50000, sliderMin: 5000, sliderMax: 500000, sliderStep: 5000, quickAmounts: [10000, 30000, 50000, 100000, 300000], defaultGoal: 1500000, goalPresets: [1000000, 3000000, 5000000, 10000000] }
   };
 
   var LANG_TO_CURRENCY = {
@@ -25,32 +29,48 @@
   var TAX_SLIDER_CFG = {
     US: { max: 300000, step: 2500 },
     JP: { max: 25000000, step: 200000 },
+    GB: { max: 200000, step: 2000 },
+    AU: { max: 300000, step: 2500 },
+    NZ: { max: 250000, step: 2000 },
+    CA: { max: 300000, step: 2500 },
+    SG: { max: 500000, step: 5000 },
+    AE: { max: 1500000, step: 15000 },
+    CH: { max: 300000, step: 2500 },
     DE: { max: 200000, step: 2000 },
-    KR: { max: 250000000, step: 2000000 },
+    FR: { max: 200000, step: 2000 },
     ES: { max: 180000, step: 2000 },
     IT: { max: 180000, step: 2000 },
-    FR: { max: 200000, step: 2000 }
+    PT: { max: 150000, step: 2000 },
+    KR: { max: 250000000, step: 2000000 },
+    TH: { max: 6000000, step: 50000 }
   };
 
   var MARKET_ALIASES = {
     US: ["us", "usa", "united states", "america", "アメリカ", "米国", "미국", "estados unidos", "stati uniti", "etats-unis", "états-unis", "vereinigte staaten"],
     JP: ["jp", "japan", "nihon", "日本", "일본", "japon", "japón", "giappone"],
-    DE: ["de", "germany", "deutschland", "ドイツ", "독일", "alemania", "germania", "allemagne", "dach"],
-    KR: ["kr", "korea", "south korea", "韓国", "한국", "대한민국", "corea", "coree", "corée", "südkorea", "suedkorea"],
-    ES: ["es", "spain", "espana", "españa", "スペイン", "스페인", "spagna", "espagne", "spanien"],
-    IT: ["it", "italy", "italia", "イタリア", "이탈리아", "italie", "italien"],
-    FR: ["fr", "france", "フランス", "프랑스", "francia", "frankreich"]
+    GB: ["gb", "uk", "united kingdom", "britain", "england", "scotland", "london", "イギリス", "英国", "영국", "reino unido", "regno unito", "royaume-uni", "großbritannien"],
+    AU: ["au", "australia", "sydney", "melbourne", "cairns", "オーストラリア", "豪州", "호주", "australie", "australien"],
+    NZ: ["nz", "new zealand", "auckland", "ニュージーランド", "뉴질랜드", "nueva zelanda", "nuova zelanda", "nouvelle-zélande", "neuseeland"],
+    CA: ["ca", "canada", "toronto", "vancouver", "quebec", "カナダ", "캐나다", "canadá", "kanada"],
+    SG: ["sg", "singapore", "シンガポール", "싱가포르", "singapur", "singapour"],
+    AE: ["ae", "uae", "dubai", "abu dhabi", "ドバイ", "アラブ", "두바이", "dubái", "dubaï", "vae"],
+    CH: ["ch", "switzerland", "swiss", "schweiz", "suisse", "svizzera", "zug", "zurich", "zürich", "geneva", "スイス", "스위스", "suiza"],
+    DE: ["de", "germany", "deutschland", "berlin", "munich", "ドイツ", "독일", "alemania", "germania", "allemagne", "dach"],
+    FR: ["fr", "france", "paris", "フランス", "프랑스", "francia", "frankreich"],
+    ES: ["es", "spain", "espana", "españa", "madrid", "barcelona", "スペイン", "스페인", "spagna", "espagne", "spanien"],
+    IT: ["it", "italy", "italia", "milano", "roma", "イタリア", "이탈리아", "italie", "italien"],
+    PT: ["pt", "portugal", "lisbon", "lisboa", "madeira", "ポルトガル", "포르투갈", "portogallo"],
+    KR: ["kr", "korea", "south korea", "seoul", "韓国", "한국", "대한민국", "corea", "coree", "corée", "südkorea", "suedkorea"],
+    TH: ["th", "thailand", "bangkok", "タイ", "태국", "tailandia", "thaïlande"]
   };
 
   var COUNTRY_TO_CURRENCY = {
-    US: "USD",
-    JP: "JPY",
-    DE: "EUR",
-    KR: "KRW",
-    ES: "EUR",
-    IT: "EUR",
-    FR: "EUR"
+    US: "USD", JP: "JPY", GB: "GBP", AU: "AUD", NZ: "NZD", CA: "CAD",
+    SG: "SGD", AE: "AED", CH: "CHF", DE: "EUR", FR: "EUR", ES: "EUR",
+    IT: "EUR", PT: "EUR", KR: "KRW", TH: "THB"
   };
+
+  var ALL_COUNTRIES = ["GLOBAL", "US", "JP", "GB", "AU", "NZ", "CA", "SG", "AE", "CH", "DE", "FR", "ES", "IT", "PT", "KR", "TH"];
 
   var PRESETS = {
     gumroad_direct: {
@@ -58,7 +78,7 @@
       shortName: "Gumroad Direct",
       badge: "Global",
       nativeCurrency: "USD",
-      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
+      countries: ALL_COUNTRIES,
       formulaText: "10% + $0.50 + 2.9% + $0.30",
       name: "Gumroad Direct (10% + $0.50 + card)",
       platformLabel: "Gumroad (10% + $0.50)",
@@ -77,7 +97,7 @@
       shortName: "Gumroad Discover",
       badge: "Global",
       nativeCurrency: "USD",
-      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
+      countries: ALL_COUNTRIES,
       formulaText: "30% flat",
       name: "Gumroad Discover (30% flat)",
       platformLabel: "Gumroad Discover (30% all-in)",
@@ -94,7 +114,7 @@
       shortName: "Gumroad >$20k",
       badge: "Global",
       nativeCurrency: "USD",
-      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
+      countries: ALL_COUNTRIES,
       formulaText: "5% + $0.50 + 2.9% + $0.30",
       name: "Gumroad >$20k/mo (5% + $0.50 + card)",
       platformLabel: "Gumroad volume tier (5% + $0.50)",
@@ -113,7 +133,7 @@
       shortName: "Lemon Squeezy",
       badge: "Global",
       nativeCurrency: "USD",
-      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
+      countries: ALL_COUNTRIES,
       formulaText: "5% + $0.50 (MoR)",
       name: "Lemon Squeezy (5% + $0.50)",
       platformLabel: "Lemon Squeezy MoR",
@@ -134,7 +154,7 @@
       shortName: "Payhip Free",
       badge: "Global",
       nativeCurrency: "USD",
-      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
+      countries: ALL_COUNTRIES,
       formulaText: "5% + 2.9% + $0.30",
       name: "Payhip Free (5% + card)",
       platformLabel: "Payhip (5%)",
@@ -286,7 +306,7 @@
       shortName: "Stripe EEA (EU)",
       badge: "EU",
       nativeCurrency: "EUR",
-      countries: ["DE", "ES", "IT", "FR"],
+      countries: ["DE", "ES", "IT", "FR", "PT"],
       formulaText: "1.5% + €0.25",
       name: "Stripe Europe EEA Card (1.5% + €0.25)",
       platformLabel: "Platform fee (none)",
@@ -496,7 +516,7 @@
       shortName: "SumUp Online (EU)",
       badge: "FR",
       nativeCurrency: "EUR",
-      countries: ["FR", "DE", "IT", "ES"],
+      countries: ["FR", "DE", "IT", "ES", "PT", "GB", "CH"],
       formulaText: "2.5% flat",
       name: "SumUp Payment Links EU (2.5% flat)",
       platformLabel: "Platform fee (none)",
@@ -508,12 +528,276 @@
       addons: [],
       note: "Flat 2.5% remote payment link / online invoice fee across France, Germany, Italy & Spain (€0 fixed)."
     },
+    // Dubai / UAE local
+    stripe_ae: {
+      id: "stripe_ae",
+      shortName: "Stripe UAE",
+      badge: "AE",
+      nativeCurrency: "AED",
+      countries: ["AE"],
+      formulaText: "2.9% + AED 1.00",
+      name: "Stripe UAE Domestic Card (2.9% + AED 1.00)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe UAE (2.9% + AED 1)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.029, procFixed: 1.00,
+      addons: [{ id: "ae_intl", label: "International card (+1.0%)", target: "proc", pct: 0.01 }],
+      note: "Stripe UAE standard domestic card rate: 2.9% + AED 1.00."
+    },
+    paytabs_ae: {
+      id: "paytabs_ae",
+      shortName: "PayTabs / Telr (UAE)",
+      badge: "AE",
+      nativeCurrency: "AED",
+      countries: ["AE"],
+      formulaText: "2.85% + AED 1.00",
+      name: "PayTabs / MENA Gateway (2.85% + AED 1.00)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayTabs UAE (2.85% + AED 1)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0285, procFixed: 1.00,
+      addons: [],
+      note: "Popular UAE / GCC local payment gateway standard card rate (~2.85% + AED 1)."
+    },
+    // Singapore local
+    stripe_sg: {
+      id: "stripe_sg",
+      shortName: "Stripe Singapore",
+      badge: "SG",
+      nativeCurrency: "SGD",
+      countries: ["SG"],
+      formulaText: "3.4% + S$0.50",
+      name: "Stripe Singapore Card (3.4% + S$0.50)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe SG (3.4% + S$0.50)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.034, procFixed: 0.50,
+      addons: [{ id: "sg_intl", label: "International / FX (+2.0%)", target: "proc", pct: 0.02 }],
+      note: "Stripe Singapore standard domestic card rate: 3.4% + S$0.50."
+    },
+    paynow_sg: {
+      id: "paynow_sg",
+      shortName: "PayNow (SG)",
+      badge: "SG",
+      nativeCurrency: "SGD",
+      countries: ["SG"],
+      formulaText: "1.3% flat",
+      name: "PayNow via Stripe SG (1.3%)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayNow SG (1.3%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.013, procFixed: 0,
+      addons: [],
+      note: "Instant Singapore QR bank transfer via Stripe PayNow (~1.3%, no fixed fee)."
+    },
+    paypal_sg: {
+      id: "paypal_sg",
+      shortName: "PayPal SG",
+      badge: "SG",
+      nativeCurrency: "SGD",
+      countries: ["SG"],
+      formulaText: "3.9% + S$0.50",
+      name: "PayPal Singapore (3.9% + S$0.50)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal SG (3.9% + S$0.50)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.039, procFixed: 0.50,
+      addons: [],
+      note: "PayPal Singapore standard domestic merchant checkout rate."
+    },
+    // UK local
+    stripe_gb: {
+      id: "stripe_gb",
+      shortName: "Stripe UK",
+      badge: "GB",
+      nativeCurrency: "GBP",
+      countries: ["GB"],
+      formulaText: "1.5% + £0.20",
+      name: "Stripe UK Domestic Card (1.5% + £0.20)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe UK (1.5% + £0.20)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.015, procFixed: 0.20,
+      addons: [
+        { id: "gb_eea", label: "EEA card (+1.0% -> 2.5%)", target: "proc", pct: 0.01 },
+        { id: "gb_intl", label: "Non-EEA card (+1.75% -> 3.25%)", target: "proc", pct: 0.0175 }
+      ],
+      note: "Stripe UK standard domestic card rate: 1.5% + £0.20."
+    },
+    paypal_gb: {
+      id: "paypal_gb",
+      shortName: "PayPal UK",
+      badge: "GB",
+      nativeCurrency: "GBP",
+      countries: ["GB"],
+      formulaText: "2.9% + £0.30",
+      name: "PayPal UK Commercial (2.9% + £0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal UK (2.9% + £0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.029, procFixed: 0.30,
+      addons: [{ id: "pp_gb_intl", label: "International buyer (+1.99%)", target: "proc", pct: 0.0199 }],
+      note: "PayPal UK standard commercial checkout rate: 2.9% + £0.30."
+    },
+    // Australia local
+    stripe_au: {
+      id: "stripe_au",
+      shortName: "Stripe AU",
+      badge: "AU",
+      nativeCurrency: "AUD",
+      countries: ["AU"],
+      formulaText: "1.65% + A$0.30",
+      name: "Stripe Australia Domestic (1.65% + A$0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe AU (1.65% + A$0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0165, procFixed: 0.30,
+      addons: [{ id: "au_intl", label: "International card (+1.85% -> 3.5%)", target: "proc", pct: 0.0185 }],
+      note: "Stripe Australia 2026 domestic card rate: 1.65% + A$0.30."
+    },
+    paypal_au: {
+      id: "paypal_au",
+      shortName: "PayPal AU",
+      badge: "AU",
+      nativeCurrency: "AUD",
+      countries: ["AU"],
+      formulaText: "2.6% + A$0.30",
+      name: "PayPal Australia Commercial (2.6% + A$0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal AU (2.6% + A$0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.026, procFixed: 0.30,
+      addons: [{ id: "pp_au_intl", label: "International buyer (+1.0%)", target: "proc", pct: 0.01 }],
+      note: "PayPal Australia domestic commercial rate: 2.6% + A$0.30."
+    },
+    // New Zealand local
+    stripe_nz: {
+      id: "stripe_nz",
+      shortName: "Stripe NZ",
+      badge: "NZ",
+      nativeCurrency: "NZD",
+      countries: ["NZ"],
+      formulaText: "2.65% + NZ$0.30",
+      name: "Stripe New Zealand (2.65% + NZ$0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe NZ (2.65% + NZ$0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0265, procFixed: 0.30,
+      addons: [{ id: "nz_intl", label: "International card (+1.0%)", target: "proc", pct: 0.01 }],
+      note: "Stripe New Zealand domestic card rate: 2.65% + NZ$0.30."
+    },
+    paypal_nz: {
+      id: "paypal_nz",
+      shortName: "PayPal NZ",
+      badge: "NZ",
+      nativeCurrency: "NZD",
+      countries: ["NZ"],
+      formulaText: "3.4% + NZ$0.45",
+      name: "PayPal New Zealand (3.4% + NZ$0.45)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal NZ (3.4% + NZ$0.45)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.034, procFixed: 0.45,
+      addons: [],
+      note: "PayPal New Zealand standard commercial rate: 3.4% + NZ$0.45."
+    },
+    // Thailand local
+    stripe_th: {
+      id: "stripe_th",
+      shortName: "Stripe Thailand",
+      badge: "TH",
+      nativeCurrency: "THB",
+      countries: ["TH"],
+      formulaText: "3.65% + ฿10",
+      name: "Stripe Thailand Card (3.65% + ฿10)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe TH (3.65% + ฿10)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0365, procFixed: 10,
+      addons: [{ id: "th_vat", label: "7% Thai VAT on processing fee (+0.26%)", target: "proc", pct: 0.0026 }],
+      note: "Stripe Thailand domestic card rate: 3.65% + ฿10 (excl. 7% VAT on fee)."
+    },
+    promptpay_th: {
+      id: "promptpay_th",
+      shortName: "PromptPay (TH)",
+      badge: "TH",
+      nativeCurrency: "THB",
+      countries: ["TH"],
+      formulaText: "1.65% flat",
+      name: "PromptPay Thailand via Stripe (1.65%)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PromptPay QR (1.65%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0165, procFixed: 0,
+      addons: [],
+      note: "Thailand's ubiquitous instant QR transfer (PromptPay) via Stripe: 1.65% flat."
+    },
+    // Switzerland local
+    stripe_ch: {
+      id: "stripe_ch",
+      shortName: "Stripe Switzerland",
+      badge: "CH",
+      nativeCurrency: "CHF",
+      countries: ["CH"],
+      formulaText: "2.9% + CHF 0.30",
+      name: "Stripe Switzerland Card (2.9% + CHF 0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe CH (2.9% + CHF 0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.029, procFixed: 0.30,
+      addons: [{ id: "ch_intl", label: "Non-CH / FX (+1.5%)", target: "proc", pct: 0.015 }],
+      note: "Stripe Switzerland standard domestic card rate: 2.9% + CHF 0.30."
+    },
+    twint_ch: {
+      id: "twint_ch",
+      shortName: "TWINT (CH)",
+      badge: "CH",
+      nativeCurrency: "CHF",
+      countries: ["CH"],
+      formulaText: "1.3% flat (est.)",
+      name: "TWINT Switzerland (~1.3% Direct Merchant)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "TWINT CH (~1.3%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.013, procFixed: 0,
+      addons: [{ id: "twint_psp", label: "Via third-party PSP (+1.2% -> 2.5%)", target: "proc", pct: 0.012 }],
+      note: "Switzerland's #1 mobile payment app (~1.3% direct acquiring; ~2.5% via gateways)."
+    },
+    // Portugal local
+    mbway_pt: {
+      id: "mbway_pt",
+      shortName: "MB WAY (PT)",
+      badge: "PT",
+      nativeCurrency: "EUR",
+      countries: ["PT"],
+      formulaText: "1.5% + €0.25",
+      name: "MB WAY / Multibanco Portugal (1.5% + €0.25)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "MB WAY PT (1.5% + €0.25)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.015, procFixed: 0.25,
+      addons: [],
+      note: "Portugal's top instant mobile payment rail (MB WAY via Stripe/EU gateways)."
+    },
+    // Canada local
+    stripe_ca: {
+      id: "stripe_ca",
+      shortName: "Stripe Canada",
+      badge: "CA",
+      nativeCurrency: "CAD",
+      countries: ["CA"],
+      formulaText: "2.9% + CA$0.30",
+      name: "Stripe Canada Card (2.9% + CA$0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe CA (2.9% + CA$0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.029, procFixed: 0.30,
+      addons: [{ id: "ca_intl", label: "International card (+0.8%)", target: "proc", pct: 0.008 }],
+      note: "Stripe Canada standard domestic card rate: 2.9% + CA$0.30."
+    },
+    paypal_ca: {
+      id: "paypal_ca",
+      shortName: "PayPal CA",
+      badge: "CA",
+      nativeCurrency: "CAD",
+      countries: ["CA"],
+      formulaText: "2.9% + CA$0.30",
+      name: "PayPal Canada Commercial (2.9% + CA$0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal CA (2.9% + CA$0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.029, procFixed: 0.30,
+      addons: [{ id: "pp_ca_intl", label: "Cross-border buyer (+0.8%)", target: "proc", pct: 0.008 }],
+      note: "PayPal Canada domestic commercial rate: 2.9% + CA$0.30."
+    },
     custom: {
       id: "custom",
       shortName: "Custom",
       badge: "Any",
       nativeCurrency: "USD",
-      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
+      countries: ALL_COUNTRIES,
       formulaText: "Custom",
       name: "Custom rate",
       platformLabel: "Custom fee",
@@ -530,6 +814,15 @@
   var PILL_ORDER = [
     // Local favorites surfaced first when a country is picked
     "stripe_jp", "paypal_jp", "booth_jp", "base_jp",
+    "stripe_ae", "paytabs_ae",
+    "stripe_sg", "paynow_sg", "paypal_sg",
+    "stripe_gb", "paypal_gb",
+    "stripe_au", "paypal_au",
+    "stripe_nz", "paypal_nz",
+    "stripe_th", "promptpay_th",
+    "stripe_ch", "twint_ch",
+    "mbway_pt",
+    "stripe_ca", "paypal_ca",
     "stripe_eu", "paypal_de", "digistore24_de",
     "toss_kr_micro", "toss_kr_std", "naver_smartstore_kr",
     "paypal_es", "hotmart_es",
@@ -551,7 +844,7 @@
     "gumroad_discover"
   ];
 
-  var MARKET_ORDER = ["ALL", "US", "JP", "DE", "KR", "ES", "IT", "FR"];
+  var MARKET_ORDER = ["ALL", "US", "JP", "GB", "AU", "NZ", "CA", "SG", "AE", "CH", "DE", "FR", "ES", "IT", "PT", "KR", "TH"];
 
   function roundCents(value) {
     if (!Number.isFinite(value)) return 0;
@@ -633,10 +926,40 @@
     var q = String(query || "").trim().toLowerCase();
     if (!q) return null;
     var codes = Object.keys(MARKET_ALIASES);
-    for (var i = 0; i < codes.length; i++) {
-      var list = MARKET_ALIASES[codes[i]];
-      for (var j = 0; j < list.length; j++) {
-        if (q === list[j] || (q.length >= 2 && list[j].indexOf(q) !== -1) || (list[j].length >= 2 && q.indexOf(list[j]) !== -1)) {
+    var isAscii = /^[\x00-\x7F]+$/.test(q);
+    var i, j, list, alias;
+
+    // 1. Exact alias match (handles 2-letter ISO codes like "us", "ch", "de", "uk", "ae" and full names)
+    for (i = 0; i < codes.length; i++) {
+      list = MARKET_ALIASES[codes[i]];
+      for (j = 0; j < list.length; j++) {
+        if (q === list[j]) return codes[i];
+      }
+    }
+
+    // 2. Prefix match for partial typing (e.g. "deut", "singa", "ドバ")
+    if ((!isAscii && q.length >= 2) || q.length >= 3) {
+      for (i = 0; i < codes.length; i++) {
+        list = MARKET_ALIASES[codes[i]];
+        for (j = 0; j < list.length; j++) {
+          alias = list[j];
+          if (alias.indexOf(q) === 0) return codes[i];
+        }
+      }
+    }
+
+    // 3. Substring / word-boundary match (never match 2-letter ASCII codes inside unrelated words like "ch" in "deutschland")
+    var qTokens = q.split(/[\s,./_-]+/);
+    for (i = 0; i < codes.length; i++) {
+      list = MARKET_ALIASES[codes[i]];
+      for (j = 0; j < list.length; j++) {
+        alias = list[j];
+        var aliasNonAscii = /[^\x00-\x7F]/.test(alias);
+        if (qTokens.indexOf(alias) !== -1) return codes[i];
+        if ((!isAscii && q.length >= 2 && alias.indexOf(q) !== -1) || (q.length >= 4 && alias.indexOf(q) !== -1)) {
+          return codes[i];
+        }
+        if ((aliasNonAscii && alias.length >= 2 && q.indexOf(alias) !== -1) || (!aliasNonAscii && alias.length >= 4 && q.indexOf(alias) !== -1)) {
           return codes[i];
         }
       }
@@ -1764,9 +2087,10 @@
       }
 
       if (taxBracketsTbody && typeof document.createElement === "function") {
+        var displayBrackets = est.activeBrackets || country.brackets;
         taxBracketsTbody.innerHTML = "";
-        for (var i = 0; i < country.brackets.length; i++) {
-          var b = country.brackets[i];
+        for (var i = 0; i < displayBrackets.length; i++) {
+          var b = displayBrackets[i];
           var tr = document.createElement("tr");
           var isActive = annualInc > 0 && i === est.bracketIndex;
           if (isActive) tr.className = "active-row";

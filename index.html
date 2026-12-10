@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TakeHome. — Digital Product Fee, Reverse Price &amp; 7-Country Tax Calculator</title>
-  <meta name="description" content="TakeHome shows what actually lands in your pocket. Interactive fee, reverse pricing, monthly goal, and 7-country progressive tax & social insurance calculator for Gumroad, Lemon Squeezy, Payhip, Stripe, and PayPal.">
+  <title>TakeHome. — Digital Product Fee, Reverse Price &amp; 16-Country Tax Calculator</title>
+  <meta name="description" content="TakeHome shows what actually lands in your pocket. Interactive fee, reverse pricing, monthly goal, and 16-country progressive tax, social insurance & local payment calculator in 12 currencies.">
   <link rel="canonical" href="https://payout-net-calc.100tools.workers.dev/">
   <meta property="og:title" content="TakeHome. — See what actually lands in your pocket.">
-  <meta property="og:description" content="Drag the slider, flip forward or reverse, compare platforms, and see your Tax Freedom Day across 7 countries.">
+  <meta property="og:description" content="Drag the slider, flip forward or reverse, compare local &amp; global payment fees, and see your Tax Freedom Day across 16 countries.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://payout-net-calc.100tools.workers.dev/">
   <meta name="google-site-verification" content="D_LdFffEVm0AC6YYYstZpQYm0P1f88Gfh-eggj6rZDw">
@@ -26,7 +26,7 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Interactive multilingual calculator for creators to compute net payouts, reverse listing prices, monthly sales goals, and 2026 progressive taxes & social insurance across 7 countries."
+    "description": "Interactive multilingual calculator for creators to compute net payouts, reverse listing prices, monthly sales goals, local payment fees, and 2026 progressive taxes & social insurance across 16 countries and 12 currencies."
   }
   </script>
   <script type="application/ld+json">
@@ -149,11 +149,15 @@
                 <option value="USD">USD $</option>
                 <option value="JPY">JPY &yen;</option>
                 <option value="EUR">EUR &euro;</option>
-                <option value="KRW">KRW &#8361;</option>
                 <option value="GBP">GBP &pound;</option>
-                <option value="CHF">CHF Fr.</option>
-                <option value="CAD">CAD CA$</option>
                 <option value="AUD">AUD A$</option>
+                <option value="NZD">NZD NZ$</option>
+                <option value="CAD">CAD CA$</option>
+                <option value="CHF">CHF Fr.</option>
+                <option value="SGD">SGD S$</option>
+                <option value="AED">AED</option>
+                <option value="THB">THB &#3647;</option>
+                <option value="KRW">KRW &#8361;</option>
               </select>
             </div>
             <div class="big-amount-wrap">
@@ -349,11 +353,20 @@
       <select id="tax-country-select" class="sr-only-select" aria-hidden="true" tabindex="-1">
         <option value="US">US</option>
         <option value="JP">JP</option>
+        <option value="GB">GB</option>
+        <option value="AU">AU</option>
+        <option value="NZ">NZ</option>
+        <option value="CA">CA</option>
+        <option value="SG">SG</option>
+        <option value="AE">AE</option>
+        <option value="CH">CH</option>
         <option value="DE">DE</option>
-        <option value="KR">KR</option>
+        <option value="FR">FR</option>
         <option value="ES">ES</option>
         <option value="IT">IT</option>
-        <option value="FR">FR</option>
+        <option value="PT">PT</option>
+        <option value="KR">KR</option>
+        <option value="TH">TH</option>
       </select>
 
       <div id="tax-region-pills" class="tax-pills-row" role="group" aria-label="City or Region"></div>

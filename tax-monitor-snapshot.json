@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-10T06:42:18Z",
+  "checked_at": "2026-12-10T07:17:03Z",
   "sources": {
     "US_IRS_2026": {
       "id": "US_IRS_2026",
@@ -109,6 +109,110 @@
       "status": 0,
       "error": "[Errno 54] Connection reset by peer"
     },
+    "AE_FTA": {
+      "id": "AE_FTA",
+      "country": "AE",
+      "name": "UAE Federal Tax Authority",
+      "url": "https://tax.gov.ae/",
+      "status": 200,
+      "last_modified": "",
+      "etag": "",
+      "rates_hash": "d1ce334b6a7f364b",
+      "content_len": 19091,
+      "error": null
+    },
+    "SG_IRAS": {
+      "id": "SG_IRAS",
+      "country": "SG",
+      "name": "Singapore IRAS Tax Rates",
+      "url": "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates",
+      "status": 200,
+      "last_modified": "Thu, 10 Dec 2026 06:20:04 GMT",
+      "etag": "W/\"e74650ba-7560-46fe-a3f7-43a537ca3dc5\"",
+      "rates_hash": "1a7f97e4b37f2668",
+      "content_len": 37060,
+      "error": null
+    },
+    "GB_GOV": {
+      "id": "GB_GOV",
+      "country": "GB",
+      "name": "UK GOV.UK Income Tax Rates",
+      "url": "https://www.gov.uk/income-tax-rates",
+      "status": 200,
+      "last_modified": "",
+      "etag": "W/\"d56f8b734742fa7f539d5df09cd2ae9b\"",
+      "rates_hash": "5ddd977780d100dd",
+      "content_len": 6186,
+      "error": null
+    },
+    "AU_ATO": {
+      "id": "AU_ATO",
+      "country": "AU",
+      "name": "Australia ATO Tax Rates",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents",
+      "status": 0,
+      "error": "HTTP Error 403: Forbidden"
+    },
+    "NZ_IRD": {
+      "id": "NZ_IRD",
+      "country": "NZ",
+      "name": "New Zealand IRD Tax Rates",
+      "url": "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals",
+      "status": 200,
+      "last_modified": "Thu, 10 Dec 2026 07:17:43 GMT",
+      "etag": "",
+      "rates_hash": "84bfb083c6795b97",
+      "content_len": 5078,
+      "error": null
+    },
+    "TH_RD": {
+      "id": "TH_RD",
+      "country": "TH",
+      "name": "Thailand Revenue Department",
+      "url": "https://www.rd.go.th/english/",
+      "status": 200,
+      "last_modified": "Tue, 15 Sep 2026 08:50:01 GMT",
+      "etag": "",
+      "rates_hash": "e3b0c44298fc1c14",
+      "content_len": 1799,
+      "error": null
+    },
+    "CH_ESTV": {
+      "id": "CH_ESTV",
+      "country": "CH",
+      "name": "Switzerland ESTV Tax",
+      "url": "https://swisstaxcalculator.estv.admin.ch/",
+      "status": 200,
+      "last_modified": "Thu, 19 Nov 2026 14:08:42 GMT",
+      "etag": "\"6aff02ea-1094\"",
+      "rates_hash": "e3b0c44298fc1c14",
+      "content_len": 18,
+      "error": null
+    },
+    "PT_PF": {
+      "id": "PT_PF",
+      "country": "PT",
+      "name": "Portugal Portal das Finanças",
+      "url": "https://info.portaldasfinancas.gov.pt/",
+      "status": 200,
+      "last_modified": "",
+      "etag": "",
+      "rates_hash": "e3b0c44298fc1c14",
+      "content_len": 2253,
+      "error": null
+    },
+    "CA_CRA": {
+      "id": "CA_CRA",
+      "country": "CA",
+      "name": "Canada CRA Federal Tax Rates",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html",
+      "status": 200,
+      "last_modified": "Thu, 10 Dec 2026 01:24:30 GMT",
+      "etag": "",
+      "rates_hash": "e3b0c44298fc1c14",
+      "content_len": 1923,
+      "error": null
+    },
     "FEE_GUMROAD": {
       "id": "FEE_GUMROAD",
       "country": "GLOBAL",
@@ -138,7 +242,7 @@
       "last_modified": "",
       "etag": "",
       "rates_hash": "b56767f5a47076e7",
-      "content_len": 12986,
+      "content_len": 13280,
       "error": null
     },
     "FEE_PAYPAL": {
@@ -148,6 +252,62 @@
       "url": "https://www.paypal.com/us/business/paypal-business-fees",
       "status": 0,
       "error": "HTTP Error 403: Forbidden"
+    },
+    "FEE_BOOTH_JP": {
+      "id": "FEE_BOOTH_JP",
+      "country": "JP",
+      "name": "BOOTH Fees (Japan)",
+      "url": "https://booth.pm/",
+      "status": 0,
+      "error": "HTTP Error 403: Forbidden"
+    },
+    "FEE_BASE_JP": {
+      "id": "FEE_BASE_JP",
+      "country": "JP",
+      "name": "BASE Pricing (Japan)",
+      "url": "https://thebase.com/",
+      "status": 200,
+      "last_modified": "Wed, 02 Dec 2026 02:10:49 GMT",
+      "etag": "\"a061a145e69a934b0ce8d1ced876a75c\"",
+      "rates_hash": "f6dc76a2ff5474e5",
+      "content_len": 4267,
+      "error": null
+    },
+    "FEE_DIGISTORE_DE": {
+      "id": "FEE_DIGISTORE_DE",
+      "country": "DE",
+      "name": "Digistore24 Pricing (DE/EU)",
+      "url": "https://www.digistore24.com/",
+      "status": 200,
+      "last_modified": "Thu, 10 Dec 2026 03:24:23 GMT",
+      "etag": "W/\"938cc90eb4823b0344a018c510ad142c\"",
+      "rates_hash": "12c7a0f6925263f4",
+      "content_len": 10302,
+      "error": null
+    },
+    "FEE_TOSS_KR": {
+      "id": "FEE_TOSS_KR",
+      "country": "KR",
+      "name": "Toss Payments (Korea)",
+      "url": "https://www.tosspayments.com/",
+      "status": 200,
+      "last_modified": "",
+      "etag": "\"5o43nv6f834fj5\"",
+      "rates_hash": "e45314be67ff541d",
+      "content_len": 2270,
+      "error": null
+    },
+    "FEE_SATISPAY_IT": {
+      "id": "FEE_SATISPAY_IT",
+      "country": "IT",
+      "name": "Satispay Business (Italy)",
+      "url": "https://www.satispay.com/",
+      "status": 200,
+      "last_modified": "Wed, 09 Dec 2026 14:12:16 GMT",
+      "etag": "\"e0e1077f29dd3ddf9527c0ff886619bb\"",
+      "rates_hash": "9298d913a4bdf8c7",
+      "content_len": 15741,
+      "error": null
     }
   }
 }
