@@ -1046,16 +1046,13 @@
   };
 
   root.APP_I18N = {
+    DEFAULT_LANG: "en",
     SUPPORTED: SUPPORTED,
     LANG_LABELS: LANG_LABELS,
     DICT: I18N,
-    detectLang: function (explicitCode, navLang) {
-      if (explicitCode && SUPPORTED.indexOf(explicitCode.toLowerCase()) !== -1) {
-        return explicitCode.toLowerCase();
-      }
-      if (navLang) {
-        var shortCode = String(navLang).toLowerCase().slice(0, 2);
-        if (SUPPORTED.indexOf(shortCode) !== -1) return shortCode;
+    detectLang: function (explicitCode) {
+      if (explicitCode && SUPPORTED.indexOf(String(explicitCode).toLowerCase()) !== -1) {
+        return String(explicitCode).toLowerCase();
       }
       return "en";
     }

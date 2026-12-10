@@ -130,13 +130,17 @@ for (var l = 0; l < expectedLangs.length; l++) {
   }
   assertEq(dict.faqs.length, 5, "5 FAQs present in " + code);
 }
-assertEq(I18N.detectLang(null, "ja-JP"), "ja", "Detect ja-JP -> ja");
-assertEq(I18N.detectLang(null, "de-DE"), "de", "Detect de-DE -> de");
-assertEq(I18N.detectLang(null, "ko-KR"), "ko", "Detect ko-KR -> ko");
-assertEq(I18N.detectLang(null, "es-MX"), "es", "Detect es-MX -> es");
-assertEq(I18N.detectLang(null, "it-IT"), "it", "Detect it-IT -> it");
-assertEq(I18N.detectLang(null, "fr-CA"), "fr", "Detect fr-CA -> fr");
-assertEq(I18N.detectLang("ja", "en-US"), "ja", "Explicit lang param overrides browser lang");
+assertEq(I18N.DEFAULT_LANG, "en", "Default base language is English");
+assertEq(I18N.detectLang(null, "ja-JP"), "en", "No explicit lang stays English even on ja-JP browser");
+assertEq(I18N.detectLang(null, "de-DE"), "en", "No explicit lang stays English even on de-DE browser");
+assertEq(I18N.detectLang(null, "ko-KR"), "en", "No explicit lang stays English even on ko-KR browser");
+assertEq(I18N.detectLang("", "fr-CA"), "en", "Empty explicit lang stays English");
+assertEq(I18N.detectLang("ja", "en-US"), "ja", "Explicit ?lang=ja selects Japanese");
+assertEq(I18N.detectLang("de", "en-US"), "de", "Explicit ?lang=de selects German");
+assertEq(I18N.detectLang("ko", "en-US"), "ko", "Explicit ?lang=ko selects Korean");
+assertEq(I18N.detectLang("es", "en-US"), "es", "Explicit ?lang=es selects Spanish");
+assertEq(I18N.detectLang("it", "en-US"), "it", "Explicit ?lang=it selects Italian");
+assertEq(I18N.detectLang("fr", "en-US"), "fr", "Explicit ?lang=fr selects French");
 
 // 11. 7-Country Progressive Tax, Regional/City Tax & Social Insurance Verification
 var TAX = globalThis.TAX_DATA;

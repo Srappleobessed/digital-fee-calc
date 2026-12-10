@@ -1452,8 +1452,8 @@
       }
     } catch (e) {}
 
-    var navLang = (typeof navigator !== "undefined" && navigator.language) ? navigator.language : "en";
-    state.lang = i18nMod.detectLang(urlLang, navLang);
+    // Always default to English unless an explicit ?lang= parameter is provided
+    state.lang = i18nMod.detectLang(urlLang);
     if (langSelect) langSelect.value = state.lang;
     state.market = (taxMod && taxMod.LANG_TO_COUNTRY[state.lang]) || "US";
     if (!urlCurrency) {
