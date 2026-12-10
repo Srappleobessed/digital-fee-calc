@@ -152,10 +152,11 @@
               <label id="amount-label" for="amount-input">You list it for</label>
               <select id="currency-select" class="currency-inline" aria-label="Currency">
                 <option value="USD">USD $</option>
-                <option value="EUR">EUR &euro;</option>
-                <option value="GBP">GBP &pound;</option>
                 <option value="JPY">JPY &yen;</option>
+                <option value="EUR">EUR &euro;</option>
                 <option value="KRW">KRW &#8361;</option>
+                <option value="GBP">GBP &pound;</option>
+                <option value="CHF">CHF Fr.</option>
                 <option value="CAD">CAD CA$</option>
                 <option value="AUD">AUD A$</option>
               </select>
@@ -165,7 +166,7 @@
               <input type="text" id="amount-input" inputmode="decimal" value="50" autocomplete="off" aria-describedby="preset-note">
             </div>
             <input type="range" id="price-slider" class="tactile-slider" min="1" max="500" step="1" value="50" aria-label="Price slider">
-            <div class="quick-amounts" aria-label="Quick amounts">
+            <div id="quick-amounts" class="quick-amounts" aria-label="Quick amounts">
               <button type="button" class="chip-btn" data-quick-amount="10">10</button>
               <button type="button" class="chip-btn" data-quick-amount="29">29</button>
               <button type="button" class="chip-btn" data-quick-amount="49">49</button>
@@ -310,7 +311,7 @@
             <span id="goal-currency-prefix" class="currency-prefix" aria-hidden="true">$</span>
             <input type="text" id="goal-input" class="mini-input" inputmode="decimal" value="1000" autocomplete="off">
           </div>
-          <div class="quick-amounts">
+          <div id="goal-quick-amounts" class="quick-amounts">
             <button type="button" class="chip-btn" data-goal="500">500</button>
             <button type="button" class="chip-btn" data-goal="1000">1,000</button>
             <button type="button" class="chip-btn" data-goal="3000">3,000</button>

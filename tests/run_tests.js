@@ -193,6 +193,32 @@ assert(tfdJa !== null && tfdJa.label === "4月20日", "Tax Freedom Day 30% JA = 
 assert(tfdKo !== null && tfdKo.label === "4월 20일", "Tax Freedom Day 30% KO = 4월 20일");
 assertEq(E.calculateTaxFreedomDate(0, "en"), null, "Tax Freedom Day 0% returns null");
 
+// 13. Full 7-language currency mapping, FX fixed-fee scaling & cross-currency conversion
+assertEq(E.LANG_TO_CURRENCY.en, "USD", "en -> USD");
+assertEq(E.LANG_TO_CURRENCY.ja, "JPY", "ja -> JPY");
+assertEq(E.LANG_TO_CURRENCY.de, "EUR", "de -> EUR");
+assertEq(E.LANG_TO_CURRENCY.ko, "KRW", "ko -> KRW");
+assertEq(E.LANG_TO_CURRENCY.es, "EUR", "es -> EUR");
+assertEq(E.LANG_TO_CURRENCY.it, "EUR", "it -> EUR");
+assertEq(E.LANG_TO_CURRENCY.fr, "EUR", "fr -> EUR");
+assert(Boolean(E.CURRENCIES.CHF), "CHF currency supported");
+
+var gdJpy = E.buildFeeStructure("gumroad_direct", [], null, "JPY");
+assertEq(gdJpy.platformFixed, 75, "Gumroad JPY fixed fee = ¥75 ($0.50 * 150)");
+assertEq(gdJpy.procFixed, 45, "Card JPY fixed fee = ¥45 ($0.30 * 150)");
+var rJpy = E.calculateForward(5000, gdJpy);
+assertEq(rJpy.totalFee, 765, "Gumroad Direct ¥5,000 total fee = ¥765");
+assertEq(rJpy.netPayout, 4235, "Gumroad Direct ¥5,000 net = ¥4,235");
+
+var gdKrw = E.buildFeeStructure("gumroad_direct", [], null, "KRW");
+assertEq(gdKrw.platformFixed, 700, "Gumroad KRW fixed fee = ₩700 ($0.50 * 1400)");
+assertEq(gdKrw.procFixed, 420, "Card KRW fixed fee = ₩420 ($0.30 * 1400)");
+
+var gdEur = E.buildFeeStructure("gumroad_direct", [], null, "EUR");
+assertEq(gdEur.platformFixed, 0.46, "Gumroad EUR fixed fee = €0.46");
+assertEq(E.convertCurrency(100, "USD", "JPY"), 15000, "Convert $100 -> ¥15,000");
+assertEq(E.convertCurrency(15000, "JPY", "USD"), 100, "Convert ¥15,000 -> $100");
+
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {
   throw new Error(failed + " tests failed");

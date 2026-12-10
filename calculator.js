@@ -2,13 +2,24 @@
   "use strict";
 
   var CURRENCIES = {
-    USD: { symbol: "$", code: "USD", decimals: 2, coffeePrice: 5, sliderMax: 500, sliderStep: 1 },
-    EUR: { symbol: "€", code: "EUR", decimals: 2, coffeePrice: 4.5, sliderMax: 500, sliderStep: 1 },
-    GBP: { symbol: "£", code: "GBP", decimals: 2, coffeePrice: 4, sliderMax: 500, sliderStep: 1 },
-    JPY: { symbol: "¥", code: "JPY", decimals: 0, coffeePrice: 600, sliderMax: 50000, sliderStep: 500 },
-    KRW: { symbol: "₩", code: "KRW", decimals: 0, coffeePrice: 5500, sliderMax: 500000, sliderStep: 5000 },
-    CAD: { symbol: "CA$", code: "CAD", decimals: 2, coffeePrice: 6, sliderMax: 500, sliderStep: 1 },
-    AUD: { symbol: "A$", code: "AUD", decimals: 2, coffeePrice: 6, sliderMax: 500, sliderStep: 1 }
+    USD: { symbol: "$", code: "USD", decimals: 2, fxFromUsd: 1, coffeePrice: 5, defaultAmount: 50, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [10, 29, 49, 99, 250], defaultGoal: 1000, goalPresets: [500, 1000, 3000, 5000] },
+    JPY: { symbol: "¥", code: "JPY", decimals: 0, fxFromUsd: 150, coffeePrice: 600, defaultAmount: 5000, sliderMin: 500, sliderMax: 50000, sliderStep: 500, quickAmounts: [1000, 3000, 5000, 10000, 30000], defaultGoal: 150000, goalPresets: [100000, 300000, 500000, 1000000] },
+    EUR: { symbol: "€", code: "EUR", decimals: 2, fxFromUsd: 0.92, coffeePrice: 4.5, defaultAmount: 49, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [10, 29, 49, 99, 250], defaultGoal: 1000, goalPresets: [500, 1000, 3000, 5000] },
+    KRW: { symbol: "₩", code: "KRW", decimals: 0, fxFromUsd: 1400, coffeePrice: 5500, defaultAmount: 50000, sliderMin: 5000, sliderMax: 500000, sliderStep: 5000, quickAmounts: [10000, 30000, 50000, 100000, 300000], defaultGoal: 1500000, goalPresets: [1000000, 3000000, 5000000, 10000000] },
+    GBP: { symbol: "£", code: "GBP", decimals: 2, fxFromUsd: 0.79, coffeePrice: 4, defaultAmount: 39, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [10, 25, 49, 99, 250], defaultGoal: 1000, goalPresets: [500, 1000, 3000, 5000] },
+    CHF: { symbol: "CHF ", code: "CHF", decimals: 2, fxFromUsd: 0.88, coffeePrice: 5.5, defaultAmount: 49, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [10, 29, 49, 99, 250], defaultGoal: 1000, goalPresets: [500, 1000, 3000, 5000] },
+    CAD: { symbol: "CA$", code: "CAD", decimals: 2, fxFromUsd: 1.38, coffeePrice: 6, defaultAmount: 59, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [15, 39, 59, 129, 300], defaultGoal: 1500, goalPresets: [500, 1500, 4000, 7000] },
+    AUD: { symbol: "A$", code: "AUD", decimals: 2, fxFromUsd: 1.54, coffeePrice: 6, defaultAmount: 59, sliderMin: 1, sliderMax: 500, sliderStep: 1, quickAmounts: [15, 39, 59, 129, 300], defaultGoal: 1500, goalPresets: [500, 1500, 4000, 7000] }
+  };
+
+  var LANG_TO_CURRENCY = {
+    en: "USD",
+    ja: "JPY",
+    de: "EUR",
+    ko: "KRW",
+    es: "EUR",
+    it: "EUR",
+    fr: "EUR"
   };
 
   var TAX_SLIDER_CFG = {
@@ -198,12 +209,32 @@
     return Number(cleaned);
   }
 
-  function buildFeeStructure(presetId, activeAddonIds, customRates) {
+  function roundByCurrency(value, currencyCode) {
+    var cur = CURRENCIES[currencyCode] || CURRENCIES.USD;
+    if (!Number.isFinite(value)) return 0;
+    if (cur.decimals === 0) {
+      var r0 = Math.round(value);
+      return r0 === 0 ? 0 : r0;
+    }
+    return roundCents(value);
+  }
+
+  function convertCurrency(amount, fromCode, toCode) {
+    var fromCur = CURRENCIES[fromCode] || CURRENCIES.USD;
+    var toCur = CURRENCIES[toCode] || CURRENCIES.USD;
+    if (fromCur.code === toCur.code) return roundByCurrency(amount, toCur.code);
+    var inUsd = amount / (fromCur.fxFromUsd || 1);
+    return roundByCurrency(inUsd * (toCur.fxFromUsd || 1), toCur.code);
+  }
+
+  function buildFeeStructure(presetId, activeAddonIds, customRates, currencyCode) {
     var preset = PRESETS[presetId] || PRESETS.gumroad_direct;
+    var cur = CURRENCIES[currencyCode] || CURRENCIES.USD;
+    var fx = cur.fxFromUsd || 1;
     var platformPct = preset.platformPct;
-    var platformFixed = preset.platformFixed;
+    var platformFixed = roundByCurrency(preset.platformFixed * fx, cur.code);
     var procPct = preset.procPct;
-    var procFixed = preset.procFixed;
+    var procFixed = roundByCurrency(preset.procFixed * fx, cur.code);
 
     if (preset.id === "custom" && customRates) {
       platformPct = (Number(customRates.pct) || 0) / 100;
@@ -214,12 +245,13 @@
       for (var i = 0; i < preset.addons.length; i++) {
         var addon = preset.addons[i];
         if (activeAddonIds.indexOf(addon.id) !== -1) {
+          var addonFix = roundByCurrency((addon.fixed || 0) * fx, cur.code);
           if (addon.target === "platform") {
             platformPct += addon.pct || 0;
-            platformFixed += addon.fixed || 0;
+            platformFixed += addonFix;
           } else {
             procPct += addon.pct || 0;
-            procFixed += addon.fixed || 0;
+            procFixed += addonFix;
           }
         }
       }
@@ -227,6 +259,7 @@
 
     return {
       preset: preset,
+      currency: cur.code,
       platformPct: platformPct,
       platformFixed: platformFixed,
       procPct: procPct,
@@ -315,28 +348,32 @@
     };
   }
 
-  function calculateComparisonSavings(grossPrice, currentTotalFee, cfg) {
+  function calculateComparisonSavings(grossPrice, currentTotalFee, cfg, currencyCode) {
     if (!cfg || !Number.isFinite(grossPrice) || grossPrice <= 0) {
       return { altTotalFee: 0, savingsPerSale: 0, savingsPer100: 0 };
     }
-    var altPlatform = roundCents(
+    var cur = CURRENCIES[currencyCode] || CURRENCIES.USD;
+    var fx = cur.fxFromUsd || 1;
+    var altPlatform = roundByCurrency(
       grossPrice * (Number(cfg.AFFILIATE_COMPARE_PLATFORM_PCT) || 0) +
-      (Number(cfg.AFFILIATE_COMPARE_PLATFORM_FIXED) || 0)
+      (Number(cfg.AFFILIATE_COMPARE_PLATFORM_FIXED) || 0) * fx,
+      cur.code
     );
-    var altProc = roundCents(
+    var altProc = roundByCurrency(
       grossPrice * (Number(cfg.AFFILIATE_COMPARE_PROC_PCT) || 0) +
-      (Number(cfg.AFFILIATE_COMPARE_PROC_FIXED) || 0)
+      (Number(cfg.AFFILIATE_COMPARE_PROC_FIXED) || 0) * fx,
+      cur.code
     );
-    var altTotalFee = roundCents(altPlatform + altProc);
-    var savingsPerSale = roundCents(currentTotalFee - altTotalFee);
+    var altTotalFee = roundByCurrency(altPlatform + altProc, cur.code);
+    var savingsPerSale = roundByCurrency(currentTotalFee - altTotalFee, cur.code);
     return {
       altTotalFee: altTotalFee,
       savingsPerSale: savingsPerSale,
-      savingsPer100: roundCents(savingsPerSale * 100)
+      savingsPer100: roundByCurrency(savingsPerSale * 100, cur.code)
     };
   }
 
-  function calculateGoalPlan(monthlyGoal, result, cfg) {
+  function calculateGoalPlan(monthlyGoal, result, cfg, currencyCode) {
     if (!Number.isFinite(monthlyGoal) || monthlyGoal <= 0 || !result || result.error || result.netPayout <= 0 || result.grossPrice <= 0) {
       return null;
     }
@@ -349,7 +386,7 @@
       AFFILIATE_COMPARE_PLATFORM_FIXED: 0,
       AFFILIATE_COMPARE_PROC_PCT: 0.029,
       AFFILIATE_COMPARE_PROC_FIXED: 0.30
-    });
+    }, currencyCode);
     var altNet = roundCents(result.grossPrice - cmp.altTotalFee - (result.unitCost || 0));
     var altSales = altNet > 0 ? Math.ceil(monthlyGoal / altNet) : salesNeeded;
     var extraSales = Math.max(0, salesNeeded - altSales);
@@ -362,15 +399,30 @@
     };
   }
 
-  function calculateAllPlatforms(amount, mode, unitCost) {
+  function calculateAllPlatforms(amount, mode, unitCost, currencyCode) {
     var rows = [];
     for (var i = 0; i < COMPARE_ORDER.length; i++) {
       var id = COMPARE_ORDER[i];
-      var fs = buildFeeStructure(id, []);
+      var fs = buildFeeStructure(id, [], null, currencyCode);
       var res = mode === "reverse" ? calculateReverse(amount, fs, unitCost) : calculateForward(amount, fs, unitCost);
-      rows.push({ id: id, preset: fs.preset, result: res });
+      rows.push({ id: id, preset: fs.preset, feeStruct: fs, result: res });
     }
     return rows;
+  }
+
+  function formatPresetFormula(feeStruct, currencyCode) {
+    var parts = [];
+    if (feeStruct.platformPct > 0 || feeStruct.platformFixed > 0) {
+      var p = (feeStruct.platformPct * 100).toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1") + "%";
+      if (feeStruct.platformFixed > 0) p += " + " + formatMoney(feeStruct.platformFixed, currencyCode);
+      parts.push(p);
+    }
+    if (feeStruct.procPct > 0 || feeStruct.procFixed > 0) {
+      var c = (feeStruct.procPct * 100).toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1") + "%";
+      if (feeStruct.procFixed > 0) c += " + " + formatMoney(feeStruct.procFixed, currencyCode);
+      parts.push(c);
+    }
+    return parts.join(" + ") || "0%";
   }
 
   // Playful "Tax Freedom Day" calculator (day of 365-day year when taxes + insurance are paid off)
@@ -432,9 +484,12 @@
 
   var FeeEngine = {
     CURRENCIES: CURRENCIES,
+    LANG_TO_CURRENCY: LANG_TO_CURRENCY,
     PRESETS: PRESETS,
     COMPARE_ORDER: COMPARE_ORDER,
     roundCents: roundCents,
+    roundByCurrency: roundByCurrency,
+    convertCurrency: convertCurrency,
     parseAmount: parseAmount,
     buildFeeStructure: buildFeeStructure,
     calculateForward: calculateForward,
@@ -443,6 +498,7 @@
     calculateGoalPlan: calculateGoalPlan,
     calculateAllPlatforms: calculateAllPlatforms,
     calculateTaxFreedomDate: calculateTaxFreedomDate,
+    formatPresetFormula: formatPresetFormula,
     formatMoney: formatMoney,
     formatSignedMoney: formatSignedMoney,
     formatPercent: formatPercent,
@@ -463,6 +519,8 @@
     var currencySelect = document.getElementById("currency-select");
     var amountInput = document.getElementById("amount-input");
     var priceSlider = document.getElementById("price-slider");
+    var quickAmountsWrap = document.getElementById("quick-amounts");
+    var goalQuickAmountsWrap = document.getElementById("goal-quick-amounts");
     var amountLabel = document.getElementById("amount-label");
     var currencyPrefix = document.getElementById("currency-prefix");
     var costCurrencyPrefix = document.getElementById("cost-currency-prefix");
@@ -567,6 +625,7 @@
       mode: "forward",
       presetId: "gumroad_direct",
       currency: "USD",
+      currencyManual: false,
       qty: 1,
       useCost: false,
       activeAddons: [],
@@ -603,24 +662,27 @@
 
     // Hydrate from URL query params
     var urlLang = null;
+    var urlCurrency = null;
+    var urlAmount = null;
     try {
       if (root.location && root.location.search && typeof URLSearchParams !== "undefined") {
         var params = new URLSearchParams(root.location.search);
         urlLang = params.get("lang");
         var qMode = params.get("mode");
         var qPlatform = params.get("platform");
-        var qAmount = params.get("amount");
-        var qCurrency = params.get("currency");
+        urlAmount = params.get("amount");
+        urlCurrency = params.get("currency");
         var qQty = Number(params.get("qty"));
         var qCost = params.get("cost");
         if (qMode === "reverse" || qMode === "forward") state.mode = qMode;
         if (qPlatform && PRESETS[qPlatform]) state.presetId = qPlatform;
-        if (qCurrency && CURRENCIES[qCurrency]) {
-          state.currency = qCurrency;
-          if (currencySelect) currencySelect.value = qCurrency;
+        if (urlCurrency && CURRENCIES[urlCurrency]) {
+          state.currency = urlCurrency;
+          state.currencyManual = true;
+          if (currencySelect) currencySelect.value = urlCurrency;
         }
-        if (qAmount !== null && !Number.isNaN(parseAmount(qAmount)) && parseAmount(qAmount) >= 0) {
-          amountInput.value = qAmount;
+        if (urlAmount !== null && !Number.isNaN(parseAmount(urlAmount)) && parseAmount(urlAmount) >= 0) {
+          amountInput.value = urlAmount;
         }
         if ([1, 10, 50, 100, 500].indexOf(qQty) !== -1) state.qty = qQty;
         if (qCost !== null && parseAmount(qCost) > 0 && costToggle && unitCostInput) {
@@ -635,6 +697,15 @@
     var navLang = (typeof navigator !== "undefined" && navigator.language) ? navigator.language : "en";
     state.lang = i18nMod.detectLang(urlLang, navLang);
     if (langSelect) langSelect.value = state.lang;
+    if (!urlCurrency) {
+      state.currency = LANG_TO_CURRENCY[state.lang] || "USD";
+      if (currencySelect) currencySelect.value = state.currency;
+      if (urlAmount === null) {
+        var initCur = CURRENCIES[state.currency] || CURRENCIES.USD;
+        amountInput.value = String(initCur.defaultAmount);
+        if (goalInput) goalInput.value = String(initCur.defaultGoal);
+      }
+    }
 
     // Theme toggle
     function updateThemeBtnLabel() {
@@ -924,10 +995,73 @@
       if (legendCost) legendCost.textContent = t("legendCost", { pct: costPct.toFixed(1) });
     }
 
+    function renderCurrencyChips() {
+      var cur = CURRENCIES[state.currency] || CURRENCIES.USD;
+      if (quickAmountsWrap && typeof document.createElement === "function") {
+        quickAmountsWrap.innerHTML = "";
+        for (var i = 0; i < cur.quickAmounts.length; i++) {
+          (function (val) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chip-btn";
+            btn.textContent = cur.symbol + val.toLocaleString();
+            btn.addEventListener("click", function () {
+              amountInput.value = String(val);
+              update();
+            });
+            quickAmountsWrap.appendChild(btn);
+          })(cur.quickAmounts[i]);
+        }
+      }
+      if (goalQuickAmountsWrap && typeof document.createElement === "function") {
+        goalQuickAmountsWrap.innerHTML = "";
+        for (var g = 0; g < cur.goalPresets.length; g++) {
+          (function (gVal) {
+            var gBtn = document.createElement("button");
+            gBtn.type = "button";
+            gBtn.className = "chip-btn";
+            gBtn.textContent = cur.symbol + gVal.toLocaleString();
+            gBtn.addEventListener("click", function () {
+              if (goalInput) {
+                goalInput.value = String(gVal);
+                update();
+              }
+            });
+            goalQuickAmountsWrap.appendChild(gBtn);
+          })(cur.goalPresets[g]);
+        }
+      }
+    }
+
+    function switchCurrency(nextCode, isManual) {
+      if (!CURRENCIES[nextCode]) return;
+      var prevCode = state.currency;
+      state.currency = nextCode;
+      if (isManual) state.currencyManual = true;
+      if (currencySelect) currencySelect.value = nextCode;
+      if (prevCode !== nextCode) {
+        var curAmount = parseAmount(amountInput.value);
+        if (!Number.isNaN(curAmount) && curAmount > 0) {
+          amountInput.value = String(convertCurrency(curAmount, prevCode, nextCode));
+        } else {
+          amountInput.value = String(CURRENCIES[nextCode].defaultAmount);
+        }
+        if (goalInput) {
+          var curGoal = parseAmount(goalInput.value);
+          if (!Number.isNaN(curGoal) && curGoal > 0) {
+            goalInput.value = String(convertCurrency(curGoal, prevCode, nextCode));
+          } else {
+            goalInput.value = String(CURRENCIES[nextCode].defaultGoal);
+          }
+        }
+      }
+      renderCurrencyChips();
+    }
+
     function updateGoalPlanner(result) {
       if (!goalInput || !goalMetrics) return;
       var targetMonthly = parseAmount(goalInput.value);
-      var plan = calculateGoalPlan(targetMonthly, result, cfg);
+      var plan = calculateGoalPlan(targetMonthly, result, cfg, state.currency);
       if (!plan) {
         if (goalUnavailable) {
           goalUnavailable.textContent = t("goalUnavailable");
@@ -949,7 +1083,8 @@
 
     function updateComparisonRace(parsedAmount, currentResult, activeCost) {
       if (!compareRace || typeof document.createElement !== "function") return;
-      var amountForTable = parsedAmount > 0 ? parsedAmount : 50;
+      var cur = CURRENCIES[state.currency] || CURRENCIES.USD;
+      var amountForTable = parsedAmount > 0 ? parsedAmount : cur.defaultAmount;
       var qty = state.qty;
 
       if (compareSubtitle) {
@@ -960,7 +1095,7 @@
             : t("compareSubReverse", { amount: formatMoney(amountForTable, state.currency), qty: qtyStr });
       }
 
-      var rows = calculateAllPlatforms(amountForTable, state.mode, activeCost);
+      var rows = calculateAllPlatforms(amountForTable, state.mode, activeCost, state.currency);
       state.lastRows = rows;
       compareRace.innerHTML = "";
 
@@ -1008,7 +1143,7 @@
           }
           var fSpan = document.createElement("span");
           fSpan.className = "race-formula";
-          fSpan.textContent = row.preset.formulaText;
+          fSpan.textContent = row.feeStruct ? formatPresetFormula(row.feeStruct, state.currency) : row.preset.formulaText;
           titleLine.appendChild(fSpan);
 
           var track = document.createElement("div");
@@ -1069,7 +1204,7 @@
       var altName = cfg.AFFILIATE_COMPARE_NAME || "Systeme.io Free";
       var altLabel = cfg.AFFILIATE_COMPARE_LABEL || "0% platform fee";
       if (!result.error && result.grossPrice > 0) {
-        var cmp = calculateComparisonSavings(result.grossPrice, result.totalFee, cfg);
+        var cmp = calculateComparisonSavings(result.grossPrice, result.totalFee, cfg, state.currency);
         if (cmp.savingsPerSale > 0.009) {
           var batchCount = state.qty > 1 ? state.qty : 100;
           var batchSavings = roundCents(cmp.savingsPerSale * batchCount);
@@ -1197,11 +1332,12 @@
     function syncPriceSliderRange() {
       if (!priceSlider) return;
       var cur = CURRENCIES[state.currency] || CURRENCIES.USD;
+      priceSlider.min = String(cur.sliderMin || 1);
       priceSlider.max = String(cur.sliderMax || 500);
       priceSlider.step = String(cur.sliderStep || 1);
       var val = parseAmount(amountInput.value);
       if (!Number.isNaN(val) && val >= 0) {
-        priceSlider.value = String(Math.min(cur.sliderMax || 500, Math.max(1, val)));
+        priceSlider.value = String(Math.min(cur.sliderMax || 500, Math.max(cur.sliderMin || 1, val)));
       }
     }
 
@@ -1235,7 +1371,7 @@
       var feeStruct = buildFeeStructure(state.presetId, state.activeAddons, {
         pct: customPct,
         fixed: customFixed
-      });
+      }, state.currency);
 
       var result =
         state.mode === "forward"
@@ -1340,6 +1476,10 @@
     if (langSelect) {
       langSelect.addEventListener("change", function () {
         state.lang = langSelect.value;
+        if (!state.currencyManual) {
+          var nextCur = LANG_TO_CURRENCY[state.lang] || "USD";
+          switchCurrency(nextCur, false);
+        }
         applyStaticLanguage();
         renderAddons();
         update();
@@ -1352,7 +1492,7 @@
 
     if (currencySelect) {
       currencySelect.addEventListener("change", function () {
-        state.currency = currencySelect.value;
+        switchCurrency(currencySelect.value, true);
         update();
       });
     }
@@ -1394,10 +1534,12 @@
     }
     if (taxSyncBtn) {
       taxSyncBtn.addEventListener("click", function () {
-        if (!taxIncomeInput) return;
-        var annualized = Math.max(0, roundCents(state.lastNetPayout * 12));
-        taxIncomeInput.value = String(annualized);
-        if (taxIncomeSlider) taxIncomeSlider.value = String(Math.min(Number(taxIncomeSlider.max), annualized));
+        if (!taxIncomeInput || !taxMod) return;
+        var country = taxMod.COUNTRIES[state.taxCountry] || taxMod.COUNTRIES.US;
+        var annualizedInCalcCur = Math.max(0, roundCents(state.lastNetPayout * 12));
+        var annualizedInTaxCur = convertCurrency(annualizedInCalcCur, state.currency, country.currency);
+        taxIncomeInput.value = String(annualizedInTaxCur);
+        if (taxIncomeSlider) taxIncomeSlider.value = String(Math.min(Number(taxIncomeSlider.max), annualizedInTaxCur));
         updateTaxPanel();
       });
     }
@@ -1505,6 +1647,7 @@
       var initCountry = taxMod.LANG_TO_COUNTRY[state.lang] || "US";
       setTaxCountry(initCountry, false);
     }
+    renderCurrencyChips();
     applyStaticLanguage();
     renderAddons();
     updateQtyButtons();
