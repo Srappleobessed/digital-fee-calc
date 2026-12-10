@@ -10,6 +10,6 @@ window.SITE_CONFIG = {
   AFFILIATE_COMPARE_PLATFORM_FIXED: 0.0,
   AFFILIATE_COMPARE_PROC_PCT: 0.029,
   AFFILIATE_COMPARE_PROC_FIXED: 0.3,
-  KOFI_URL: "",
+  KOFI_URL: "https://ko-fi.com/srapple",
   KOFI_CTA_TEXT: "Support on Ko-fi"
 };
