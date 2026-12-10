@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://payout-net-calc.100tools.workers.dev/">
   <meta name="google-site-verification" content="D_LdFffEVm0AC6YYYstZpQYm0P1f88Gfh-eggj6rZDw">
-  <link rel="stylesheet" href="styles.css?v=20261210">
+  <link rel="stylesheet" href="styles.css?v=20261210b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -192,8 +192,14 @@
         <option value="TH">TH</option>
       </select>
 
+      <div class="tax-region-bar">
+        <div class="tax-region-select-wrap">
+          <label for="tax-region-select" class="tax-region-label" id="tax-region-count">All regions</label>
+          <select id="tax-region-select" class="region-select" aria-label="State, prefecture, or province"></select>
+        </div>
+        <input type="search" id="tax-region-search" class="region-search-input" placeholder="Filter prefecture, state, city..." autocomplete="off" aria-label="Filter regions">
+      </div>
       <div id="tax-region-pills" class="tax-pills-row" role="group" aria-label="City or Region"></div>
-      <select id="tax-region-select" class="sr-only-select" aria-hidden="true" tabindex="-1"></select>
 
       <div class="tax-income-stage">
         <div class="tax-income-top">
@@ -524,9 +530,10 @@ Reverse (Listing Price to Pocket a Target Amount):
     <p data-i18n="footerNote">Made independently. All brand names belong to their owners. Estimates only — always confirm live rates.</p>
   </footer>
 
-  <script src="config.js?v=20261210"></script>
-  <script src="i18n.js?v=20261210"></script>
-  <script src="tax-data.js?v=20261210"></script>
-  <script src="calculator.js?v=20261210"></script>
+  <script src="config.js?v=20261210b"></script>
+  <script src="i18n.js?v=20261210b"></script>
+  <script src="tax-data.js?v=20261210b"></script>
+  <script src="tax-regions-all.js?v=20261210b"></script>
+  <script src="calculator.js?v=20261210b"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // Automated calculation, unit-cost, goal-planner, 7-country tax & 7-language i18n test suite
 load("i18n.js");
 load("tax-data.js");
+load("tax-regions-all.js");
 load("calculator.js");
 
 var passed = 0;
@@ -308,6 +309,38 @@ assertEq(E.detectCountryFromQuery("Deutschland"), "DE", "Search Deutschland -> D
 assertEq(E.detectCountryFromQuery("Thailand"), "TH", "Search Thailand -> TH");
 assertEq(E.detectCountryFromQuery("Canada"), "CA", "Search Canada -> CA");
 assertEq(E.detectCountryFromQuery("uk stripe"), "GB", "Search 'uk stripe' -> GB");
+
+// 16. Complete Administrative Divisions Across All 16 Countries
+var expectedCounts = {
+  JP: 47, KR: 17, US: 52, DE: 18, ES: 19, IT: 20, FR: 18,
+  AE: 8, SG: 6, GB: 12, AU: 9, NZ: 16, TH: 77, CH: 26, PT: 20, CA: 13
+};
+var totalRegions = 0;
+var expCodes = Object.keys(expectedCounts);
+for (var ec = 0; ec < expCodes.length; ec++) {
+  var code = expCodes[ec];
+  var cObj2 = TAX.COUNTRIES[code];
+  assertEq(cObj2.regions.length, expectedCounts[code], code + " has all " + expectedCounts[code] + " administrative divisions");
+  var seenIds = {};
+  for (var ri = 0; ri < cObj2.regions.length; ri++) {
+    var reg = cObj2.regions[ri];
+    assert(Boolean(reg && reg.id && reg.label), code + " region[" + ri + "] valid");
+    assert(!seenIds[reg.id], code + " unique region id: " + reg.id);
+    seenIds[reg.id] = true;
+    var rEst = TAX.estimateAnnualTaxes(code, reg.id, cObj2.defaultIncome);
+    assert(Number.isFinite(rEst.takeHome) && rEst.takeHome > 0 && rEst.takeHome <= cObj2.defaultIncome, code + "/" + reg.id + " valid tax calc");
+    totalRegions++;
+  }
+}
+assertEq(totalRegions, 378, "Total administrative divisions across 16 countries = 378");
+
+// Verify DROM & Ceuta statutory discounts
+var frParisEst = TAX.estimateAnnualTaxes("FR", "fr_paris", 60000);
+var frGuyaneEst = TAX.estimateAnnualTaxes("FR", "fr_guy", 60000);
+assert(frGuyaneEst.nationalTax < frParisEst.nationalTax, "France Guyane DROM -40% IR < Paris");
+var esCeutaEst = TAX.estimateAnnualTaxes("ES", "es_ceuta", 60000);
+var esMadEst = TAX.estimateAnnualTaxes("ES", "es_madrid", 60000);
+assert(esCeutaEst.nationalTax < esMadEst.nationalTax, "Spain Ceuta -60% IRPF < Madrid");
 
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {

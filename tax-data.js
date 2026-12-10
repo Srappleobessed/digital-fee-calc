@@ -1022,6 +1022,9 @@
     if (region.type === "national_discount" && region.mult) {
       nationalTax = nationalTax * region.mult;
     }
+    if (region.nationalMult) {
+      nationalTax = nationalTax * region.nationalMult;
+    }
     if (region.fedAbatement) {
       nationalTax = nationalTax * (1 - region.fedAbatement);
     }

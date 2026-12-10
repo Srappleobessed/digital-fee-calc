@@ -1352,6 +1352,8 @@
     var taxRegionPills = document.getElementById("tax-region-pills");
     var taxCountrySelect = document.getElementById("tax-country-select");
     var taxRegionSelect = document.getElementById("tax-region-select");
+    var taxRegionSearch = document.getElementById("tax-region-search");
+    var taxRegionCount = document.getElementById("tax-region-count");
     var taxIncomeInput = document.getElementById("tax-income-input");
     var taxIncomeSlider = document.getElementById("tax-income-slider");
     var taxCurrencyPrefix = document.getElementById("tax-currency-prefix");
@@ -1396,7 +1398,9 @@
       lastNetPayout: 42.75,
       taxCountry: "US",
       taxRegion: "us_tx",
-      taxCountryManual: false
+      taxCountryManual: false,
+      taxRegionQuery: "",
+      taxShowAllRegions: false
     };
 
     function tDict() {
@@ -1597,19 +1601,68 @@
       }
     }
 
+    var REGION_UI_COPY = {
+      en: { label: "Region / State / Prefecture ({n})", placeholder: "Filter state, prefecture, city...", more: "+ Show all {n}", less: "Show fewer" },
+      ja: { label: "都道府県・州・地域を選択（全{n}件）", placeholder: "都道府県・州・都市名で絞り込み...", more: "+ 全{n}件を表示", less: "折りたたむ" },
+      de: { label: "Bundesland / Region ({n})", placeholder: "Bundesland, Kanton oder Stadt suchen...", more: "+ Alle {n} anzeigen", less: "Weniger anzeigen" },
+      ko: { label: "시·도 / 주 / 지역 선택 (총 {n}곳)", placeholder: "시·도, 도도부현, 주 이름 검색...", more: "+ 전체 {n}곳 보기", less: "접기" },
+      es: { label: "Comunidad / Estado / Región ({n})", placeholder: "Buscar región, estado o ciudad...", more: "+ Ver las {n}", less: "Ver menos" },
+      it: { label: "Regione / Stato / Prefettura ({n})", placeholder: "Filtra regione, stato o città...", more: "+ Mostra tutte ({n})", less: "Mostra meno" },
+      fr: { label: "Région / État / Préfecture ({n})", placeholder: "Filtrer région, état ou ville...", more: "+ Voir les {n}", less: "Réduire" }
+    };
+
     function renderTaxRegionPills() {
       if (!taxMod || !taxRegionPills || typeof document.createElement !== "function") return;
       var country = taxMod.COUNTRIES[state.taxCountry] || taxMod.COUNTRIES.US;
+      var regions = country.regions || [];
+      var rc = REGION_UI_COPY[state.lang] || REGION_UI_COPY.en;
+      if (taxRegionCount) taxRegionCount.textContent = tpl(rc.label, { n: regions.length });
+      if (taxRegionSearch) taxRegionSearch.placeholder = rc.placeholder;
+
+      // Always populate full native dropdown with every administrative division
+      if (taxRegionSelect) {
+        taxRegionSelect.innerHTML = "";
+        for (var s = 0; s < regions.length; s++) {
+          var opt = document.createElement("option");
+          opt.value = regions[s].id;
+          opt.textContent = regions[s].label;
+          taxRegionSelect.appendChild(opt);
+        }
+        taxRegionSelect.value = state.taxRegion;
+      }
+
+      // Filter pills by search query, or show compact featured set + "+ Show all" button
+      var q = String(state.taxRegionQuery || "").trim().toLowerCase();
+      var list = [];
+      if (q) {
+        for (var f = 0; f < regions.length; f++) {
+          var hay = (regions[f].label + " " + (regions[f].note || "") + " " + regions[f].id).toLowerCase();
+          if (hay.indexOf(q) !== -1) list.push(regions[f]);
+        }
+      } else if (state.taxShowAllRegions || regions.length <= 10) {
+        list = regions.slice();
+      } else {
+        list = regions.slice(0, 8);
+        var hasActive = false;
+        for (var a = 0; a < list.length; a++) {
+          if (list[a].id === state.taxRegion) { hasActive = true; break; }
+        }
+        if (!hasActive) {
+          for (var b = 8; b < regions.length; b++) {
+            if (regions[b].id === state.taxRegion) { list.unshift(regions[b]); break; }
+          }
+        }
+      }
+
       taxRegionPills.innerHTML = "";
-      if (taxRegionSelect) taxRegionSelect.innerHTML = "";
-      for (var i = 0; i < country.regions.length; i++) {
+      for (var i = 0; i < list.length; i++) {
         (function (r) {
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "chip-btn";
           btn.setAttribute("aria-pressed", String(r.id === state.taxRegion));
-          // Compact clean city/region chip name
-          btn.textContent = r.label.split("(")[0].trim();
+          // Compact clean region chip name
+          btn.textContent = r.label.split(" — ")[0].split("(")[0].trim();
           btn.addEventListener("click", function () {
             state.taxRegion = r.id;
             if (taxRegionSelect) taxRegionSelect.value = r.id;
@@ -1617,14 +1670,19 @@
             updateTaxPanel();
           });
           taxRegionPills.appendChild(btn);
+        })(list[i]);
+      }
 
-          if (taxRegionSelect) {
-            var opt = document.createElement("option");
-            opt.value = r.id;
-            opt.textContent = r.label;
-            taxRegionSelect.appendChild(opt);
-          }
-        })(country.regions[i]);
+      if (!q && regions.length > 10) {
+        var toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "chip-btn chip-more";
+        toggleBtn.textContent = state.taxShowAllRegions ? rc.less : tpl(rc.more, { n: regions.length });
+        toggleBtn.addEventListener("click", function () {
+          state.taxShowAllRegions = !state.taxShowAllRegions;
+          renderTaxRegionPills();
+        });
+        taxRegionPills.appendChild(toggleBtn);
       }
     }
 
@@ -1635,6 +1693,9 @@
       if (taxCountrySelect) taxCountrySelect.value = countryCode;
       var country = taxMod.COUNTRIES[countryCode];
       state.taxRegion = country.regions[0].id;
+      state.taxRegionQuery = "";
+      state.taxShowAllRegions = false;
+      if (taxRegionSearch) taxRegionSearch.value = "";
       var sc = TAX_SLIDER_CFG[countryCode] || { max: 200000, step: 2000 };
       if (taxIncomeSlider) {
         taxIncomeSlider.max = String(sc.max);
@@ -1737,9 +1798,11 @@
           setTaxCountry(mapped, false);
         } else {
           renderTaxCountryPills();
+          renderTaxRegionPills();
         }
       } else {
         renderTaxCountryPills();
+        renderTaxRegionPills();
       }
     }
 
@@ -2429,6 +2492,21 @@
         state.useCost = Boolean(costToggle.checked);
         if (costInputs) costInputs.hidden = !state.useCost;
         update();
+      });
+    }
+
+    if (taxRegionSelect) {
+      taxRegionSelect.addEventListener("change", function () {
+        state.taxRegion = taxRegionSelect.value;
+        renderTaxRegionPills();
+        updateTaxPanel();
+      });
+    }
+
+    if (taxRegionSearch) {
+      taxRegionSearch.addEventListener("input", function () {
+        state.taxRegionQuery = taxRegionSearch.value;
+        renderTaxRegionPills();
       });
     }
 
