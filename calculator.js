@@ -1199,6 +1199,42 @@
     return { dayOfYear: dayOfYear, pct: clamped, label: label };
   }
 
+  function formatGroupedNumber(raw) {
+    if (raw === null || raw === undefined) return "";
+    var s = String(raw).trim();
+    if (s === "") return "";
+    var noComma = s.replace(/,/g, "");
+    if (!/^-?\d*(\.\d*)?$/.test(noComma) || noComma === "." || noComma === "-" || noComma === "-.") {
+      return s;
+    }
+    var neg = noComma.charAt(0) === "-";
+    var body = neg ? noComma.slice(1) : noComma;
+    var dotIdx = body.indexOf(".");
+    var intPart = dotIdx === -1 ? body : body.slice(0, dotIdx);
+    var decPart = dotIdx === -1 ? "" : body.slice(dotIdx);
+    var grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + grouped + decPart;
+  }
+
+  function formatInputWithCaret(inputEl) {
+    if (!inputEl) return;
+    var oldVal = String(inputEl.value || "");
+    var newVal = formatGroupedNumber(oldVal);
+    if (newVal === oldVal) return;
+    var start = typeof inputEl.selectionStart === "number" ? inputEl.selectionStart : oldVal.length;
+    var digitsBefore = oldVal.slice(0, start).replace(/,/g, "").length;
+    inputEl.value = newVal;
+    if (typeof inputEl.setSelectionRange === "function") {
+      var pos = 0;
+      var seen = 0;
+      while (pos < newVal.length && seen < digitsBefore) {
+        if (newVal.charAt(pos) !== ",") seen++;
+        pos++;
+      }
+      try { inputEl.setSelectionRange(pos, pos); } catch (e) {}
+    }
+  }
+
   function formatMoney(amount, currencyCode) {
     var cur = CURRENCIES[currencyCode] || CURRENCIES.USD;
     var sign = amount < 0 ? "-" : "";
@@ -1250,6 +1286,7 @@
     calculateAllPlatforms: calculateAllPlatforms,
     calculateTaxFreedomDate: calculateTaxFreedomDate,
     formatPresetFormula: formatPresetFormula,
+    formatGroupedNumber: formatGroupedNumber,
     formatMoney: formatMoney,
     formatSignedMoney: formatSignedMoney,
     formatPercent: formatPercent,
@@ -1448,13 +1485,13 @@
           if (currencySelect) currencySelect.value = urlCurrency;
         }
         if (urlAmount !== null && !Number.isNaN(parseAmount(urlAmount)) && parseAmount(urlAmount) >= 0) {
-          amountInput.value = urlAmount;
+          amountInput.value = formatGroupedNumber(urlAmount);
         }
         if ([1, 10, 50, 100, 500].indexOf(qQty) !== -1) state.qty = qQty;
         if (qCost !== null && parseAmount(qCost) > 0 && costToggle && unitCostInput) {
           state.useCost = true;
           costToggle.checked = true;
-          unitCostInput.value = qCost;
+          unitCostInput.value = formatGroupedNumber(qCost);
           if (costInputs) costInputs.hidden = false;
         }
       }
@@ -1469,8 +1506,8 @@
       if (currencySelect) currencySelect.value = state.currency;
       if (urlAmount === null) {
         var initCur = CURRENCIES[state.currency] || CURRENCIES.USD;
-        amountInput.value = String(initCur.defaultAmount);
-        if (goalInput) goalInput.value = String(initCur.defaultGoal);
+        amountInput.value = formatGroupedNumber(initCur.defaultAmount);
+        if (goalInput) goalInput.value = formatGroupedNumber(initCur.defaultGoal);
       }
     }
 
@@ -1702,7 +1739,7 @@
         taxIncomeSlider.step = String(sc.step);
         taxIncomeSlider.value = String(country.defaultIncome);
       }
-      if (taxIncomeInput) taxIncomeInput.value = String(country.defaultIncome);
+      if (taxIncomeInput) taxIncomeInput.value = formatGroupedNumber(country.defaultIncome);
       renderTaxCountryPills();
       renderTaxRegionPills();
       updateTaxPanel();
@@ -1813,11 +1850,12 @@
         if (state.lang !== "en") params.set("lang", state.lang);
         params.set("platform", state.presetId);
         params.set("mode", state.mode);
-        params.set("amount", amountInput.value.trim() || "0");
+        var rawAmt = parseAmount(amountInput.value);
+        params.set("amount", Number.isNaN(rawAmt) ? "0" : String(rawAmt));
         if (state.currency !== "USD") params.set("currency", state.currency);
         if (state.qty !== 1) params.set("qty", String(state.qty));
         if (state.useCost && unitCostInput && parseAmount(unitCostInput.value) > 0) {
-          params.set("cost", unitCostInput.value.trim());
+          params.set("cost", String(parseAmount(unitCostInput.value)));
         }
         root.history.replaceState(null, "", "?" + params.toString());
       } catch (e) {}
@@ -1928,9 +1966,9 @@
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "chip-btn";
-            btn.textContent = cur.symbol + val.toLocaleString();
+            btn.textContent = cur.symbol + formatGroupedNumber(val);
             btn.addEventListener("click", function () {
-              amountInput.value = String(val);
+              amountInput.value = formatGroupedNumber(val);
               update();
             });
             quickAmountsWrap.appendChild(btn);
@@ -1944,10 +1982,10 @@
             var gBtn = document.createElement("button");
             gBtn.type = "button";
             gBtn.className = "chip-btn";
-            gBtn.textContent = cur.symbol + gVal.toLocaleString();
+            gBtn.textContent = cur.symbol + formatGroupedNumber(gVal);
             gBtn.addEventListener("click", function () {
               if (goalInput) {
-                goalInput.value = String(gVal);
+                goalInput.value = formatGroupedNumber(gVal);
                 update();
               }
             });
@@ -1966,16 +2004,16 @@
       if (prevCode !== nextCode) {
         var curAmount = parseAmount(amountInput.value);
         if (!Number.isNaN(curAmount) && curAmount > 0) {
-          amountInput.value = String(convertCurrency(curAmount, prevCode, nextCode));
+          amountInput.value = formatGroupedNumber(convertCurrency(curAmount, prevCode, nextCode));
         } else {
-          amountInput.value = String(CURRENCIES[nextCode].defaultAmount);
+          amountInput.value = formatGroupedNumber(CURRENCIES[nextCode].defaultAmount);
         }
         if (goalInput) {
           var curGoal = parseAmount(goalInput.value);
           if (!Number.isNaN(curGoal) && curGoal > 0) {
-            goalInput.value = String(convertCurrency(curGoal, prevCode, nextCode));
+            goalInput.value = formatGroupedNumber(convertCurrency(curGoal, prevCode, nextCode));
           } else {
-            goalInput.value = String(CURRENCIES[nextCode].defaultGoal);
+            goalInput.value = formatGroupedNumber(CURRENCIES[nextCode].defaultGoal);
           }
         }
       }
@@ -2475,17 +2513,35 @@
       });
     }
 
-    amountInput.addEventListener("input", update);
+    amountInput.addEventListener("input", function () {
+      formatInputWithCaret(amountInput);
+      update();
+    });
     if (priceSlider) {
       priceSlider.addEventListener("input", function () {
-        amountInput.value = priceSlider.value;
+        amountInput.value = formatGroupedNumber(priceSlider.value);
         update();
       });
     }
     if (customPctInput) customPctInput.addEventListener("input", update);
-    if (customFixedInput) customFixedInput.addEventListener("input", update);
-    if (unitCostInput) unitCostInput.addEventListener("input", update);
-    if (goalInput) goalInput.addEventListener("input", update);
+    if (customFixedInput) {
+      customFixedInput.addEventListener("input", function () {
+        formatInputWithCaret(customFixedInput);
+        update();
+      });
+    }
+    if (unitCostInput) {
+      unitCostInput.addEventListener("input", function () {
+        formatInputWithCaret(unitCostInput);
+        update();
+      });
+    }
+    if (goalInput) {
+      goalInput.addEventListener("input", function () {
+        formatInputWithCaret(goalInput);
+        update();
+      });
+    }
 
     if (costToggle) {
       costToggle.addEventListener("change", function () {
@@ -2512,6 +2568,7 @@
 
     if (taxIncomeInput) {
       taxIncomeInput.addEventListener("input", function () {
+        formatInputWithCaret(taxIncomeInput);
         if (taxIncomeSlider) {
           var v = parseAmount(taxIncomeInput.value);
           if (!Number.isNaN(v) && v >= 0) taxIncomeSlider.value = String(Math.min(Number(taxIncomeSlider.max), v));
@@ -2521,7 +2578,7 @@
     }
     if (taxIncomeSlider) {
       taxIncomeSlider.addEventListener("input", function () {
-        if (taxIncomeInput) taxIncomeInput.value = taxIncomeSlider.value;
+        if (taxIncomeInput) taxIncomeInput.value = formatGroupedNumber(taxIncomeSlider.value);
         updateTaxPanel();
       });
     }
@@ -2531,7 +2588,7 @@
         var country = taxMod.COUNTRIES[state.taxCountry] || taxMod.COUNTRIES.US;
         var annualizedInCalcCur = Math.max(0, roundCents(state.lastNetPayout * 12));
         var annualizedInTaxCur = convertCurrency(annualizedInCalcCur, state.currency, country.currency);
-        taxIncomeInput.value = String(annualizedInTaxCur);
+        taxIncomeInput.value = formatGroupedNumber(annualizedInTaxCur);
         if (taxIncomeSlider) taxIncomeSlider.value = String(Math.min(Number(taxIncomeSlider.max), annualizedInTaxCur));
         updateTaxPanel();
       });
@@ -2540,7 +2597,7 @@
     var quickButtons = document.querySelectorAll("[data-quick-amount]");
     for (var q = 0; q < quickButtons.length; q++) {
       quickButtons[q].addEventListener("click", function (ev) {
-        amountInput.value = ev.currentTarget.getAttribute("data-quick-amount");
+        amountInput.value = formatGroupedNumber(ev.currentTarget.getAttribute("data-quick-amount"));
         update();
       });
     }
@@ -2549,7 +2606,7 @@
     for (var g = 0; g < goalButtons.length; g++) {
       goalButtons[g].addEventListener("click", function (ev) {
         if (goalInput) {
-          goalInput.value = ev.currentTarget.getAttribute("data-goal");
+          goalInput.value = formatGroupedNumber(ev.currentTarget.getAttribute("data-goal"));
           update();
         }
       });

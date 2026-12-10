@@ -342,6 +342,15 @@ var esCeutaEst = TAX.estimateAnnualTaxes("ES", "es_ceuta", 60000);
 var esMadEst = TAX.estimateAnnualTaxes("ES", "es_madrid", 60000);
 assert(esCeutaEst.nationalTax < esMadEst.nationalTax, "Spain Ceuta -60% IRPF < Madrid");
 
+// 17. Thousands-Separator Input Formatting
+assertEq(E.formatGroupedNumber(17500), "17,500", "Format 17500 -> 17,500");
+assertEq(E.formatGroupedNumber(80000), "80,000", "Format 80000 -> 80,000");
+assertEq(E.formatGroupedNumber(6000000), "6,000,000", "Format 6000000 -> 6,000,000");
+assertEq(E.formatGroupedNumber("1234567.50"), "1,234,567.50", "Format decimals with trailing zero preserved");
+assertEq(E.formatGroupedNumber("1000."), "1,000.", "Preserve trailing decimal point while typing");
+assertEq(E.formatGroupedNumber("1,000,000"), "1,000,000", "Idempotent on already-formatted input");
+assertEq(E.parseAmount(E.formatGroupedNumber(12345678.9)), 12345678.9, "Round-trip parseAmount(formatGroupedNumber)");
+
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {
   throw new Error(failed + " tests failed");
