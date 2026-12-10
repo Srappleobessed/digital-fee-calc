@@ -792,6 +792,365 @@
       addons: [{ id: "pp_ca_intl", label: "Cross-border buyer (+0.8%)", target: "proc", pct: 0.008 }],
       note: "PayPal Canada domestic commercial rate: 2.9% + CA$0.30."
     },
+    // Major Card Networks (Global — Visa, Mastercard, Amex, JCB, Diners/Discover, UnionPay)
+    card_visa: {
+      id: "card_visa",
+      shortName: "Visa",
+      badge: "Card",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "visa ビザ ヴィザ クレジットカード credit debit card",
+      formulaText: "2.4% + $0.10 (direct)",
+      name: "Visa Card Processing (2.4% + $0.10 avg)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Visa acquiring (2.4% + $0.10)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.024, procFixed: 0.10,
+      addons: [
+        { id: "visa_online", label: "Online / Stripe flat rate (+0.5%, +$0.20 → 2.9% + $0.30)", target: "proc", pct: 0.005, fixed: 0.20 },
+        { id: "visa_intl", label: "Cross-border / foreign Visa (+1.5%)", target: "proc", pct: 0.015 }
+      ],
+      note: "Typical Visa interchange-plus merchant average (~2.4% + $0.10 in-person; toggle online for 2.9% + $0.30)."
+    },
+    card_mastercard: {
+      id: "card_mastercard",
+      shortName: "Mastercard",
+      badge: "Card",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "mastercard master マスターカード マスター クレジットカード credit debit card",
+      formulaText: "2.4% + $0.10 (direct)",
+      name: "Mastercard Processing (2.4% + $0.10 avg)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Mastercard acquiring (2.4% + $0.10)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.024, procFixed: 0.10,
+      addons: [
+        { id: "mc_online", label: "Online / Stripe flat rate (+0.5%, +$0.20 → 2.9% + $0.30)", target: "proc", pct: 0.005, fixed: 0.20 },
+        { id: "mc_intl", label: "Cross-border / foreign card (+1.5%)", target: "proc", pct: 0.015 }
+      ],
+      note: "Typical Mastercard interchange-plus average (~2.4% + $0.10 in-person; toggle online for 2.9% + $0.30)."
+    },
+    card_amex: {
+      id: "card_amex",
+      shortName: "Amex",
+      badge: "Card",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "amex american express アメックス アメリカンエキスプレス クレジットカード card",
+      formulaText: "3.25% + $0.10",
+      name: "American Express / Amex (3.25% + $0.10 avg)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Amex acquiring (3.25% + $0.10)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0325, procFixed: 0.10,
+      addons: [
+        { id: "amex_online", label: "Online / card-not-present (+0.35%, +$0.20)", target: "proc", pct: 0.0035, fixed: 0.20 },
+        { id: "amex_intl", label: "Cross-border Amex (+1.5%)", target: "proc", pct: 0.015 }
+      ],
+      note: "Typical Amex OptBlue / direct merchant processing (~3.25% + $0.10; flat-rate PSPs bundle at 2.9%–3.6%)."
+    },
+    card_jcb: {
+      id: "card_jcb",
+      shortName: "JCB",
+      badge: "Card",
+      nativeCurrency: "JPY",
+      countries: ALL_COUNTRIES,
+      keywords: "jcb ジェーシービー クレジットカード 日本 card",
+      formulaText: "3.25% flat",
+      name: "JCB Card Processing (3.25% flat)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "JCB acquiring (3.25%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0325, procFixed: 0,
+      addons: [
+        { id: "jcb_online", label: "Online / Stripe JP rate (+0.35% → 3.60%)", target: "proc", pct: 0.0035 },
+        { id: "jcb_intl", label: "International JCB (+1.5%)", target: "proc", pct: 0.015 }
+      ],
+      note: "Standard JCB merchant rate (~3.25% via Square/AirPAY; 3.60% online via Stripe Japan with ¥0 fixed fee)."
+    },
+    card_diners: {
+      id: "card_diners",
+      shortName: "Diners / Discover",
+      badge: "Card",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "diners club discover ダイナース ディスカバー クレジットカード card",
+      formulaText: "3.25% + $0.10",
+      name: "Diners Club / Discover (3.25% + $0.10)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Diners / Discover (3.25% + $0.10)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0325, procFixed: 0.10,
+      addons: [
+        { id: "diners_online", label: "Online / card-not-present (+0.35%, +$0.20)", target: "proc", pct: 0.0035, fixed: 0.20 },
+        { id: "diners_intl", label: "Cross-border (+1.5%)", target: "proc", pct: 0.015 }
+      ],
+      note: "Diners Club & Discover network merchant average (~3.25% + $0.10; 3.6% on Stripe JP)."
+    },
+    card_unionpay: {
+      id: "card_unionpay",
+      shortName: "UnionPay 銀聯",
+      badge: "Card",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "unionpay 銀聯 ぎんれん ギンレン china card",
+      formulaText: "2.9% + $0.30",
+      name: "UnionPay / 銀聯 (2.9% + $0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "UnionPay (2.9% + $0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.029, procFixed: 0.30,
+      addons: [
+        { id: "up_intl", label: "Cross-border UnionPay (+1.5%)", target: "proc", pct: 0.015 }
+      ],
+      note: "UnionPay international card acceptance via Stripe/acquirers (~2.9% + $0.30; +1.5% cross-border)."
+    },
+    // Japan QR / Cashless / POS
+    paypay_jp: {
+      id: "paypay_jp",
+      shortName: "PayPay",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "paypay ペイペイ ぺいぺい qr コード決済 日本",
+      formulaText: "1.98% flat",
+      name: "PayPay Japan Standard (1.98%, ¥0/mo)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPay (1.98%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0198, procFixed: 0,
+      addons: [
+        { id: "paypay_tax", label: "Include 10% JP consumption tax on fee (+0.20%)", target: "proc", pct: 0.00198 }
+      ],
+      note: "PayPay ¥0/month plan: 1.98% (excl. tax). Over ~¥520k/mo sales, PayPay Lite Plan (1.60% + ¥1,980/mo) saves more."
+    },
+    paypay_lite_jp: {
+      id: "paypay_lite_jp",
+      shortName: "PayPay Lite",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "paypay lite ペイペイ ライトプラン 1.6% qr 日本",
+      formulaText: "1.60% flat",
+      name: "PayPay My Store Lite Plan (1.60% + ¥1,980/mo)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPay Lite (1.60%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.016, procFixed: 0,
+      addons: [
+        { id: "paypay_lite_tax", label: "Include 10% JP consumption tax on fee (+0.16%)", target: "proc", pct: 0.0016 }
+      ],
+      note: "PayPay Lite Plan: 1.60% per sale (+ ¥1,980/mo fixed subscription). Cheaper than 1.98% above ~¥520,000/mo."
+    },
+    rakutenpay_jp: {
+      id: "rakutenpay_jp",
+      shortName: "楽天ペイ",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "rakuten pay 楽天ペイ らくてんぺい qr コード決済 日本",
+      formulaText: "2.20% SMB",
+      name: "Rakuten Pay / 楽天ペイ (2.20%–2.95%)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Rakuten Pay (2.20%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.022, procFixed: 0,
+      addons: [
+        { id: "rpay_std", label: "Standard rate (+0.75% → 2.95%)", target: "proc", pct: 0.0075 }
+      ],
+      note: "Rakuten Pay SMB terminal tier 2.20% (standard QR/card tier 2.95%–3.24%)."
+    },
+    dbarai_jp: {
+      id: "dbarai_jp",
+      shortName: "d払い / au PAY",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "dbarai d払い au pay aupay メルペイ qr コード決済 日本",
+      formulaText: "2.60% flat",
+      name: "d払い / au PAY Direct QR (2.60%)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "d払い / au PAY (2.60%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.026, procFixed: 0,
+      addons: [
+        { id: "qr_agg", label: "Via multi-QR aggregator (+0.64% → 3.24%)", target: "proc", pct: 0.0064 }
+      ],
+      note: "Direct merchant QR rate ~2.60% (excl. tax); ~3.24% via bundled POS terminals like AirPAY/Square."
+    },
+    suica_ic_jp: {
+      id: "suica_ic_jp",
+      shortName: "Suica / 交通系IC",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "suica pasmo icoca 交通系ic スイカ パスモ 電子マネー id quicpay 日本",
+      formulaText: "2.95% flat",
+      name: "Suica / PASMO / 交通系電子マネー (2.95%–3.25%)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Transit IC / e-money (2.95%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0295, procFixed: 0,
+      addons: [
+        { id: "ic_sq", label: "Square / iD / QUICPay rate (+0.30% → 3.25%)", target: "proc", pct: 0.003 }
+      ],
+      note: "AirPAY transit IC rate: 2.95% (Suica/PASMO/ICOCA). Square / iD / QUICPay: 3.24%–3.25%."
+    },
+    airpay_jp: {
+      id: "airpay_jp",
+      shortName: "Airペイ / Square JP",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      keywords: "airpay エアペイ square スクエア stera ステラ 店舗決済 pos 日本",
+      formulaText: "2.50% SMB",
+      name: "AirPAY / Square Japan POS (2.50%–3.25%)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "AirPAY / Square JP (2.50%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.025, procFixed: 0,
+      addons: [
+        { id: "ap_std", label: "Standard tier / Amex / online (+0.75% → 3.25%)", target: "proc", pct: 0.0075 }
+      ],
+      note: "Japan SMB discounted POS rate (2.48%–2.50% Visa/MC/JCB); standard tier 3.24%–3.25%."
+    },
+    // Global Wallets, BNPL & Regional Rails
+    apple_google_pay: {
+      id: "apple_google_pay",
+      shortName: "Apple / Google Pay",
+      badge: "Wallet",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "apple pay google pay アップルペイ グーグルペイ wallet nfc tap",
+      formulaText: "2.9% + $0.30 ($0 wallet fee)",
+      name: "Apple Pay / Google Pay ($0 wallet fee + card rate)",
+      platformLabel: "Apple / Google fee ($0)",
+      procLabel: "Underlying card (2.9% + $0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.029, procFixed: 0.30,
+      addons: [
+        { id: "agp_intl", label: "International card (+1.5%)", target: "proc", pct: 0.015 }
+      ],
+      note: "Neither Apple Pay nor Google Pay adds a wallet fee — you only pay your normal card processor rate."
+    },
+    alipay_wechat: {
+      id: "alipay_wechat",
+      shortName: "Alipay / WeChat Pay",
+      badge: "Wallet",
+      nativeCurrency: "USD",
+      countries: ALL_COUNTRIES,
+      keywords: "alipay wechat pay アリペイ ウィーチャットペイ 支付宝 微信支付 china",
+      formulaText: "2.9% + $0.30",
+      name: "Alipay / WeChat Pay (2.9% + $0.30 via Stripe)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Alipay / WeChat (2.9% + $0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.029, procFixed: 0.30,
+      addons: [
+        { id: "aw_fx", label: "Currency conversion (+2.0%)", target: "proc", pct: 0.02 }
+      ],
+      note: "Popular with inbound Chinese buyers across JP/SG/TH/AU/EU/US (~2.9% + $0.30 online; +2% FX if converted)."
+    },
+    klarna: {
+      id: "klarna",
+      shortName: "Klarna BNPL",
+      badge: "BNPL",
+      nativeCurrency: "USD",
+      countries: ["US", "GB", "DE", "FR", "ES", "IT", "PT", "AU", "NZ", "CA", "CH"],
+      keywords: "klarna クラーナ bnpl 後払い buy now pay later",
+      formulaText: "5.99% + $0.30",
+      name: "Klarna Buy Now Pay Later (5.99% + $0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Klarna BNPL (5.99% + $0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0599, procFixed: 0.30,
+      addons: [
+        { id: "klarna_intl", label: "Cross-border (+1.5%)", target: "proc", pct: 0.015 }
+      ],
+      note: "Standard Klarna via Stripe/Shopify (~5.99% + $0.30; direct volume contracts can start ~3.29%)."
+    },
+    afterpay: {
+      id: "afterpay",
+      shortName: "Afterpay / Clearpay",
+      badge: "BNPL",
+      nativeCurrency: "AUD",
+      countries: ["AU", "NZ", "US", "GB", "CA"],
+      keywords: "afterpay clearpay アフターペイ bnpl 後払い",
+      formulaText: "6.0% + A$0.30",
+      name: "Afterpay / Clearpay BNPL (6.0% + A$0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Afterpay (6.0% + A$0.30)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.06, procFixed: 0.30,
+      addons: [],
+      note: "Standard SMB Afterpay/Clearpay rate (6% + $0.30; high-volume merchants negotiate down toward 4%)."
+    },
+    kakaopay_kr: {
+      id: "kakaopay_kr",
+      shortName: "KakaoPay / Naver Pay",
+      badge: "KR",
+      nativeCurrency: "KRW",
+      countries: ["KR"],
+      keywords: "kakaopay naver pay 카카오페이 네이버페이 カカオペイ ネイバーペイ korea",
+      formulaText: "1.5% SME",
+      name: "KakaoPay / Naver Pay Korea (1.5%–2.35%)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "KakaoPay / Naver Pay (1.5%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.015, procFixed: 0,
+      addons: [
+        { id: "kp_std", label: "General / non-SME tier (+0.85% → 2.35%)", target: "proc", pct: 0.0085 }
+      ],
+      note: "Korea's dominant mobile wallets (0.5%–1.5% preferential SME bands; ~2.35% standard card-linked)."
+    },
+    grabpay_sea: {
+      id: "grabpay_sea",
+      shortName: "GrabPay",
+      badge: "SG/TH",
+      nativeCurrency: "SGD",
+      countries: ["SG", "TH"],
+      keywords: "grabpay grab グラブペイ singapore thailand wallet",
+      formulaText: "2.8% online",
+      name: "GrabPay Southeast Asia (~2.8% online)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "GrabPay (2.8%)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.028, procFixed: 0,
+      addons: [
+        { id: "grab_bnpl", label: "Grab PayLater BNPL (+3.2% → 6.0%)", target: "proc", pct: 0.032 }
+      ],
+      note: "Leading SEA wallet (~2.8% e-commerce in SG; 1%–2% in-store QR; ~6% for PayLater BNPL)."
+    },
+    tabby_ae: {
+      id: "tabby_ae",
+      shortName: "Tabby / Tamara",
+      badge: "AE",
+      nativeCurrency: "AED",
+      countries: ["AE"],
+      keywords: "tabby tamara タビー bnpl dubai uae",
+      formulaText: "4.5% + AED 1.50",
+      name: "Tabby / Tamara UAE BNPL (~4.5% + AED 1.50)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Tabby / Tamara (~4.5% + AED 1.50)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.045, procFixed: 1.50,
+      addons: [
+        { id: "tabby_hi", label: "Higher-risk SMB tier (+1.5% → 6.0%)", target: "proc", pct: 0.015 }
+      ],
+      note: "UAE/Dubai's top split-in-4 BNPL providers (custom merchant quotes typically 3%–6% + fixed fee)."
+    },
+    interac_ca: {
+      id: "interac_ca",
+      shortName: "Interac Debit",
+      badge: "CA",
+      nativeCurrency: "CAD",
+      countries: ["CA"],
+      keywords: "interac インタラック debit canada カナダ",
+      formulaText: "0.75% + CA$0.10",
+      name: "Interac Debit Canada (~0.75% + CA$0.10)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Interac Debit (~0.75% + CA$0.10)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.0075, procFixed: 0.10,
+      addons: [],
+      note: "Canada's low-cost domestic bank debit rail (far cheaper than 2.9% credit cards)."
+    },
+    sepa_eu: {
+      id: "sepa_eu",
+      shortName: "SEPA Direct Debit",
+      badge: "EU",
+      nativeCurrency: "EUR",
+      countries: ["DE", "FR", "ES", "IT", "PT"],
+      keywords: "sepa ideal bancontact direct debit europe ユーロ 銀行振替",
+      formulaText: "0.8% + €0.25",
+      name: "SEPA Direct Debit EU (0.8% + €0.25)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "SEPA Direct Debit (0.8% + €0.25)",
+      platformPct: 0.00, platformFixed: 0, procPct: 0.008, procFixed: 0.25,
+      addons: [],
+      note: "Low-cost Eurozone bank-to-bank direct debit via Stripe (capped at €5 per charge on high tickets)."
+    },
     custom: {
       id: "custom",
       shortName: "Custom",
@@ -813,23 +1172,27 @@
 
   var PILL_ORDER = [
     // Local favorites surfaced first when a country is picked
-    "stripe_jp", "paypal_jp", "booth_jp", "base_jp",
-    "stripe_ae", "paytabs_ae",
-    "stripe_sg", "paynow_sg", "paypal_sg",
+    "paypay_jp", "paypay_lite_jp", "rakutenpay_jp", "dbarai_jp", "suica_ic_jp", "airpay_jp", "stripe_jp", "paypal_jp", "booth_jp", "base_jp",
+    "stripe_ae", "paytabs_ae", "tabby_ae",
+    "stripe_sg", "paynow_sg", "grabpay_sea", "paypal_sg",
     "stripe_gb", "paypal_gb",
-    "stripe_au", "paypal_au",
+    "stripe_au", "paypal_au", "afterpay",
     "stripe_nz", "paypal_nz",
     "stripe_th", "promptpay_th",
     "stripe_ch", "twint_ch",
     "mbway_pt",
-    "stripe_ca", "paypal_ca",
-    "stripe_eu", "paypal_de", "digistore24_de",
-    "toss_kr_micro", "toss_kr_std", "naver_smartstore_kr",
+    "stripe_ca", "interac_ca", "paypal_ca",
+    "stripe_eu", "sepa_eu", "paypal_de", "digistore24_de",
+    "kakaopay_kr", "toss_kr_micro", "toss_kr_std", "naver_smartstore_kr",
     "paypal_es", "hotmart_es",
     "paypal_it", "satispay_it",
     "paypal_fr", "sumup_fr",
     "stripe_us", "paypal_us", "square_us",
-    // Global platforms
+    "klarna",
+    // Global Card Networks & Wallets
+    "card_visa", "card_mastercard", "card_amex", "card_jcb", "card_diners", "card_unionpay",
+    "apple_google_pay", "alipay_wechat",
+    // Global creator platforms
     "gumroad_direct", "gumroad_discover", "gumroad_volume",
     "lemonsqueezy", "payhip_free", "custom"
   ];
@@ -983,7 +1346,7 @@
       }
 
       if (q) {
-        var hay = (p.shortName + " " + p.name + " " + p.badge + " " + p.formulaText + " " + p.note).toLowerCase();
+        var hay = (p.shortName + " " + p.name + " " + p.badge + " " + p.formulaText + " " + p.note + " " + (p.keywords || "")).toLowerCase();
         var countryHit = matchedCountry && p.countries.indexOf(matchedCountry) !== -1;
         var textHit = hay.indexOf(q) !== -1;
         if (!countryHit && !textHit) continue;

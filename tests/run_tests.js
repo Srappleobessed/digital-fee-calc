@@ -351,6 +351,41 @@ assertEq(E.formatGroupedNumber("1000."), "1,000.", "Preserve trailing decimal po
 assertEq(E.formatGroupedNumber("1,000,000"), "1,000,000", "Idempotent on already-formatted input");
 assertEq(E.parseAmount(E.formatGroupedNumber(12345678.9)), 12345678.9, "Round-trip parseAmount(formatGroupedNumber)");
 
+// 18. Card Brands, PayPay, Japan QR/IC & Global Wallets/BNPL
+var brandIds = [
+  "card_visa", "card_mastercard", "card_amex", "card_jcb", "card_diners", "card_unionpay",
+  "paypay_jp", "paypay_lite_jp", "rakutenpay_jp", "dbarai_jp", "suica_ic_jp", "airpay_jp",
+  "apple_google_pay", "alipay_wechat", "klarna", "afterpay", "kakaopay_kr", "grabpay_sea",
+  "tabby_ae", "interac_ca", "sepa_eu"
+];
+for (var bi = 0; bi < brandIds.length; bi++) {
+  var bid = brandIds[bi];
+  var bp = E.PRESETS[bid];
+  assert(Boolean(bp), "Preset exists: " + bid);
+  var bfs = E.buildFeeStructure(bid, [], null, bp.nativeCurrency);
+  var bfRes = E.calculateForward(10000, bfs);
+  assert(!bfRes.error && bfRes.totalFee > 0 && bfRes.netPayout < 10000, "Valid calc for " + bid);
+}
+// Exact PayPay math check: ¥10,000 * 1.98% = ¥198, Lite 1.60% = ¥160
+assertEq(E.calculateForward(10000, E.buildFeeStructure("paypay_jp", [], null, "JPY")).totalFee, 198, "PayPay ¥10,000 = ¥198 (1.98%)");
+assertEq(E.calculateForward(10000, E.buildFeeStructure("paypay_lite_jp", [], null, "JPY")).totalFee, 160, "PayPay Lite ¥10,000 = ¥160 (1.60%)");
+assertEq(E.calculateForward(10000, E.buildFeeStructure("card_jcb", [], null, "JPY")).totalFee, 325, "JCB ¥10,000 = ¥325 (3.25%)");
+// Search hits in Japanese katakana & English
+assert(E.filterPresets("ALL", "ペイペイ").indexOf("paypay_jp") !== -1, "Search ペイペイ -> paypay_jp");
+assert(E.filterPresets("ALL", "ヴィザ").indexOf("card_visa") !== -1, "Search ヴィザ -> card_visa");
+assert(E.filterPresets("ALL", "ビザ").indexOf("card_visa") !== -1, "Search ビザ -> card_visa");
+assert(E.filterPresets("ALL", "マスターカード").indexOf("card_mastercard") !== -1, "Search マスターカード -> card_mastercard");
+assert(E.filterPresets("ALL", "アメックス").indexOf("card_amex") !== -1, "Search アメックス -> card_amex");
+assert(E.filterPresets("ALL", "jcb").indexOf("card_jcb") !== -1, "Search jcb -> card_jcb");
+assert(E.filterPresets("ALL", "銀聯").indexOf("card_unionpay") !== -1, "Search 銀聯 -> card_unionpay");
+assert(E.filterPresets("ALL", "スイカ").indexOf("suica_ic_jp") !== -1, "Search スイカ -> suica_ic_jp");
+assert(E.filterPresets("ALL", "楽天ペイ").indexOf("rakutenpay_jp") !== -1, "Search 楽天ペイ -> rakutenpay_jp");
+assert(E.filterPresets("ALL", "klarna").indexOf("klarna") !== -1, "Search klarna -> klarna");
+assert(E.filterPresets("ALL", "afterpay").indexOf("afterpay") !== -1, "Search afterpay -> afterpay");
+assert(E.filterPresets("ALL", "tabby").indexOf("tabby_ae") !== -1, "Search tabby -> tabby_ae");
+assert(E.filterPresets("ALL", "interac").indexOf("interac_ca") !== -1, "Search interac -> interac_ca");
+assert(E.filterPresets("ALL", "sepa").indexOf("sepa_eu") !== -1, "Search sepa -> sepa_eu");
+
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {
   throw new Error(failed + " tests failed");
