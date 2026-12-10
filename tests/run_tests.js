@@ -3,6 +3,7 @@ load("i18n.js");
 load("pages-i18n.js");
 load("tax-data.js");
 load("tax-regions-all.js");
+load("i18n-extra-langs.js");
 load("calculator.js");
 
 var passed = 0;
@@ -433,6 +434,40 @@ assert(E.filterPresets("ALL", "ショッピファイ").indexOf("shopify_basic") 
 assert(E.filterPresets("ALL", "쿠팡").indexOf("coupang_kr") !== -1, "Search 쿠팡 -> coupang_kr");
 assert(E.filterPresets("ALL", "shopee").indexOf("shopee_sea") !== -1, "Search shopee -> shopee_sea");
 assert(E.filterPresets("ALL", "noon").indexOf("noon_ae") !== -1, "Search noon -> noon_ae");
+
+// 21. Full 10-Language Coverage (EN, JA, DE, KO, ES, IT, FR, PT, TH, AR) & Zero Mixed-Language Leak
+assertEq(I18N.SUPPORTED.length, 10, "APP_I18N supports all 10 languages");
+assertEq(PI.SUPPORTED.length, 10, "PAGES_I18N supports all 10 languages");
+assertEq(I18N.detectLang("pt"), "pt", "Detect explicit pt");
+assertEq(I18N.detectLang("th"), "th", "Detect explicit th");
+assertEq(I18N.detectLang("ar"), "ar", "Detect explicit ar");
+
+for (var l10 = 0; l10 < I18N.SUPPORTED.length; l10++) {
+  var lc10 = I18N.SUPPORTED[l10];
+  assert(Boolean(I18N.DICT[lc10] && I18N.DICT[lc10].title && I18N.DICT[lc10].taxTitle), "UI dict complete: " + lc10);
+  assert(Boolean(I18N.getToken(lc10, "docTitle") && I18N.getToken(lc10, "formulaBody")), "Tokens complete: " + lc10);
+  // Check Mercari, eBay, PayPay & Visa localize cleanly
+  var locMerc = I18N.localizePreset(E.PRESETS.mercari_jp, lc10, "10%");
+  var locEbay = I18N.localizePreset(E.PRESETS.ebay, lc10, "13.6% + $0.40");
+  assert(Boolean(locMerc.shortName && locMerc.platformLabel && locMerc.note), "Mercari localized in " + lc10);
+  assert(Boolean(locEbay.shortName && locEbay.platformLabel && locEbay.note), "eBay localized in " + lc10);
+  // Check all 16 countries have localized names & insurance summaries
+  for (var c16 = 0; c16 < TAX.COUNTRY_ORDER.length; c16++) {
+    var cc16 = TAX.COUNTRY_ORDER[c16];
+    var co16 = TAX.COUNTRIES[cc16];
+    assert(Boolean(co16.name[lc10]), cc16 + " country name in " + lc10);
+    var ins10 = I18N.localizeInsuranceSummary(co16, lc10);
+    assert(ins10.length >= 2 && ins10[0].name.length > 0, cc16 + " insurance localized in " + lc10);
+    var rNote10 = I18N.localizeRegionNote(co16.regions[0], co16, lc10);
+    assert(typeof rNote10 === "string" && rNote10.length > 5, cc16 + " region note localized in " + lc10);
+  }
+}
+// Verify zero JP leak in EN for Mercari & Japan regions, and JA output for US/Dubai
+assert(!/[ぁ-んァ-ン一-龥]/.test(I18N.localizePreset(E.PRESETS.mercari_jp, "en", "10%").platformLabel), "No JP chars in EN Mercari label");
+assert(!/[ぁ-んァ-ン一-龥]/.test(I18N.localizeRegionLabel(TAX.COUNTRIES.JP.regions[0], "JP", "en")), "No JP chars in EN Tokyo label");
+assert(/[ぁ-んァ-ン一-龥]/.test(I18N.localizeRegionNote(TAX.COUNTRIES.AE.regions[0], TAX.COUNTRIES.AE, "ja")), "JA Dubai note in Japanese");
+assert(/[ก-ฮ]/.test(I18N.localizeRegionNote(TAX.COUNTRIES.TH.regions[0], TAX.COUNTRIES.TH, "th")), "TH Thailand note in Thai");
+assert(/[\u0600-\u06FF]/.test(I18N.localizeRegionNote(TAX.COUNTRIES.AE.regions[0], TAX.COUNTRIES.AE, "ar")), "AR Dubai note in Arabic");
 
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {

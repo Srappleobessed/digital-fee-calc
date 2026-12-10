@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
 
-  var SUPPORTED = ["en", "ja", "de", "ko", "es", "it", "fr"];
+  var SUPPORTED = ["en", "ja", "de", "ko", "es", "it", "fr", "pt", "th", "ar"];
   var NATIVE_NAMES = {
     en: "English",
     ja: "日本語",
@@ -11,7 +11,10 @@
     ko: "한국어",
     es: "Español",
     it: "Italiano",
-    fr: "Français"
+    fr: "Français",
+    pt: "Português",
+    th: "ภาษาไทย",
+    ar: "العربية"
   };
 
   var PAGES_I18N = {
@@ -288,6 +291,117 @@
       privP_4: "Un lien facultatif vers Ko-fi peut être proposé pour soutenir le projet. Tout clic vers un site externe (partenaires, Ko-fi, administrations) vous soumet à la politique de confidentialité de ce site tiers.",
       privH2_5: "5. Clause de non-responsabilité fiscale",
       privP_5: "Les résultats sont fournis à titre purement indicatif et ne constituent pas un conseil fiscal, juridique, comptable ou financier. Vérifiez toujours les barèmes officiels en vigueur auprès des administrations ou de votre prestataire."
+    },
+
+    pt: {
+      navCalc: "Calculadora",
+      navAbout: "Fontes",
+      navPrivacy: "Privacidade",
+      darkMode: "Escuro",
+      lightMode: "Claro",
+      backCalc: "← Voltar à calculadora",
+      footerNote: "Ferramenta independente. Todas as marcas pertencem aos respetivos titulares. Apenas estimativas — confirme sempre as taxas oficiais.",
+      aboutDocTitle: "Sobre e Fontes Oficiais — TakeHome.",
+      aboutTitle: "Sobre e Fontes Oficiais",
+      aboutLead: "Como o TakeHome calcula impostos progressivos em 16 países (378 regiões), segurança social e 81 sistemas de pagamento e marketplaces.",
+      aboutH2Purpose: "Objetivo",
+      aboutPPurpose: "O TakeHome é uma calculadora leve 100% no navegador para criadores, freelancers e pequenos comerciantes. Permite estimar o rendimento líquido real após impostos em 16 países (incluindo todos os 20 distritos e regiões autónomas de Portugal), comparar 81 métodos de pagamento (MB WAY, Visa, Mastercard, Amex, JCB, PayPay, Stripe, PayPal, eBay, Etsy) e calcular o preço inverso exato.",
+      aboutH2Method: "Método de cálculo",
+      aboutPMethod1: "Para impostos e segurança social, o TakeHome aplica os escalões progressivos oficiais de 2026 por fatias, considera deduções e reduções regionais (Madeira, Açores, cantões suíços, estados dos EUA) e estima contribuições obrigatórias.",
+      aboutPMethod2: "Para taxas de pagamento, o modo direto arredonda ao cêntimo e subtrai ao preço bruto; o modo inverso resolve (Líquido desejado + Custos + Taxas fixas) / (1 - Percentagem) com verificação ao cêntimo.",
+      aboutPMethod3: "IVA, impostos sobre vendas e spreads cambiais dependem da localização do comprador e ficam excluídos da estimativa base salvo seleção explícita.",
+      aboutH2TaxSources: "Autoridades fiscais e de segurança social monitorizadas (16 países — 2026)",
+      aboutH2FeeSources: "Fontes oficiais de taxas de pagamento e plataformas (Verificado dez. 2026)",
+      aboutH2Disclaimer: "Declaração de independência",
+      aboutPDisclaimer: "O TakeHome é independente e não é afiliado nem patrocinado por Visa, Mastercard, American Express, JCB, PayPay, Stripe, PayPal, Gumroad, eBay, Etsy ou qualquer autoridade fiscal.",
+      privacyDocTitle: "Política de Privacidade e Divulgação de Afiliados — TakeHome.",
+      privacyTitle: "Política de Privacidade e Divulgação de Afiliados",
+      privacyLead: "Em vigor desde 10 de dezembro de 2026 · Sem rastreamento, sem anúncios, 100% no navegador.",
+      privH2_1: "1. Cálculos apenas no navegador",
+      privP_1: "Todos os cálculos correm localmente no seu navegador em JavaScript. Os valores de rendimentos, preços ou taxas nunca são enviados nem armazenados em servidores próprios.",
+      privH2_2: "2. Sem cookies, anúncios nem rastreadores",
+      privP_2: "Este site não exibe anúncios de terceiros, não grava cookies de rastreamento nem carrega scripts de analítica comportamental. Os ficheiros estáticos são servidos via Cloudflare apenas para entrega e segurança.",
+      privH2_3: "3. Divulgação de afiliados",
+      privP_3a: "Para manter o TakeHome gratuito e sem anúncios, podem existir links de afiliado para plataformas com taxas reduzidas (identificados com rel=\"sponsored\" e aviso claro). Ao registar-se por esse link, o operador pode receber uma comissão sem custo extra para si.",
+      privP_3b: "Todas as comparações e cálculos derivam matematicamente de tabelas públicas oficiais e nunca são alterados por parcerias.",
+      privH2_4: "4. Apoio voluntário e sites externos",
+      privP_4: "O site pode exibir um link opcional para o Ko-fi. Ao clicar em links externos (parceiros, Ko-fi ou Finanças), aplicam-se as políticas de privacidade desses sites.",
+      privH2_5: "5. Aviso de isenção fiscal",
+      privP_5: "Os resultados servem apenas para planeamento informativo e não constituem aconselhamento fiscal, jurídico ou financeiro. Confirme sempre os valores oficiais vigentes."
+    },
+
+    th: {
+      navCalc: "เครื่องคำนวณ",
+      navAbout: "แหล่งข้อมูล",
+      navPrivacy: "ความเป็นส่วนตัว",
+      darkMode: "โหมดมืด",
+      lightMode: "โหมดสว่าง",
+      backCalc: "← กลับไปที่เครื่องคำนวณ",
+      footerNote: "เครื่องมืออิสระ เครื่องหมายการค้าทั้งหมดเป็นของเจ้าของแต่ละราย ใช้เพื่อการประมาณการเท่านั้น โปรดตรวจสอบอัตราทางการเสมอ",
+      aboutDocTitle: "เกี่ยวกับเครื่องมือและแหล่งข้อมูลทางการ — TakeHome.",
+      aboutTitle: "เกี่ยวกับเครื่องมือและแหล่งข้อมูลทางการ",
+      aboutLead: "วิธีที่ TakeHome คำนวณภาษีอัตราก้าวหน้า 16 ประเทศ (378 พื้นที่) ประกันสังคม และค่าธรรมเนียม 81 ช่องทางชำระเงินและมาร์เก็ตเพลส",
+      aboutH2Purpose: "วัตถุประสงค์",
+      aboutPPurpose: "TakeHome เป็นเครื่องคำนวณฟรีที่ทำงานในเบราว์เซอร์ 100% สำหรับฟรีแลนซ์ ครีเอเตอร์ และร้านค้าออนไลน์ ช่วยประเมินเงินสุทธิหลังหักภาษีและประกันสังคมใน 16 ประเทศ (ครบทั้ง 77 จังหวัดของไทย 47 จังหวัดญี่ปุ่น 50 รัฐสหรัฐฯ) เปรียบเทียบค่าธรรมเนียม 81 ช่องทาง (PromptPay, Shopee, GrabPay, Visa, Mastercard, Amex, JCB, PayPay, Stripe, eBay, Etsy) และคำนวณราคาขายย้อนกลับอย่างแม่นยำ",
+      aboutH2Method: "วิธีการคำนวณ",
+      aboutPMethod1: "สำหรับภาษีและประกันสังคม ระบบคำนวณตามขั้นบันไดภาษีทางการปี 2026 ทีละช่วง หักค่าลดหย่อนพื้นฐาน ภาษีท้องถิ่น/รัฐ และประมาณการเงินสมทบประกันสังคมภาคบังคับ",
+      aboutPMethod2: "สำหรับค่าธรรมเนียม โหมดปกติจะปัดเศษและหักค่าแพลตฟอร์มและค่าบัตรออกจากราคาขาย ส่วนโหมดย้อนกลับคำนวณจาก (ยอดสุทธิที่ต้องการ + ต้นทุน + ค่าธรรมเนียมคงที่) ÷ (1 - เปอร์เซ็นต์รวม) และตรวจสอบซ้ำจนแม่นยำ",
+      aboutPMethod3: "ภาษีมูลค่าเพิ่ม (VAT/GST) และส่วนต่างอัตราแลกเปลี่ยนของธนาคารขึ้นอยู่กับประเทศผู้ซื้อ จึงไม่รวมในอัตราพื้นฐานเว้นแต่จะเลือกเปิดใช้งานเพิ่มเติม",
+      aboutH2TaxSources: "หน่วยงานภาษีและประกันสังคมทางการที่เฝ้าติดตาม (16 ประเทศ — 2026)",
+      aboutH2FeeSources: "แหล่งข้อมูลอัตราค่าธรรมเนียมแพลตฟอร์มและช่องทางชำระเงิน (ตรวจสอบ ธ.ค. 2026)",
+      aboutH2Disclaimer: "คำชี้แจงความเป็นอิสระ",
+      aboutPDisclaimer: "TakeHome เป็นเครื่องมืออิสระ ไม่มีส่วนเกี่ยวข้องหรือได้รับการสนับสนุนจาก Visa, Mastercard, American Express, JCB, PayPay, Shopee, Stripe, PayPal, eBay, Etsy หรือกรมสรรพากรของประเทศใดๆ",
+      privacyDocTitle: "นโยบายความเป็นส่วนตัวและการเปิดเผยลิงก์แนะนำ — TakeHome.",
+      privacyTitle: "นโยบายความเป็นส่วนตัวและการเปิดเผยลิงก์แนะนำ",
+      privacyLead: "มีผลตั้งแต่ 10 ธันวาคม 2026 · ไม่มีการติดตาม ไม่มีโฆษณา คำนวณในเบราว์เซอร์ 100%",
+      privH2_1: "1. การคำนวณทั้งหมดทำในเบราว์เซอร์ของคุณเท่านั้น",
+      privP_1: "การคำนวณภาษี ประกันสังคม และค่าธรรมเนียมทั้งหมดรันด้วย JavaScript ในเบราว์เซอร์ของคุณโดยตรง ตัวเลขรายได้ ราคาขาย หรืออัตราที่กรอกจะไม่ถูกส่งหรือจัดเก็บไว้บนเซิร์ฟเวอร์ของเรา",
+      privH2_2: "2. ไม่ใช้คุกกี้ติดตาม โฆษณา หรือสคริปต์วิเคราะห์พฤติกรรม",
+      privP_2: "เว็บไซต์นี้ไม่แสดงโฆษณาจากบุคคลที่สาม ไม่วางคุกกี้ติดตาม และไม่โหลดสคริปต์วิเคราะห์พฤติกรรม ไฟล์ทั้งหมดส่งผ่านเครือข่าย Cloudflare ซึ่งประมวลผลข้อมูล HTTP มาตรฐานเพื่อการจัดส่งและความปลอดภัยเท่านั้น",
+      privH2_3: "3. การเปิดเผยลิงก์แนะนำ (Affiliate Disclosure)",
+      privP_3a: "เพื่อให้ TakeHome ใช้งานฟรีและไม่มีโฆษณา เว็บไซต์อาจมีลิงก์แนะนำไปยังแพลตฟอร์มค่าธรรมเนียมต่ำ (ระบุ rel=\"sponsored\" พร้อมคำชี้แจงชัดเจน) หากคุณสมัครผ่านลิงก์ดังกล่าว ผู้ดูแลเว็บอาจได้รับค่าคอมมิชชันโดยไม่มีค่าใช้จ่ายเพิ่มเติมสำหรับคุณ",
+      privP_3b: "อันดับการเปรียบเทียบและตัวเลขทั้งหมดคำนวณทางคณิตศาสตร์จากอัตราทางการที่เปิดเผยเท่านั้น ไม่มีการปรับเปลี่ยนผลลัพธ์จากความสัมพันธ์เชิงพันธมิตร",
+      privH2_4: "4. ลิงก์สนับสนุนตามสมัครใจและเว็บไซต์ภายนอก",
+      privP_4: "เว็บไซต์มีลิงก์ Ko-fi สำหรับการสนับสนุนตามความสมัครใจ เมื่อคลิกลิงก์ภายนอก (พาร์ทเนอร์ Ko-fi หรือเว็บไซต์หน่วยงานรัฐ) จะอยู่ภายใต้นโยบายความเป็นส่วนตัวของเว็บไซต์ปลายทาง",
+      privH2_5: "5. ข้อจำกัดความรับผิดชอบด้านภาษีและกฎหมาย",
+      privP_5: "ผลลัพธ์ทั้งหมดมีไว้เพื่อการวางแผนและให้ข้อมูลเบื้องต้นเท่านั้น ไม่ถือเป็นคำแนะนำทางภาษี กฎหมาย หรือการเงิน โปรดตรวจสอบอัตราปัจจุบันกับกรมสรรพากรหรือผู้ให้บริการของคุณเสมอ"
+    },
+
+    ar: {
+      navCalc: "الحاسبة",
+      navAbout: "المصادر",
+      navPrivacy: "الخصوصية",
+      darkMode: "داكن",
+      lightMode: "فاتح",
+      backCalc: "العودة إلى الحاسبة ←",
+      footerNote: "أداة مستقلة. جميع العلامات التجارية مملوكة لأصحابها. تقديرات استرشادية فقط — تحقق دائمًا من الأسعار الرسمية.",
+      aboutDocTitle: "عن الأداة والمصادر الرسمية — TakeHome.",
+      aboutTitle: "عن الأداة والمصادر الرسمية",
+      aboutLead: "كيف تحسب TakeHome الضرائب التصاعدية في 16 دولة (378 منطقة) والتأمين الإلزامي و81 وسيلة دفع وسوقًا إلكترونيًا.",
+      aboutH2Purpose: "الهدف",
+      aboutPPurpose: "TakeHome أداة سريعة تعمل بالكامل داخل المتصفح للمستقلين وصناع المحتوى والتجار. تتيح تقدير صافي الدخل الحقيقي بعد الضرائب والتأمين في 16 دولة (بما في ذلك جميع إمارات الدولة الـ 7 في الإمارات، و47 محافظة يابانية، و50 ولاية أمريكية)، ومقارنة 81 وسيلة دفع ومنصة (Visa وMastercard وAmex وJCB وPayPay وTabby وNoon وStripe وPayPal وeBay وEtsy) وحساب السعر العكسي بدقة.",
+      aboutH2Method: "منهجية الحساب",
+      aboutPMethod1: "في الضرائب والتأمين، تطبّق الأداة شرائح 2026 التصاعدية لكل دولة شريحةً تلو الأخرى مع الخصومات القياسية والفروق الإقليمية وتقدير التأمين الصحي والتقاعد الإلزامي.",
+      aboutPMethod2: "في الرسوم، يخصم الوضع المباشر عمولة المنصة ومعالجة الدفع من السعر بعد التقريب؛ بينما يحسب الوضع العكسي (الصافي المطلوب + التكلفة + الرسوم الثابتة) ÷ (1 - مجموع النسب) ويتحقق من الدقة لأقرب فلس/سنت.",
+      aboutPMethod3: "ضريبة القيمة المضافة وفروق تحويل العملات البنكية تعتمد على موقع المشتري وتُستثنى من الحساب الأساسي ما لم يتم تفعيلها صراحةً.",
+      aboutH2TaxSources: "الهيئات الضريبية والتأمينية الرسمية المراقَبة (16 دولة — 2026)",
+      aboutH2FeeSources: "المصادر الرسمية لرسوم الدفع والمنصات (تم التحقق ديسمبر 2026)",
+      aboutH2Disclaimer: "إخلاء مسؤولية الاستقلالية",
+      aboutPDisclaimer: "TakeHome أداة مستقلة وليست تابعة أو برعاية Visa أو Mastercard أو American Express أو JCB أو PayPay أو Noon أو Tabby أو Stripe أو PayPal أو eBay أو Etsy أو أي هيئة ضريبية.",
+      privacyDocTitle: "سياسة الخصوصية وإفصاح التسويق بالعمولة — TakeHome.",
+      privacyTitle: "سياسة الخصوصية وإفصاح التسويق بالعمولة",
+      privacyLead: "تاريخ السريان: 10 ديسمبر 2026 · بدون تتبع، بدون إعلانات، حساب محلي 100%.",
+      privH2_1: "1. جميع الحسابات محلية داخل متصفحك فقط",
+      privP_1: "تعمل جميع حسابات الضرائب والتأمين والرسوم محليًا عبر JavaScript داخل متصفحك. لا يتم إرسال أو تخزين أي أرقام دخل أو أسعار تدخلها على أي خادم.",
+      privH2_2: "2. بدون ملفات تتبع أو إعلانات أو تحليلات",
+      privP_2: "لا يعرض الموقع إعلانات خارجية ولا يضع ملفات تعريف ارتباط للتتبع ولا يشغّل أدوات تحليل سلوكية. تُقدَّم الملفات الثابتة عبر شبكة Cloudflare التي تعالج بيانات اتصال HTTP القياسية لأغراض التوصيل والأمان فقط.",
+      privH2_3: "3. إفصاح روابط التسويق بالعمولة",
+      privP_3a: "لإبقاء TakeHome مجانيًا وبدون إعلانات، قد يحتوي الموقع على روابط إحالة لمنصات ذات رسوم أقل (موسومة بـ rel=\"sponsored\" وإفصاح واضح). عند التسجيل عبر هذا الرابط قد يحصل مشغّل الموقع على عمولة دون أي تكلفة إضافية عليك.",
+      privP_3b: "تُحسب جميع المقارنات والترتيبات رياضيًا من الجداول السعرية الرسمية المعلنة ولا تتأثر أبدًا بالشراكات.",
+      privH2_4: "4. روابط الدعم الطوعي والمواقع الخارجية",
+      privP_4: "قد يعرض الموقع رابط Ko-fi اختياريًا للدعم الطوعي. النقر على أي رابط خارجي ينقلك إلى موقع طرف ثالث يخضع لسياسة خصوصيته الخاصة.",
+      privH2_5: "5. إخلاء المسؤولية الضريبية والدقة",
+      privP_5: "النتائج استرشادية للتخطيط فقط ولا تُعد استشارة ضريبية أو قانونية أو مالية. يرجى دائمًا التحقق من النسب المحدثة لدى الجهات الرسمية أو مزود الدفع."
     }
   };
 
@@ -351,7 +465,10 @@
     function applyLanguage(nextLang) {
       currentLang = detectLang(nextLang);
       var d = dict();
-      if (document.documentElement) document.documentElement.setAttribute("lang", currentLang);
+      if (document.documentElement) {
+        document.documentElement.setAttribute("lang", currentLang);
+        document.documentElement.setAttribute("dir", currentLang === "ar" ? "rtl" : "ltr");
+      }
       if (pageType === "about" && d.aboutDocTitle) document.title = d.aboutDocTitle;
       if (pageType === "privacy" && d.privacyDocTitle) document.title = d.privacyDocTitle;
 

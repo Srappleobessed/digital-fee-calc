@@ -23,7 +23,10 @@
     ko: "KRW",
     es: "EUR",
     it: "EUR",
-    fr: "EUR"
+    fr: "EUR",
+    pt: "EUR",
+    th: "THB",
+    ar: "AED"
   };
 
   var TAX_SLIDER_CFG = {
@@ -1838,7 +1841,10 @@
       de: ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
       es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
       it: ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
-      fr: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+      fr: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
+      pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
+      th: ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."],
+      ar: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
     };
     var label;
     if (lang === "ja") label = (month + 1) + "月" + rem + "日";
@@ -2103,15 +2109,22 @@
     }
 
     function presetText(presetId) {
+      var p = PRESETS[presetId] || PRESETS.gumroad_direct;
+      if (i18nMod && typeof i18nMod.localizePreset === "function") {
+        return i18nMod.localizePreset(p, state.lang, formatPresetFormula(p, state.currency));
+      }
       var d = tDict();
       var en = (i18nMod.DICT && i18nMod.DICT.en) || {};
-      return (d.presets && d.presets[presetId]) || (en.presets && en.presets[presetId]) || PRESETS[presetId] || PRESETS.gumroad_direct;
+      return (d.presets && d.presets[presetId]) || (en.presets && en.presets[presetId]) || p;
     }
 
-    function addonText(addonId, fallback) {
+    function addonText(addonObj) {
+      if (i18nMod && typeof i18nMod.localizeAddon === "function") {
+        return i18nMod.localizeAddon(addonObj, state.lang);
+      }
       var d = tDict();
       var en = (i18nMod.DICT && i18nMod.DICT.en) || {};
-      return (d.addons && d.addons[addonId]) || (en.addons && en.addons[addonId]) || fallback;
+      return (d.addons && d.addons[addonObj.id]) || (en.addons && en.addons[addonObj.id]) || addonObj.label;
     }
 
     // Hydrate from URL query params
@@ -2296,7 +2309,10 @@
       ko: { label: "시·도 / 주 / 지역 선택 (총 {n}곳)", placeholder: "시·도, 도도부현, 주 이름 검색...", more: "+ 전체 {n}곳 보기", less: "접기" },
       es: { label: "Comunidad / Estado / Región ({n})", placeholder: "Buscar región, estado o ciudad...", more: "+ Ver las {n}", less: "Ver menos" },
       it: { label: "Regione / Stato / Prefettura ({n})", placeholder: "Filtra regione, stato o città...", more: "+ Mostra tutte ({n})", less: "Mostra meno" },
-      fr: { label: "Région / État / Préfecture ({n})", placeholder: "Filtrer région, état ou ville...", more: "+ Voir les {n}", less: "Réduire" }
+      fr: { label: "Région / État / Préfecture ({n})", placeholder: "Filtrer région, état ou ville...", more: "+ Voir les {n}", less: "Réduire" },
+      pt: { label: "Região / Distrito / Estado ({n})", placeholder: "Filtrar distrito, região ou cidade...", more: "+ Ver todas ({n})", less: "Ver menos" },
+      th: { label: "จังหวัด / รัฐ / พื้นที่ (ทั้งหมด {n})", placeholder: "ค้นหาจังหวัด รัฐ หรือเมือง...", more: "+ แสดงทั้งหมด {n}", less: "ซ่อนบางส่วน" },
+      ar: { label: "الإمارة / الولاية / المنطقة ({n})", placeholder: "ابحث عن إمارة أو ولاية أو مدينة...", more: "+ عرض الكل ({n})", less: "عرض أقل" }
     };
 
     function renderTaxRegionPills() {
@@ -2313,7 +2329,9 @@
         for (var s = 0; s < regions.length; s++) {
           var opt = document.createElement("option");
           opt.value = regions[s].id;
-          opt.textContent = regions[s].label;
+          opt.textContent = (i18nMod && typeof i18nMod.localizeRegionLabel === "function")
+            ? i18nMod.localizeRegionLabel(regions[s], state.taxCountry, state.lang)
+            : regions[s].label;
           taxRegionSelect.appendChild(opt);
         }
         taxRegionSelect.value = state.taxRegion;
@@ -2349,8 +2367,11 @@
           btn.type = "button";
           btn.className = "chip-btn";
           btn.setAttribute("aria-pressed", String(r.id === state.taxRegion));
-          // Compact clean region chip name
-          btn.textContent = r.label.split(" — ")[0].split("(")[0].trim();
+          // Compact clean region chip name localized to active language
+          var localizedLabel = (i18nMod && typeof i18nMod.localizeRegionLabel === "function")
+            ? i18nMod.localizeRegionLabel(r, state.taxCountry, state.lang)
+            : r.label;
+          btn.textContent = localizedLabel.split(" — ")[0].split("(")[0].trim();
           btn.addEventListener("click", function () {
             state.taxRegion = r.id;
             if (taxRegionSelect) taxRegionSelect.value = r.id;
@@ -2403,7 +2424,10 @@
       ko: "한국어",
       es: "Español",
       it: "Italiano",
-      fr: "Français"
+      fr: "Français",
+      pt: "Português",
+      th: "ภาษาไทย",
+      ar: "العربية"
     };
 
     function syncLanguageControls() {
@@ -2434,7 +2458,17 @@
     }
 
     function applyStaticLanguage() {
-      if (document.documentElement) document.documentElement.setAttribute("lang", state.lang);
+      if (document.documentElement) {
+        document.documentElement.setAttribute("lang", state.lang);
+        document.documentElement.setAttribute("dir", state.lang === "ar" ? "rtl" : "ltr");
+      }
+      if (i18nMod && typeof i18nMod.getToken === "function") {
+        var docTitle = i18nMod.getToken(state.lang, "docTitle");
+        if (docTitle) document.title = docTitle;
+        var formulaEl = document.getElementById("formula-body");
+        var formulaTxt = i18nMod.getToken(state.lang, "formulaBody");
+        if (formulaEl && formulaTxt) formulaEl.textContent = formulaTxt;
+      }
       syncLanguageControls();
       var nodes = document.querySelectorAll("[data-i18n]");
       for (var i = 0; i < nodes.length; i++) {
@@ -2546,7 +2580,7 @@
                 update();
               });
               var span = document.createElement("span");
-              span.textContent = addonText(addon.id, addon.label);
+              span.textContent = addonText(addon);
               label.appendChild(cb);
               label.appendChild(span);
               addonsContainer.appendChild(label);
@@ -2858,7 +2892,11 @@
       if (Number.isNaN(annualInc) || annualInc < 0) annualInc = 0;
 
       var est = taxMod.estimateAnnualTaxes(state.taxCountry, state.taxRegion, annualInc);
-      if (taxRegionNote) taxRegionNote.textContent = est.region.note || "";
+      if (taxRegionNote) {
+        taxRegionNote.textContent = (i18nMod && typeof i18nMod.localizeRegionNote === "function")
+          ? i18nMod.localizeRegionNote(est.region, country, state.lang)
+          : (est.region.note || "");
+      }
       if (taxValNational) taxValNational.textContent = formatMoney(est.nationalTax, country.currency);
       if (taxValLocal) taxValLocal.textContent = formatMoney(est.localTax, country.currency);
       if (taxValInsurance) taxValInsurance.textContent = formatMoney(est.insurance, country.currency);
@@ -2914,9 +2952,12 @@
       }
 
       if (taxInsuranceGrid && typeof document.createElement === "function") {
+        var insList = (i18nMod && typeof i18nMod.localizeInsuranceSummary === "function")
+          ? i18nMod.localizeInsuranceSummary(country, state.lang)
+          : country.insuranceSummary;
         taxInsuranceGrid.innerHTML = "";
-        for (var s = 0; s < country.insuranceSummary.length; s++) {
-          var item = country.insuranceSummary[s];
+        for (var s = 0; s < insList.length; s++) {
+          var item = insList[s];
           var box = document.createElement("div");
           box.className = "insurance-item";
           var titleEl = document.createElement("p");
