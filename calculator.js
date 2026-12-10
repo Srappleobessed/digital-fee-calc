@@ -12,6 +12,8 @@
   var PRESETS = {
     gumroad_direct: {
       id: "gumroad_direct",
+      shortName: "Gumroad Direct",
+      formulaText: "10% + $0.50 + 2.9% + $0.30",
       name: "Gumroad — Direct Sale (10% + $0.50 + card)",
       platformLabel: "Gumroad platform fee (10% + $0.50)",
       procLabel: "Payment processing (2.9% + $0.30)",
@@ -26,6 +28,8 @@
     },
     gumroad_discover: {
       id: "gumroad_discover",
+      shortName: "Gumroad Discover",
+      formulaText: "30% flat",
       name: "Gumroad — Discover Marketplace (30% flat)",
       platformLabel: "Gumroad Discover fee (30% all-in)",
       procLabel: "Payment processing (included)",
@@ -38,6 +42,8 @@
     },
     gumroad_volume: {
       id: "gumroad_volume",
+      shortName: "Gumroad (>$20k/mo)",
+      formulaText: "5% + $0.50 + 2.9% + $0.30",
       name: "Gumroad — Direct >$20k/mo (5% + $0.50 + card)",
       platformLabel: "Gumroad high-volume fee (5% + $0.50)",
       procLabel: "Payment processing (2.9% + $0.30)",
@@ -52,6 +58,8 @@
     },
     lemonsqueezy: {
       id: "lemonsqueezy",
+      shortName: "Lemon Squeezy (US)",
+      formulaText: "5% + $0.50 (MoR)",
       name: "Lemon Squeezy — Merchant of Record (5% + $0.50)",
       platformLabel: "Lemon Squeezy MoR fee",
       procLabel: "Payment processing (included)",
@@ -68,6 +76,8 @@
     },
     payhip_free: {
       id: "payhip_free",
+      shortName: "Payhip Free",
+      formulaText: "5% + 2.9% + $0.30",
       name: "Payhip — Free Forever (5% + card)",
       platformLabel: "Payhip platform fee (5%)",
       procLabel: "Card processing (2.9% + $0.30)",
@@ -82,6 +92,8 @@
     },
     stripe_us: {
       id: "stripe_us",
+      shortName: "Stripe US Card",
+      formulaText: "2.9% + $0.30",
       name: "Stripe — US Online Card (2.9% + $0.30)",
       platformLabel: "Platform fee (none)",
       procLabel: "Stripe processing fee",
@@ -97,6 +109,8 @@
     },
     paypal_us: {
       id: "paypal_us",
+      shortName: "PayPal US Commercial",
+      formulaText: "3.49% + $0.49",
       name: "PayPal — US Commercial / Invoice (3.49% + $0.49)",
       platformLabel: "Platform fee (none)",
       procLabel: "PayPal commercial fee",
@@ -111,6 +125,8 @@
     },
     custom: {
       id: "custom",
+      shortName: "Custom Rate",
+      formulaText: "Custom",
       name: "Custom Fee Rate",
       platformLabel: "Custom fee",
       procLabel: "Payment processing",
@@ -122,6 +138,16 @@
       note: "Enter any percentage and fixed fee to calculate forward net payout or reverse listing price."
     }
   };
+
+  var COMPARE_ORDER = [
+    "gumroad_direct",
+    "gumroad_discover",
+    "gumroad_volume",
+    "payhip_free",
+    "lemonsqueezy",
+    "paypal_us",
+    "stripe_us"
+  ];
 
   function roundCents(value) {
     if (!Number.isFinite(value)) return 0;
@@ -252,7 +278,6 @@
     var candidate = Math.ceil(rawPrice * 100 - 1e-9) / 100;
     if (candidate < 0.01) candidate = 0.01;
 
-    // Penny-exact verification so forward(candidate).netPayout >= netGoal and minimal
     var guard = 0;
     while (guard < 20) {
       var res = calculateForward(candidate, feeStruct);
@@ -308,6 +333,21 @@
     };
   }
 
+  function calculateAllPlatforms(amount, mode) {
+    var rows = [];
+    for (var i = 0; i < COMPARE_ORDER.length; i++) {
+      var id = COMPARE_ORDER[i];
+      var fs = buildFeeStructure(id, []);
+      var res = mode === "reverse" ? calculateReverse(amount, fs) : calculateForward(amount, fs);
+      rows.push({
+        id: id,
+        preset: fs.preset,
+        result: res
+      });
+    }
+    return rows;
+  }
+
   function formatMoney(amount, currencyCode) {
     var cur = CURRENCIES[currencyCode] || CURRENCIES.USD;
     var sign = amount < 0 ? "-" : "";
@@ -315,6 +355,12 @@
     var parts = absVal.toFixed(2).split(".");
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     return sign + cur.symbol + parts.join(".");
+  }
+
+  function formatSignedMoney(amount, currencyCode) {
+    if (Math.abs(amount) < 0.005) return "—";
+    var prefix = amount > 0 ? "+" : "";
+    return prefix + formatMoney(amount, currencyCode);
   }
 
   function formatPercent(rate) {
@@ -325,24 +371,27 @@
   var FeeEngine = {
     CURRENCIES: CURRENCIES,
     PRESETS: PRESETS,
+    COMPARE_ORDER: COMPARE_ORDER,
     roundCents: roundCents,
     parseAmount: parseAmount,
     buildFeeStructure: buildFeeStructure,
     calculateForward: calculateForward,
     calculateReverse: calculateReverse,
     calculateComparisonSavings: calculateComparisonSavings,
+    calculateAllPlatforms: calculateAllPlatforms,
     formatMoney: formatMoney,
+    formatSignedMoney: formatSignedMoney,
     formatPercent: formatPercent
   };
 
   root.FeeEngine = FeeEngine;
 
-  // Browser UI initialization
   if (typeof document === "undefined") {
     return;
   }
 
   function initUI() {
+    var themeToggle = document.getElementById("theme-toggle");
     var modeForwardBtn = document.getElementById("mode-forward");
     var modeReverseBtn = document.getElementById("mode-reverse");
     var presetSelect = document.getElementById("preset-select");
@@ -359,21 +408,38 @@
 
     var primaryLabel = document.getElementById("result-primary-label");
     var primaryValue = document.getElementById("result-primary-value");
+    var effectiveBadge = document.getElementById("effective-badge");
     var resultWarning = document.getElementById("result-warning");
+
+    var barNet = document.getElementById("bar-net");
+    var barPlatform = document.getElementById("bar-platform");
+    var barProc = document.getElementById("bar-proc");
+    var legendNet = document.getElementById("legend-net");
+    var legendPlatform = document.getElementById("legend-platform");
+    var legendProc = document.getElementById("legend-proc");
+
+    var labelGross = document.getElementById("label-gross");
     var rowGross = document.getElementById("val-gross");
     var rowPlatformLabel = document.getElementById("label-platform-fee");
     var rowPlatform = document.getElementById("val-platform-fee");
     var rowProcLabel = document.getElementById("label-proc-fee");
     var rowProc = document.getElementById("val-proc-fee");
     var rowTotalFee = document.getElementById("val-total-fee");
+    var labelNet = document.getElementById("label-net");
     var rowNet = document.getElementById("val-net");
     var rowEffective = document.getElementById("val-effective");
+
     var copyBtn = document.getElementById("copy-btn");
+    var shareBtn = document.getElementById("share-btn");
     var copyStatus = document.getElementById("copy-status");
 
     var affiliateBox = document.getElementById("affiliate-box");
     var affiliateHeadline = document.getElementById("affiliate-headline");
     var affiliateLink = document.getElementById("affiliate-link");
+
+    var compareTbody = document.getElementById("compare-tbody");
+    var compareSubtitle = document.getElementById("compare-subtitle");
+    var colPrimaryHead = document.getElementById("col-primary-head");
 
     var kofiBox = document.getElementById("kofi-box");
     var kofiLink = document.getElementById("kofi-link");
@@ -384,11 +450,61 @@
       mode: "forward",
       presetId: "gumroad_direct",
       currency: "USD",
+      qty: 1,
       activeAddons: [],
       lastCopyText: ""
     };
 
     var cfg = root.SITE_CONFIG || {};
+
+    // Theme toggle (stored only locally if user clicks)
+    if (themeToggle && document.documentElement) {
+      function applyTheme(dark) {
+        if (dark) {
+          document.documentElement.setAttribute("data-theme", "dark");
+          themeToggle.textContent = "Light mode";
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+          themeToggle.textContent = "Dark mode";
+        }
+      }
+      var prefersDark = false;
+      try {
+        prefersDark = root.matchMedia && root.matchMedia("(prefers-color-scheme: dark)").matches;
+      } catch (e) {}
+      applyTheme(prefersDark);
+      themeToggle.addEventListener("click", function () {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        applyTheme(!isDark);
+      });
+    }
+
+    // Hydrate initial state from URL query params if present
+    try {
+      if (root.location && root.location.search && typeof URLSearchParams !== "undefined") {
+        var params = new URLSearchParams(root.location.search);
+        var qMode = params.get("mode");
+        var qPlatform = params.get("platform");
+        var qAmount = params.get("amount");
+        var qCurrency = params.get("currency");
+        var qQty = Number(params.get("qty"));
+        if (qMode === "reverse" || qMode === "forward") state.mode = qMode;
+        if (qPlatform && PRESETS[qPlatform]) {
+          state.presetId = qPlatform;
+          presetSelect.value = qPlatform;
+        }
+        if (qCurrency && CURRENCIES[qCurrency]) {
+          state.currency = qCurrency;
+          currencySelect.value = qCurrency;
+        }
+        if (qAmount !== null && !Number.isNaN(parseAmount(qAmount)) && parseAmount(qAmount) >= 0) {
+          amountInput.value = qAmount;
+        }
+        if ([1, 10, 50, 100, 500].indexOf(qQty) !== -1) {
+          state.qty = qQty;
+        }
+      }
+    } catch (e) {}
 
     // Initialize Ko-fi block safely from config.js
     if (kofiBox && kofiLink) {
@@ -400,6 +516,19 @@
       } else {
         kofiBox.hidden = true;
       }
+    }
+
+    function syncUrl() {
+      try {
+        if (!root.history || !root.history.replaceState || typeof URLSearchParams === "undefined") return;
+        var params = new URLSearchParams();
+        params.set("platform", state.presetId);
+        params.set("mode", state.mode);
+        params.set("amount", amountInput.value.trim() || "0");
+        if (state.currency !== "USD") params.set("currency", state.currency);
+        if (state.qty !== 1) params.set("qty", String(state.qty));
+        root.history.replaceState(null, "", "?" + params.toString());
+      } catch (e) {}
     }
 
     function renderAddons() {
@@ -450,6 +579,115 @@
       }
     }
 
+    function updateSplitBar(result) {
+      if (!barNet || !barPlatform || !barProc) return;
+      if (result.grossPrice <= 0) {
+        barNet.style.width = "100%";
+        barPlatform.style.width = "0%";
+        barProc.style.width = "0%";
+        if (legendNet) legendNet.textContent = "Keep 0.0%";
+        if (legendPlatform) legendPlatform.textContent = "Platform 0.0%";
+        if (legendProc) legendProc.textContent = "Processing 0.0%";
+        return;
+      }
+      var netPct = Math.max(0, (result.netPayout / result.grossPrice) * 100);
+      var platPct = Math.max(0, Math.min(100, (result.platformFee / result.grossPrice) * 100));
+      var procPct = Math.max(0, Math.min(100 - platPct, (result.procFee / result.grossPrice) * 100));
+      var sum = netPct + platPct + procPct;
+      if (sum > 0) {
+        barNet.style.width = ((netPct / sum) * 100).toFixed(2) + "%";
+        barPlatform.style.width = ((platPct / sum) * 100).toFixed(2) + "%";
+        barProc.style.width = ((procPct / sum) * 100).toFixed(2) + "%";
+      }
+      if (legendNet) legendNet.textContent = "Keep " + netPct.toFixed(1) + "%";
+      if (legendPlatform) legendPlatform.textContent = "Platform " + platPct.toFixed(1) + "%";
+      if (legendProc) legendProc.textContent = "Processing " + procPct.toFixed(1) + "%";
+    }
+
+    function updateComparisonTable(parsedAmount, currentResult) {
+      if (!compareTbody || typeof document.createElement !== "function") return;
+      var amountForTable = parsedAmount > 0 ? parsedAmount : 50;
+      var qty = state.qty;
+
+      if (compareSubtitle) {
+        var modeDesc =
+          state.mode === "forward"
+            ? "For " + formatMoney(amountForTable, state.currency) + " sale"
+            : "To net " + formatMoney(amountForTable, state.currency);
+        var qtyDesc = qty > 1 ? " × " + qty + " sales" : "";
+        compareSubtitle.textContent = modeDesc + qtyDesc + " (click any row to switch)";
+      }
+      if (colPrimaryHead) {
+        colPrimaryHead.textContent = state.mode === "forward" ? "You Keep" : "Charge Price";
+      }
+
+      var rows = calculateAllPlatforms(amountForTable, state.mode);
+      compareTbody.innerHTML = "";
+
+      for (var i = 0; i < rows.length; i++) {
+        (function (row) {
+          var tr = document.createElement("tr");
+          var isSelected = row.id === state.presetId;
+          tr.className = isSelected ? "clickable-row active-row" : "clickable-row";
+          tr.addEventListener("click", function () {
+            state.presetId = row.id;
+            presetSelect.value = row.id;
+            renderAddons();
+            update();
+          });
+
+          var tdName = document.createElement("td");
+          tdName.textContent = row.preset.shortName;
+          if (isSelected) {
+            var tag = document.createElement("span");
+            tag.className = "row-tag";
+            tag.textContent = "Selected";
+            tdName.appendChild(tag);
+          }
+
+          var tdFormula = document.createElement("td");
+          tdFormula.textContent = row.preset.formulaText;
+
+          var tdFees = document.createElement("td");
+          tdFees.className = "num";
+          tdFees.textContent =
+            formatMoney(roundCents(row.result.totalFee * qty), state.currency) +
+            " (" +
+            formatPercent(row.result.effectiveRate) +
+            ")";
+
+          var tdPrimary = document.createElement("td");
+          tdPrimary.className = "num";
+          var rowPrimary =
+            state.mode === "forward"
+              ? roundCents(row.result.netPayout * qty)
+              : roundCents(row.result.grossPrice * qty);
+          tdPrimary.textContent = formatMoney(rowPrimary, state.currency);
+
+          var tdDelta = document.createElement("td");
+          tdDelta.className = "num";
+          if (isSelected || parsedAmount <= 0) {
+            tdDelta.textContent = "—";
+          } else {
+            var savings = roundCents((currentResult.totalFee - row.result.totalFee) * qty);
+            tdDelta.textContent = formatSignedMoney(savings, state.currency);
+            if (savings > 0.005) {
+              tdDelta.className = "num delta-pos";
+            } else if (savings < -0.005) {
+              tdDelta.className = "num delta-neg";
+            }
+          }
+
+          tr.appendChild(tdName);
+          tr.appendChild(tdFormula);
+          tr.appendChild(tdFees);
+          tr.appendChild(tdPrimary);
+          tr.appendChild(tdDelta);
+          compareTbody.appendChild(tr);
+        })(rows[i]);
+      }
+    }
+
     function updateAffiliateBox(result) {
       if (!affiliateBox || !affiliateLink || !affiliateHeadline) return;
       var affUrl = (cfg.AFFILIATE_URL || "").trim();
@@ -466,12 +704,16 @@
       if (!result.error && result.grossPrice > 0) {
         var cmp = calculateComparisonSavings(result.grossPrice, result.totalFee, cfg);
         if (cmp.savingsPerSale > 0.009) {
+          var batchCount = state.qty > 1 ? state.qty : 100;
+          var batchSavings = roundCents(cmp.savingsPerSale * batchCount);
           affiliateHeadline.textContent =
             "Save " +
             formatMoney(cmp.savingsPerSale, state.currency) +
             " per sale (" +
-            formatMoney(cmp.savingsPer100, state.currency) +
-            " per 100 sales) with " +
+            formatMoney(batchSavings, state.currency) +
+            " per " +
+            batchCount +
+            " sales) with " +
             altName +
             " (" +
             altLabel +
@@ -494,6 +736,14 @@
       }
 
       affiliateBox.hidden = false;
+    }
+
+    function updateQtyButtons() {
+      var qtyButtons = document.querySelectorAll("[data-qty]");
+      for (var i = 0; i < qtyButtons.length; i++) {
+        var val = Number(qtyButtons[i].getAttribute("data-qty"));
+        qtyButtons[i].setAttribute("aria-pressed", String(val === state.qty));
+      }
     }
 
     function update() {
@@ -533,13 +783,19 @@
       }
 
       errorMsg.hidden = true;
+      var qty = state.qty;
+      var qtySuffix = qty > 1 ? " (" + qty + " sales)" : "";
 
       if (state.mode === "forward") {
-        primaryLabel.textContent = "You Keep (Net Payout)";
-        primaryValue.textContent = formatMoney(result.netPayout, state.currency);
+        primaryLabel.textContent = "You Keep — Net Payout" + qtySuffix;
+        primaryValue.textContent = formatMoney(roundCents(result.netPayout * qty), state.currency);
       } else {
-        primaryLabel.textContent = "Charge This Listing Price";
+        primaryLabel.textContent = qty > 1 ? "Charge Per Sale (to net " + formatMoney(roundCents(parsed * qty), state.currency) + " total)" : "Charge This Listing Price";
         primaryValue.textContent = formatMoney(result.grossPrice, state.currency);
+      }
+
+      if (effectiveBadge) {
+        effectiveBadge.textContent = formatPercent(result.effectiveRate) + " total fee";
       }
 
       if (result.netPayout < 0) {
@@ -551,29 +807,35 @@
         resultWarning.hidden = true;
       }
 
-      rowGross.textContent = formatMoney(result.grossPrice, state.currency);
+      if (labelGross) labelGross.textContent = qty > 1 ? "Total Gross Revenue (" + qty + " × " + formatMoney(result.grossPrice, state.currency) + ")" : "Listing Price (Gross)";
+      if (labelNet) labelNet.textContent = "Net Payout" + qtySuffix;
+
+      rowGross.textContent = formatMoney(roundCents(result.grossPrice * qty), state.currency);
       rowPlatformLabel.textContent = feeStruct.preset.platformLabel;
-      rowPlatform.textContent = "-" + formatMoney(result.platformFee, state.currency);
+      rowPlatform.textContent = "-" + formatMoney(roundCents(result.platformFee * qty), state.currency);
       rowProcLabel.textContent = feeStruct.preset.procLabel;
-      rowProc.textContent = "-" + formatMoney(result.procFee, state.currency);
-      rowTotalFee.textContent = "-" + formatMoney(result.totalFee, state.currency);
-      rowNet.textContent = formatMoney(result.netPayout, state.currency);
+      rowProc.textContent = "-" + formatMoney(roundCents(result.procFee * qty), state.currency);
+      rowTotalFee.textContent = "-" + formatMoney(roundCents(result.totalFee * qty), state.currency);
+      rowNet.textContent = formatMoney(roundCents(result.netPayout * qty), state.currency);
       rowEffective.textContent = formatPercent(result.effectiveRate);
+
+      updateSplitBar(result);
+      updateComparisonTable(parsed, result);
+      updateAffiliateBox(result);
+      syncUrl();
 
       var modeTitle =
         state.mode === "forward"
           ? "Forward (Sale Price -> Net Payout)"
           : "Reverse (Target Net -> Listing Price)";
       state.lastCopyText = [
-        feeStruct.preset.name + " — " + modeTitle,
-        "Listing Price: " + formatMoney(result.grossPrice, state.currency),
-        "Platform Fee: " + formatMoney(result.platformFee, state.currency),
-        "Processing Fee: " + formatMoney(result.procFee, state.currency),
-        "Total Fees: " + formatMoney(result.totalFee, state.currency) + " (" + formatPercent(result.effectiveRate) + ")",
-        "Net Payout: " + formatMoney(result.netPayout, state.currency)
+        feeStruct.preset.name + " — " + modeTitle + qtySuffix,
+        "Listing Price: " + formatMoney(result.grossPrice, state.currency) + (qty > 1 ? " (Total: " + formatMoney(roundCents(result.grossPrice * qty), state.currency) + ")" : ""),
+        "Platform Fee: " + formatMoney(roundCents(result.platformFee * qty), state.currency),
+        "Processing Fee: " + formatMoney(roundCents(result.procFee * qty), state.currency),
+        "Total Fees: " + formatMoney(roundCents(result.totalFee * qty), state.currency) + " (" + formatPercent(result.effectiveRate) + ")",
+        "Net Payout: " + formatMoney(roundCents(result.netPayout * qty), state.currency)
       ].join("\n");
-
-      updateAffiliateBox(result);
     }
 
     function setMode(nextMode) {
@@ -583,7 +845,7 @@
       modeReverseBtn.setAttribute("aria-pressed", String(!isForward));
       amountLabel.textContent = isForward
         ? "Product Listing Price"
-        : "Desired Net Payout (Amount You Want to Keep)";
+        : "Desired Net Payout (Per Sale)";
       update();
     }
 
@@ -618,24 +880,44 @@
       });
     }
 
-    copyBtn.addEventListener("click", function () {
-      if (!state.lastCopyText) return;
-      function showCopied() {
-        copyStatus.textContent = "Copied.";
+    var qtyButtons = document.querySelectorAll("[data-qty]");
+    for (var b = 0; b < qtyButtons.length; b++) {
+      qtyButtons[b].addEventListener("click", function (ev) {
+        state.qty = Number(ev.currentTarget.getAttribute("data-qty")) || 1;
+        updateQtyButtons();
+        update();
+      });
+    }
+
+    function copyText(text, label) {
+      function showStatus() {
+        copyStatus.textContent = label;
         setTimeout(function () {
           copyStatus.textContent = "";
         }, 2000);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(state.lastCopyText).then(showCopied, function () {
-          fallbackCopy(state.lastCopyText);
-          showCopied();
+        navigator.clipboard.writeText(text).then(showStatus, function () {
+          fallbackCopy(text);
+          showStatus();
         });
       } else {
-        fallbackCopy(state.lastCopyText);
-        showCopied();
+        fallbackCopy(text);
+        showStatus();
       }
+    }
+
+    copyBtn.addEventListener("click", function () {
+      if (!state.lastCopyText) return;
+      copyText(state.lastCopyText, "Breakdown copied.");
     });
+
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        var shareUrl = (root.location && root.location.href) ? root.location.href : (cfg.SITE_URL || "");
+        copyText(shareUrl, "Share link copied.");
+      });
+    }
 
     function fallbackCopy(text) {
       var ta = document.createElement("textarea");
@@ -647,14 +929,13 @@
       ta.select();
       try {
         document.execCommand("copy");
-      } catch (e) {
-        // Ignore fallback copy failures
-      }
+      } catch (e) {}
       document.body.removeChild(ta);
     }
 
     renderAddons();
-    update();
+    updateQtyButtons();
+    setMode(state.mode);
   }
 
   if (document.readyState === "loading") {

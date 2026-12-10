@@ -79,18 +79,21 @@
 </head>
 <body>
   <header>
-    <nav class="site-nav" aria-label="Primary">
-      <a href="/" aria-current="page">Calculator</a>
-      <a href="/about">About &amp; Sources</a>
-      <a href="/privacy">Privacy &amp; Disclosure</a>
-    </nav>
+    <div class="header-bar">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/" aria-current="page">Calculator</a>
+        <a href="/about">About &amp; Sources</a>
+        <a href="/privacy">Privacy &amp; Disclosure</a>
+      </nav>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
     <h1>Digital Product Fee &amp; Reverse Price Calculator</h1>
-    <p class="lead">Calculate exact net payouts or reverse-calculate the listing price needed to cover Gumroad, Lemon Squeezy, Payhip, Stripe, and PayPal fees.</p>
+    <p class="lead">Compute exact net take-home pay or reverse-calculate the listing price needed to hit your target payout across creator platforms and card processors.</p>
   </header>
 
   <main>
     <noscript>
-      <p class="error-msg">JavaScript is required to run the calculator. Fee tables and formulas remain readable below.</p>
+      <p class="error-msg">JavaScript is required to run the interactive calculator. Fee tables and formulas remain readable below.</p>
     </noscript>
 
     <div class="mode-toggle" role="group" aria-label="Calculation mode">
@@ -159,13 +162,41 @@
     </form>
 
     <section class="result-panel" aria-live="polite" aria-label="Calculation results">
-      <p id="result-primary-label" class="result-primary-label">You Keep (Net Payout)</p>
-      <p id="result-primary-value" class="result-primary-value">$42.75</p>
+      <div class="result-top">
+        <div>
+          <p id="result-primary-label" class="result-primary-label">You Keep (Net Payout)</p>
+          <p id="result-primary-value" class="result-primary-value">$42.75</p>
+        </div>
+        <span id="effective-badge" class="effective-badge">14.50% total fee</span>
+      </div>
+
       <p id="result-warning" class="result-warning" hidden></p>
+
+      <div class="split-bar-wrap" aria-label="Payout and fee breakdown proportion">
+        <div class="split-bar">
+          <div id="bar-net" class="split-seg net" style="width: 85.5%;"></div>
+          <div id="bar-platform" class="split-seg platform" style="width: 11%;"></div>
+          <div id="bar-proc" class="split-seg proc" style="width: 3.5%;"></div>
+        </div>
+        <div class="split-legend">
+          <span class="legend-item"><span class="legend-dot net"></span><span id="legend-net">Keep 85.5%</span></span>
+          <span class="legend-item"><span class="legend-dot platform"></span><span id="legend-platform">Platform 11.0%</span></span>
+          <span class="legend-item"><span class="legend-dot proc"></span><span id="legend-proc">Processing 3.5%</span></span>
+        </div>
+      </div>
+
+      <div class="volume-bar" role="group" aria-label="Sales volume multiplier">
+        <span class="volume-label">Volume:</span>
+        <button type="button" class="chip-btn" data-qty="1" aria-pressed="true">1 sale</button>
+        <button type="button" class="chip-btn" data-qty="10" aria-pressed="false">10 sales</button>
+        <button type="button" class="chip-btn" data-qty="50" aria-pressed="false">50 sales</button>
+        <button type="button" class="chip-btn" data-qty="100" aria-pressed="false">100 sales</button>
+        <button type="button" class="chip-btn" data-qty="500" aria-pressed="false">500 sales</button>
+      </div>
 
       <ul class="breakdown">
         <li>
-          <span>Listing Price (Gross)</span>
+          <span id="label-gross">Listing Price (Gross)</span>
           <span id="val-gross" class="val">$50.00</span>
         </li>
         <li>
@@ -180,8 +211,8 @@
           <span>Total Fees</span>
           <span id="val-total-fee" class="val">-$7.25</span>
         </li>
-        <li>
-          <span>Net Payout</span>
+        <li class="total-row">
+          <span id="label-net">Net Payout</span>
           <span id="val-net" class="val">$42.75</span>
         </li>
         <li>
@@ -191,79 +222,86 @@
       </ul>
 
       <div class="result-actions">
-        <button type="button" id="copy-btn" class="primary-btn">Copy Result</button>
+        <button type="button" id="copy-btn" class="primary-btn">Copy Breakdown</button>
+        <button type="button" id="share-btn" class="secondary-btn">Copy Share Link</button>
         <span id="copy-status" class="copy-status" role="status"></span>
       </div>
     </section>
 
     <aside id="affiliate-box" class="affiliate-box" hidden aria-label="Lower-fee alternative">
+      <p class="affiliate-kicker">Lower-Fee Alternative</p>
       <p id="affiliate-headline" class="affiliate-headline"></p>
-      <a id="affiliate-link" class="affiliate-link" href="#" target="_blank" rel="sponsored noopener noreferrer"></a>
+      <div class="affiliate-cta-row">
+        <a id="affiliate-link" class="affiliate-link" href="#" target="_blank" rel="sponsored noopener noreferrer"></a>
+      </div>
       <p class="affiliate-disclosure">Affiliate Disclosure: We may earn a commission if you sign up through this link, at no extra cost to you.</p>
     </aside>
 
     <section aria-labelledby="rates-heading">
-      <h2 id="rates-heading">2026 Digital Product &amp; Checkout Fee Comparison</h2>
+      <div class="section-head">
+        <h2 id="rates-heading">Live Platform Comparison</h2>
+        <span id="compare-subtitle" class="section-sub">For a $50.00 sale (click any row to switch)</span>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Platform</th>
-              <th>Platform Fee</th>
-              <th>Processing Fee</th>
-              <th class="num">Total on $50 Sale</th>
-              <th class="num">You Keep</th>
+              <th>Fee Formula</th>
+              <th class="num">Total Fees</th>
+              <th class="num" id="col-primary-head">You Keep</th>
+              <th class="num">vs. Selected</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="compare-tbody">
             <tr>
               <td>Gumroad Direct</td>
-              <td>10% + $0.50</td>
-              <td>2.9% + $0.30 (US card)</td>
+              <td>10% + $0.50 + 2.9% + $0.30</td>
               <td class="num">$7.25 (14.50%)</td>
               <td class="num">$42.75</td>
+              <td class="num">&mdash;</td>
             </tr>
             <tr>
               <td>Gumroad Discover</td>
               <td>30% flat</td>
-              <td>Included</td>
               <td class="num">$15.00 (30.00%)</td>
               <td class="num">$35.00</td>
+              <td class="num">-$7.75</td>
             </tr>
             <tr>
               <td>Gumroad (&gt;$20k/mo)</td>
-              <td>5% + $0.50</td>
-              <td>2.9% + $0.30 (US card)</td>
+              <td>5% + $0.50 + 2.9% + $0.30</td>
               <td class="num">$4.75 (9.50%)</td>
               <td class="num">$45.25</td>
+              <td class="num">+$2.50</td>
             </tr>
             <tr>
-              <td>Payhip Free Forever</td>
-              <td>5%</td>
-              <td>2.9% + $0.30 (Stripe US)</td>
+              <td>Payhip Free</td>
+              <td>5% + 2.9% + $0.30</td>
               <td class="num">$4.25 (8.50%)</td>
               <td class="num">$45.75</td>
+              <td class="num">+$3.00</td>
             </tr>
             <tr>
-              <td>Lemon Squeezy (US Card)</td>
-              <td>5% + $0.50</td>
-              <td>Included (+1.5% Intl / PayPal)</td>
+              <td>Lemon Squeezy (US)</td>
+              <td>5% + $0.50 (MoR)</td>
               <td class="num">$3.00 (6.00%)</td>
               <td class="num">$47.00</td>
+              <td class="num">+$4.25</td>
             </tr>
             <tr>
               <td>PayPal US Commercial</td>
-              <td>$0</td>
-              <td>3.49% + $0.49 (+1.5% Intl)</td>
+              <td>3.49% + $0.49</td>
               <td class="num">$2.24 (4.48%)</td>
               <td class="num">$47.76</td>
+              <td class="num">+$5.01</td>
             </tr>
             <tr>
               <td>Stripe US Card</td>
-              <td>$0</td>
-              <td>2.9% + $0.30 (+1.5% Intl)</td>
+              <td>2.9% + $0.30</td>
               <td class="num">$1.75 (3.50%)</td>
               <td class="num">$48.25</td>
+              <td class="num">+$5.50</td>
             </tr>
           </tbody>
         </table>
@@ -279,7 +317,7 @@
 
 Reverse (Listing Price to Net a Target Amount):
   Listing Price = (Target Net + PlatformFixed + ProcFixed) / (1 - Platform% - Proc%)
-  (Rounded up to the nearest cent so net payout meets or exceeds your target)</pre>
+  (Adjusted to the exact cent so net payout meets or exceeds your target)</pre>
     </section>
 
     <section aria-labelledby="faq-heading">
