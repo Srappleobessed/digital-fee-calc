@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About &amp; Fee Sources — Digital Product Fee Calculator</title>
+  <meta name="description" content="Methodology, calculation formulas, and official pricing sources used by the Digital Product Fee & Reverse Price Calculator.">
+  <link rel="canonical" href="https://digital-fee-calc.pages.dev/about.html">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Calculator</a>
+      <a href="about.html" aria-current="page">About &amp; Sources</a>
+      <a href="privacy.html">Privacy &amp; Disclosure</a>
+    </nav>
+    <h1>About &amp; Fee Sources</h1>
+    <p class="lead">How this calculator computes forward payouts, reverse listing prices, and where every fee rate comes from.</p>
+  </header>
+
+  <main>
+    <h2>Purpose</h2>
+    <p>Digital Product Fee &amp; Reverse Price Calculator is a lightweight, client-side utility built for independent digital creators. It lets you estimate net take-home pay or reverse-calculate the exact listing price needed to reach a target net payout across popular creator and checkout platforms.</p>
+
+    <h2>Calculation Method</h2>
+    <p>In forward mode, platform fees and payment processing fees are each rounded to the nearest cent and subtracted from the gross listing price. In reverse mode, the calculator solves <code>(Target Net + Fixed Fees) / (1 - Percentage Fees)</code> and verifies the result to the exact cent so that applying forward fees to the suggested price meets or exceeds your desired net payout.</p>
+    <p>Sales tax, VAT, GST, and foreign-exchange spreads depend on customer location and payout bank settings and are excluded from base fee estimates unless selected as an explicit surcharge option.</p>
+
+    <h2>Official Fee Sources (Last Verified: December 2026)</h2>
+    <ul>
+      <li>Gumroad Pricing &amp; Fees: <a href="https://gumroad.com/pricing" target="_blank" rel="noopener noreferrer">gumroad.com/pricing</a> and <a href="https://gumroad.com/help/article/66-gumroads-fees" target="_blank" rel="noopener noreferrer">gumroad.com/help/article/66-gumroads-fees</a></li>
+      <li>Lemon Squeezy Pricing: <a href="https://www.lemonsqueezy.com/pricing" target="_blank" rel="noopener noreferrer">lemonsqueezy.com/pricing</a></li>
+      <li>Payhip Pricing: <a href="https://payhip.com/pricing" target="_blank" rel="noopener noreferrer">payhip.com/pricing</a></li>
+      <li>Stripe Pricing: <a href="https://stripe.com/pricing" target="_blank" rel="noopener noreferrer">stripe.com/pricing</a></li>
+      <li>PayPal US Business Fees: <a href="https://www.paypal.com/us/business/paypal-business-fees" target="_blank" rel="noopener noreferrer">paypal.com/us/business/paypal-business-fees</a></li>
+    </ul>
+
+    <h2>Independence Disclaimer</h2>
+    <p>This site is an independent tool and is not affiliated with, endorsed by, or sponsored by Gumroad, Stripe, PayPal, Lemon Squeezy, or Payhip. All trademarks and brand names belong to their respective owners.</p>
+  </main>
+
+  <footer>
+    <nav aria-label="Footer">
+      <a href="index.html">Calculator</a>
+      <a href="about.html">About &amp; Official Sources</a>
+      <a href="privacy.html">Privacy &amp; Affiliate Disclosure</a>
+    </nav>
+    <p><a href="index.html">&larr; Back to Calculator</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Product Fee &amp; Reverse Price Calculator — Gumroad, Lemon Squeezy, Payhip, Stripe</title>
+  <meta name="description" content="Free single-page digital product fee and reverse price calculator. Compute exact net payouts or required listing prices for Gumroad (10% + $0.50 + processing), Lemon Squeezy, Payhip, Stripe, and PayPal.">
+  <link rel="canonical" href="https://digital-fee-calc.pages.dev/">
+  <meta property="og:title" content="Digital Product Fee &amp; Reverse Price Calculator">
+  <meta property="og:description" content="Calculate net payout or reverse-calculate listing prices for Gumroad, Lemon Squeezy, Payhip, Stripe, and PayPal fees.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://digital-fee-calc.pages.dev/">
+  <!-- GOOGLE_SITE_VERIFICATION -->
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Digital Product Fee & Reverse Price Calculator",
+    "url": "https://digital-fee-calc.pages.dev/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Free calculator for digital product creators to compute net payouts and reverse-calculate listing prices across Gumroad, Lemon Squeezy, Payhip, Stripe, and PayPal."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How much does Gumroad take from a direct sale?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For direct sales through your profile or links, Gumroad charges a 10% + $0.50 platform fee plus standard payment processing fees (typically 2.9% + $0.30 for US credit cards), totaling roughly 12.9% + $0.80 per sale. Once monthly paid sales pass $20,000, the platform fee drops to 5% + $0.50 for the rest of the month."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I reverse-calculate a listing price to cover all fees?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use the formula Price = (Target Net Payout + Total Fixed Fees) / (1 - Total Percentage Fee). For example, to net $50.00 on a Gumroad direct sale (12.9% + $0.80), charge ($50.00 + $0.80) / (1 - 0.129) = $58.32."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Gumroad Discover charge processing fees on top of 30%?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Gumroad Discover marketplace sales carry a flat 30% fee per transaction, which already includes payment processing fees."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do Payhip and Lemon Squeezy fees compare to Gumroad?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Payhip's Free Forever plan charges a 5% platform fee plus standard Stripe (2.9% + $0.30) or PayPal processing. Lemon Squeezy acts as a Merchant of Record at 5% + $0.50 for US card orders, plus +1.5% for international orders, +1.5% for PayPal, and +0.5% for subscriptions."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are sales tax or VAT included in these fee estimates?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sales tax and VAT vary by buyer location and are typically collected on top of the product price by Merchant of Record platforms like Gumroad and Lemon Squeezy. This calculator estimates transaction and platform fees on the base listing price."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html" aria-current="page">Calculator</a>
+      <a href="about.html">About &amp; Sources</a>
+      <a href="privacy.html">Privacy &amp; Disclosure</a>
+    </nav>
+    <h1>Digital Product Fee &amp; Reverse Price Calculator</h1>
+    <p class="lead">Calculate exact net payouts or reverse-calculate the listing price needed to cover Gumroad, Lemon Squeezy, Payhip, Stripe, and PayPal fees.</p>
+  </header>
+
+  <main>
+    <noscript>
+      <p class="error-msg">JavaScript is required to run the calculator. Fee tables and formulas remain readable below.</p>
+    </noscript>
+
+    <div class="mode-toggle" role="group" aria-label="Calculation mode">
+      <button type="button" id="mode-forward" class="mode-btn" aria-pressed="true">Forward: Price &rarr; Net</button>
+      <button type="button" id="mode-reverse" class="mode-btn" aria-pressed="false">Reverse: Net &rarr; Price</button>
+    </div>
+
+    <form class="calc-form" onsubmit="return false;" novalidate>
+      <div class="field-row two-col">
+        <div class="field">
+          <label for="preset-select">Platform / Fee Schedule</label>
+          <select id="preset-select">
+            <option value="gumroad_direct">Gumroad — Direct Sale (10% + $0.50 + card)</option>
+            <option value="gumroad_discover">Gumroad — Discover Marketplace (30% flat)</option>
+            <option value="gumroad_volume">Gumroad — Direct &gt;$20k/mo (5% + $0.50 + card)</option>
+            <option value="lemonsqueezy">Lemon Squeezy — MoR (5% + $0.50)</option>
+            <option value="payhip_free">Payhip — Free Forever (5% + card)</option>
+            <option value="stripe_us">Stripe — US Card (2.9% + $0.30)</option>
+            <option value="paypal_us">PayPal — US Commercial / Invoice (3.49% + $0.49)</option>
+            <option value="custom">Custom Fee Rate</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="currency-select">Currency</label>
+          <select id="currency-select">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (&euro;)</option>
+            <option value="GBP">GBP (&pound;)</option>
+            <option value="CAD">CAD (CA$)</option>
+            <option value="AUD">AUD (A$)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="custom-fields" class="field-row custom-col" hidden>
+        <div class="field">
+          <label for="custom-pct">Custom Percentage Fee (%)</label>
+          <input type="text" id="custom-pct" inputmode="decimal" value="10" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="custom-fixed">Custom Fixed Fee</label>
+          <input type="text" id="custom-fixed" inputmode="decimal" value="0.50" autocomplete="off">
+        </div>
+      </div>
+
+      <div id="addons-container" class="options-group" aria-label="Optional fee surcharges"></div>
+
+      <div class="field">
+        <label id="amount-label" for="amount-input">Product Listing Price</label>
+        <div class="amount-wrap">
+          <span id="currency-prefix" class="currency-prefix" aria-hidden="true">$</span>
+          <input type="text" id="amount-input" inputmode="decimal" value="50" autocomplete="off" aria-describedby="preset-note">
+        </div>
+        <div class="quick-amounts" aria-label="Quick test amounts">
+          <button type="button" class="chip-btn" data-quick-amount="10">$10</button>
+          <button type="button" class="chip-btn" data-quick-amount="29">$29</button>
+          <button type="button" class="chip-btn" data-quick-amount="49">$49</button>
+          <button type="button" class="chip-btn" data-quick-amount="99">$99</button>
+          <button type="button" class="chip-btn" data-quick-amount="250">$250</button>
+        </div>
+        <p id="preset-note" class="field-note"></p>
+      </div>
+
+      <p id="error-msg" class="error-msg" role="alert" hidden></p>
+    </form>
+
+    <section class="result-panel" aria-live="polite" aria-label="Calculation results">
+      <p id="result-primary-label" class="result-primary-label">You Keep (Net Payout)</p>
+      <p id="result-primary-value" class="result-primary-value">$42.75</p>
+      <p id="result-warning" class="result-warning" hidden></p>
+
+      <ul class="breakdown">
+        <li>
+          <span>Listing Price (Gross)</span>
+          <span id="val-gross" class="val">$50.00</span>
+        </li>
+        <li>
+          <span id="label-platform-fee">Gumroad platform fee (10% + $0.50)</span>
+          <span id="val-platform-fee" class="val">-$5.50</span>
+        </li>
+        <li>
+          <span id="label-proc-fee">Payment processing (2.9% + $0.30)</span>
+          <span id="val-proc-fee" class="val">-$1.75</span>
+        </li>
+        <li>
+          <span>Total Fees</span>
+          <span id="val-total-fee" class="val">-$7.25</span>
+        </li>
+        <li>
+          <span>Net Payout</span>
+          <span id="val-net" class="val">$42.75</span>
+        </li>
+        <li>
+          <span>Effective Fee Rate</span>
+          <span id="val-effective" class="val">14.50%</span>
+        </li>
+      </ul>
+
+      <div class="result-actions">
+        <button type="button" id="copy-btn" class="primary-btn">Copy Result</button>
+        <span id="copy-status" class="copy-status" role="status"></span>
+      </div>
+    </section>
+
+    <aside id="affiliate-box" class="affiliate-box" hidden aria-label="Lower-fee alternative">
+      <p id="affiliate-headline" class="affiliate-headline"></p>
+      <a id="affiliate-link" class="affiliate-link" href="#" target="_blank" rel="sponsored noopener noreferrer"></a>
+      <p class="affiliate-disclosure">Affiliate Disclosure: We may earn a commission if you sign up through this link, at no extra cost to you.</p>
+    </aside>
+
+    <section aria-labelledby="rates-heading">
+      <h2 id="rates-heading">2026 Digital Product &amp; Checkout Fee Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Platform Fee</th>
+              <th>Processing Fee</th>
+              <th class="num">Total on $50 Sale</th>
+              <th class="num">You Keep</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gumroad Direct</td>
+              <td>10% + $0.50</td>
+              <td>2.9% + $0.30 (US card)</td>
+              <td class="num">$7.25 (14.50%)</td>
+              <td class="num">$42.75</td>
+            </tr>
+            <tr>
+              <td>Gumroad Discover</td>
+              <td>30% flat</td>
+              <td>Included</td>
+              <td class="num">$15.00 (30.00%)</td>
+              <td class="num">$35.00</td>
+            </tr>
+            <tr>
+              <td>Gumroad (&gt;$20k/mo)</td>
+              <td>5% + $0.50</td>
+              <td>2.9% + $0.30 (US card)</td>
+              <td class="num">$4.75 (9.50%)</td>
+              <td class="num">$45.25</td>
+            </tr>
+            <tr>
+              <td>Payhip Free Forever</td>
+              <td>5%</td>
+              <td>2.9% + $0.30 (Stripe US)</td>
+              <td class="num">$4.25 (8.50%)</td>
+              <td class="num">$45.75</td>
+            </tr>
+            <tr>
+              <td>Lemon Squeezy (US Card)</td>
+              <td>5% + $0.50</td>
+              <td>Included (+1.5% Intl / PayPal)</td>
+              <td class="num">$3.00 (6.00%)</td>
+              <td class="num">$47.00</td>
+            </tr>
+            <tr>
+              <td>PayPal US Commercial</td>
+              <td>$0</td>
+              <td>3.49% + $0.49 (+1.5% Intl)</td>
+              <td class="num">$2.24 (4.48%)</td>
+              <td class="num">$47.76</td>
+            </tr>
+            <tr>
+              <td>Stripe US Card</td>
+              <td>$0</td>
+              <td>2.9% + $0.30 (+1.5% Intl)</td>
+              <td class="num">$1.75 (3.50%)</td>
+              <td class="num">$48.25</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="field-note">Rates verified against official public pricing pages as of December 2026. Fixed fees reflect standard USD baselines.</p>
+    </section>
+
+    <section aria-labelledby="formula-heading">
+      <h2 id="formula-heading">Fee &amp; Reverse Pricing Formulas</h2>
+      <pre class="formula">Forward (Net Payout):
+  Total Fee  = round(Price * Platform% + PlatformFixed) + round(Price * Proc% + ProcFixed)
+  Net Payout = Price - Total Fee
+
+Reverse (Listing Price to Net a Target Amount):
+  Listing Price = (Target Net + PlatformFixed + ProcFixed) / (1 - Platform% - Proc%)
+  (Rounded up to the nearest cent so net payout meets or exceeds your target)</pre>
+    </section>
+
+    <section aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>How much does Gumroad take from a direct sale?</h3>
+          <p>For direct sales through your profile or links, Gumroad charges a 10% + $0.50 platform fee plus standard payment processing fees (typically 2.9% + $0.30 for US credit cards), totaling roughly 12.9% + $0.80 per sale. Once monthly paid sales pass $20,000, the platform fee drops to 5% + $0.50 for the rest of the month.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I reverse-calculate a listing price to cover all fees?</h3>
+          <p>Use the formula Price = (Target Net Payout + Total Fixed Fees) / (1 - Total Percentage Fee). For example, to net $50.00 on a Gumroad direct sale (12.9% + $0.80), charge ($50.00 + $0.80) / (1 - 0.129) = $58.32.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does Gumroad Discover charge processing fees on top of 30%?</h3>
+          <p>No. Gumroad Discover marketplace sales carry a flat 30% fee per transaction, which already includes payment processing fees.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do Payhip and Lemon Squeezy fees compare to Gumroad?</h3>
+          <p>Payhip's Free Forever plan charges a 5% platform fee plus standard Stripe (2.9% + $0.30) or PayPal processing. Lemon Squeezy acts as a Merchant of Record at 5% + $0.50 for US card orders, plus +1.5% for international orders, +1.5% for PayPal, and +0.5% for subscriptions.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Are sales tax or VAT included in these fee estimates?</h3>
+          <p>Sales tax and VAT vary by buyer location and are typically collected on top of the product price by Merchant of Record platforms like Gumroad and Lemon Squeezy. This calculator estimates transaction and platform fees on the base listing price.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside id="kofi-box" class="kofi-box" hidden aria-label="Support this tool">
+      <p>No ads, no popups, no tracking. If this calculator saved you time, you can support its upkeep on Ko-fi.</p>
+      <a id="kofi-link" class="kofi-link" href="#" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
+    </aside>
+  </main>
+
+  <footer>
+    <nav aria-label="Footer">
+      <a href="index.html">Calculator</a>
+      <a href="about.html">About &amp; Official Sources</a>
+      <a href="privacy.html">Privacy &amp; Affiliate Disclosure</a>
+    </nav>
+    <p>Independent utility. All product names and trademarks belong to their respective owners. Estimates only — verify live rates with your payment provider.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="calculator.js"></script>
+</body>
+</html>
