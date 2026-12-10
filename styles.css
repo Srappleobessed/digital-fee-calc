@@ -1021,6 +1021,139 @@ pre.formula {
   color: var(--accent-text);
 }
 
+/* Tax & Social Insurance Quick Reference */
+.tax-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-top: 34px;
+  margin-bottom: 32px;
+}
+
+.tax-card h2 {
+  margin: 0 0 6px;
+}
+
+.tax-sub {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.tax-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 720px) {
+  .tax-controls {
+    grid-template-columns: 1fr 1.45fr 1.2fr;
+    align-items: end;
+  }
+}
+
+.tax-income-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tax-sync-row {
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tax-region-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tax-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+@media (min-width: 680px) {
+  .tax-kpis {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.tax-kpis .metric-box.highlight-takehome {
+  border-color: var(--positive-border);
+  background: var(--positive-bg);
+}
+
+.tax-kpis .metric-box.highlight-takehome .metric-value {
+  color: var(--positive);
+}
+
+.tax-sub-heading {
+  margin: 22px 0 10px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.insurance-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 680px) {
+  .insurance-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.insurance-item {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.insurance-item-name {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.insurance-item-rate {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tax-sources-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.tax-sources-bar a {
+  font-weight: 600;
+}
+
 /* Footer */
 footer {
   margin-top: 40px;

@@ -399,6 +399,87 @@
       <p class="field-note" data-i18n="tableFootNote">Rates verified against official public pricing pages as of December 2026. Fixed fees reflect standard USD baselines.</p>
     </section>
 
+    <section class="tax-card" aria-labelledby="tax-heading">
+      <h2 id="tax-heading" data-i18n="taxTitle">2026 Progressive Tax, Local Tax &amp; Social Insurance Quick Reference</h2>
+      <p class="tax-sub" data-i18n="taxSub">Estimate annual national progressive tax, state/prefecture/city taxes, and mandatory self-employed social insurance across 7 countries.</p>
+
+      <div class="tax-controls">
+        <div class="field">
+          <label for="tax-country-select" data-i18n="taxCountryLabel">Country</label>
+          <select id="tax-country-select">
+            <option value="US">United States (2026)</option>
+            <option value="JP">Japan (2026 / Reiwa 8)</option>
+            <option value="DE">Germany (2026)</option>
+            <option value="KR">South Korea (2026)</option>
+            <option value="ES">Spain (2026)</option>
+            <option value="IT">Italy (2026)</option>
+            <option value="FR">France (2026)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="tax-region-select" data-i18n="taxRegionLabel">State / Prefecture / City</label>
+          <select id="tax-region-select"></select>
+        </div>
+
+        <div class="field tax-income-row">
+          <label for="tax-income-input" data-i18n="taxIncomeLabel">Annual Net Business Income</label>
+          <div class="amount-wrap">
+            <span id="tax-currency-prefix" class="currency-prefix" aria-hidden="true">$</span>
+            <input type="text" id="tax-income-input" inputmode="decimal" value="80000" autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <div class="tax-sync-row">
+        <p id="tax-region-note" class="tax-region-note"></p>
+        <button type="button" id="tax-sync-btn" class="secondary-btn" data-i18n="taxSyncBtn">Use Calculator Net &times; 12</button>
+      </div>
+
+      <div class="tax-kpis">
+        <div class="metric-box">
+          <p class="metric-label" data-i18n="taxMetricNational">National Income Tax</p>
+          <p id="tax-val-national" class="metric-value">$0</p>
+        </div>
+        <div class="metric-box">
+          <p class="metric-label" data-i18n="taxMetricLocal">State / City / Local Tax</p>
+          <p id="tax-val-local" class="metric-value">$0</p>
+        </div>
+        <div class="metric-box">
+          <p class="metric-label" data-i18n="taxMetricInsurance">Social Insurance &amp; Pension</p>
+          <p id="tax-val-insurance" class="metric-value">$0</p>
+        </div>
+        <div class="metric-box highlight-takehome">
+          <p class="metric-label" data-i18n="taxMetricTakeHome">Est. Net Take-Home</p>
+          <p id="tax-val-takehome" class="metric-value">$0</p>
+          <p id="tax-val-effective" class="metric-sub"></p>
+        </div>
+      </div>
+
+      <h3 class="tax-sub-heading" id="tax-brackets-heading" data-i18n="taxBracketsHeading">Progressive Tax Brackets (Your Bracket Highlighted)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="taxColRange">Taxable Income Range</th>
+              <th class="num" data-i18n="taxColRate">Marginal Rate</th>
+              <th data-i18n="taxColStatus">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tax-brackets-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="tax-sub-heading" data-i18n="taxInsuranceHeading">Mandatory Social Insurance, Health &amp; Pension (2026)</h3>
+      <div id="tax-insurance-grid" class="insurance-grid"></div>
+
+      <div class="tax-sources-bar">
+        <span id="tax-sources-label">Official Government Sources:</span>
+        <span id="tax-sources-links"></span>
+      </div>
+      <p class="field-note" data-i18n="taxDisclaimer">Simplified self-employed / single-filer estimate for quick planning. Confirm exact deductions and local ordinances with official tax authorities.</p>
+    </section>
+
     <section aria-labelledby="formula-heading">
       <h2 id="formula-heading" data-i18n="formulaTitle">Fee &amp; Reverse Pricing Formulas</h2>
       <pre class="formula">Forward (Net Payout &amp; Profit):
@@ -453,6 +534,7 @@ Reverse (Listing Price to Net a Target Amount):
 
   <script src="config.js"></script>
   <script src="i18n.js"></script>
+  <script src="tax-data.js"></script>
   <script src="calculator.js"></script>
 </body>
 </html>

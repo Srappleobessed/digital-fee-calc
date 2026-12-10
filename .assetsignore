@@ -1,8 +1,11 @@
 docs/
 tests/
+scripts/
+.github/
 .git/
 .gitignore
 .assetsignore
 wrangler.jsonc
+tax-monitor-snapshot.json
 .DS_Store
 ._*

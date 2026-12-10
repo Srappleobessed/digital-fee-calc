@@ -1,0 +1,153 @@
+{
+  "checked_at": "2026-12-10T06:42:18Z",
+  "sources": {
+    "US_IRS_2026": {
+      "id": "US_IRS_2026",
+      "country": "US",
+      "name": "IRS Federal Income Tax Adjustments",
+      "url": "https://www.irs.gov/newsroom/irs-provides-tax-inflation-adjustments-for-tax-year-2026",
+      "status": 0,
+      "error": "HTTP Error 404: Not Found"
+    },
+    "US_IRS_SE": {
+      "id": "US_IRS_SE",
+      "country": "US",
+      "name": "IRS Self-Employment Tax",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes",
+      "status": 200,
+      "last_modified": "Thu, 10 Dec 2026 05:02:39 GMT",
+      "etag": "\"1796878959-gzip\"",
+      "rates_hash": "c7a8da5bdb143ca0",
+      "content_len": 11685,
+      "error": null
+    },
+    "JP_NTA_2260": {
+      "id": "JP_NTA_2260",
+      "country": "JP",
+      "name": "国税庁 No.2260 所得税の税率",
+      "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm",
+      "status": 0,
+      "error": "HTTP Error 503: Service Temporarily Unavailable"
+    },
+    "JP_NENKIN": {
+      "id": "JP_NENKIN",
+      "country": "JP",
+      "name": "日本年金機構 国民年金保険料",
+      "url": "https://www.nenkin.go.jp/service/kokunen/hokenryo/hokenryo.html",
+      "status": 200,
+      "last_modified": "Wed, 14 Oct 2026 00:26:09 GMT",
+      "etag": "",
+      "rates_hash": "e3b0c44298fc1c14",
+      "content_len": 3394,
+      "error": null
+    },
+    "DE_BMF": {
+      "id": "DE_BMF",
+      "country": "DE",
+      "name": "BMF Steuerrechner",
+      "url": "https://www.bmf-steuerrechner.de/",
+      "status": 200,
+      "last_modified": "",
+      "etag": "",
+      "rates_hash": "e3b0c44298fc1c14",
+      "content_len": 4234,
+      "error": null
+    },
+    "KR_NTS": {
+      "id": "KR_NTS",
+      "country": "KR",
+      "name": "국세청 종합소득세 세율",
+      "url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2227&cntntsId=7667",
+      "status": 200,
+      "last_modified": "",
+      "etag": "",
+      "rates_hash": "d8b7e1e265892e4b",
+      "content_len": 11953,
+      "error": null
+    },
+    "ES_AEAT": {
+      "id": "ES_AEAT",
+      "country": "ES",
+      "name": "Agencia Tributaria (AEAT)",
+      "url": "https://sede.agenciatributaria.gob.es/",
+      "status": 200,
+      "last_modified": "Fri, 04 Dec 2026 13:00:29 GMT",
+      "etag": "",
+      "rates_hash": "e3b0c44298fc1c14",
+      "content_len": 9297,
+      "error": null
+    },
+    "IT_ADE": {
+      "id": "IT_ADE",
+      "country": "IT",
+      "name": "Agenzia delle Entrate",
+      "url": "https://www.agenziaentrate.gov.it/",
+      "status": 200,
+      "last_modified": "",
+      "etag": "",
+      "rates_hash": "e3b0c44298fc1c14",
+      "content_len": 3919,
+      "error": null
+    },
+    "FR_IMPOTS": {
+      "id": "FR_IMPOTS",
+      "country": "FR",
+      "name": "impots.gouv.fr",
+      "url": "https://www.impots.gouv.fr/",
+      "status": 200,
+      "last_modified": "Wed, 09 Dec 2026 14:12:04 GMT",
+      "etag": "\"1796825524\"",
+      "rates_hash": "e3b0c44298fc1c14",
+      "content_len": 9481,
+      "error": null
+    },
+    "FR_URSSAF": {
+      "id": "FR_URSSAF",
+      "country": "FR",
+      "name": "URSSAF Auto-entrepreneur",
+      "url": "https://www.autoentrepreneur.urssaf.fr/",
+      "status": 0,
+      "error": "[Errno 54] Connection reset by peer"
+    },
+    "FEE_GUMROAD": {
+      "id": "FEE_GUMROAD",
+      "country": "GLOBAL",
+      "name": "Gumroad Pricing",
+      "url": "https://gumroad.com/pricing",
+      "status": 200,
+      "last_modified": "",
+      "etag": "",
+      "rates_hash": "ac158f0a04d1c4a1",
+      "content_len": 4056,
+      "error": null
+    },
+    "FEE_PAYHIP": {
+      "id": "FEE_PAYHIP",
+      "country": "GLOBAL",
+      "name": "Payhip Pricing",
+      "url": "https://payhip.com/pricing",
+      "status": 0,
+      "error": "HTTP Error 403: Forbidden"
+    },
+    "FEE_STRIPE": {
+      "id": "FEE_STRIPE",
+      "country": "GLOBAL",
+      "name": "Stripe Pricing",
+      "url": "https://stripe.com/pricing",
+      "status": 200,
+      "last_modified": "",
+      "etag": "",
+      "rates_hash": "b56767f5a47076e7",
+      "content_len": 12986,
+      "error": null
+    },
+    "FEE_PAYPAL": {
+      "id": "FEE_PAYPAL",
+      "country": "GLOBAL",
+      "name": "PayPal US Business Fees",
+      "url": "https://www.paypal.com/us/business/paypal-business-fees",
+      "status": 0,
+      "error": "HTTP Error 403: Forbidden"
+    }
+  }
+}

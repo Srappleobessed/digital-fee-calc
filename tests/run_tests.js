@@ -1,5 +1,6 @@
-// Automated calculation, unit-cost, goal-planner & 7-language i18n test suite
+// Automated calculation, unit-cost, goal-planner, 7-country tax & 7-language i18n test suite
 load("i18n.js");
+load("tax-data.js");
 load("calculator.js");
 
 var passed = 0;
@@ -136,6 +137,52 @@ assertEq(I18N.detectLang(null, "es-MX"), "es", "Detect es-MX -> es");
 assertEq(I18N.detectLang(null, "it-IT"), "it", "Detect it-IT -> it");
 assertEq(I18N.detectLang(null, "fr-CA"), "fr", "Detect fr-CA -> fr");
 assertEq(I18N.detectLang("ja", "en-US"), "ja", "Explicit lang param overrides browser lang");
+
+// 11. 7-Country Progressive Tax, Regional/City Tax & Social Insurance Verification
+var TAX = globalThis.TAX_DATA;
+var countries = ["US", "JP", "DE", "KR", "ES", "IT", "FR"];
+for (var c = 0; c < countries.length; c++) {
+  var cc = countries[c];
+  var cObj = TAX.COUNTRIES[cc];
+  assert(Boolean(cObj), "Tax country exists: " + cc);
+  assert(cObj.brackets.length >= 3, cc + " has progressive brackets");
+  assert(cObj.regions.length >= 3, cc + " has regional/city presets");
+  assert(cObj.sources.length >= 2, cc + " has official sources");
+  var est = TAX.estimateAnnualTaxes(cc, cObj.regions[0].id, cObj.defaultIncome);
+  assert(est.nationalTax >= 0 && est.localTax >= 0 && est.insurance > 0, cc + " positive tax/insurance breakdown");
+  assert(est.takeHome > 0 && est.takeHome < cObj.defaultIncome, cc + " take-home < gross");
+  var est0 = TAX.estimateAnnualTaxes(cc, cObj.regions[0].id, 0);
+  assertEq(est0.totalBurden, 0, cc + " zero income yields 0 total burden");
+}
+
+// Verify real regional/city tax differences!
+var usTx = TAX.estimateAnnualTaxes("US", "us_tx", 100000);
+var usCa = TAX.estimateAnnualTaxes("US", "us_ca", 100000);
+var usNyc = TAX.estimateAnnualTaxes("US", "us_nyc", 100000);
+assertEq(usTx.localTax, 0, "US Texas has $0 state tax");
+assert(usCa.localTax > 0 && usNyc.localTax > usCa.localTax, "US NYC local+state > CA > TX");
+
+var jpTokyo = TAX.estimateAnnualTaxes("JP", "jp_tokyo", 6000000);
+var jpNagoya = TAX.estimateAnnualTaxes("JP", "jp_nagoya", 6000000);
+var jpYokohama = TAX.estimateAnnualTaxes("JP", "jp_yokohama", 6000000);
+assert(jpNagoya.localTax < jpTokyo.localTax, "JP Nagoya 9.7% resident tax < Tokyo 10%");
+assert(jpYokohama.insurance > jpTokyo.insurance && jpYokohama.totalBurden > jpTokyo.totalBurden, "JP Yokohama higher NHI + local surtax => higher total burden than Tokyo");
+
+var esMadrid = TAX.estimateAnnualTaxes("ES", "es_madrid", 60000);
+var esCat = TAX.estimateAnnualTaxes("ES", "es_cataluna", 60000);
+assert(esCat.localTax > esMadrid.localTax, "ES Catalonia regional IRPF > Madrid");
+
+var itMilano = TAX.estimateAnnualTaxes("IT", "it_milano", 50000);
+var itRoma = TAX.estimateAnnualTaxes("IT", "it_roma", 50000);
+assert(itRoma.localTax > itMilano.localTax, "IT Roma addizionali > Milano");
+
+var frParis = TAX.estimateAnnualTaxes("FR", "fr_paris", 50000);
+var frMarseille = TAX.estimateAnnualTaxes("FR", "fr_marseille", 50000);
+assert(frMarseille.localTax > frParis.localTax, "FR Marseille CFE > Paris CFE");
+
+var deBerlin0 = TAX.estimateAnnualTaxes("DE", "de_berlin_none", 80000);
+var deMunichChurch = TAX.estimateAnnualTaxes("DE", "de_munich_church", 80000);
+assert(deMunichChurch.localTax > deBerlin0.localTax, "DE Munich church tax > Berlin 0%");
 
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {

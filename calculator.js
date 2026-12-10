@@ -529,12 +529,29 @@
     var colPrimaryHead = document.getElementById("col-primary-head");
     var faqList = document.getElementById("faq-list");
 
+    var taxCountrySelect = document.getElementById("tax-country-select");
+    var taxRegionSelect = document.getElementById("tax-region-select");
+    var taxIncomeInput = document.getElementById("tax-income-input");
+    var taxCurrencyPrefix = document.getElementById("tax-currency-prefix");
+    var taxRegionNote = document.getElementById("tax-region-note");
+    var taxSyncBtn = document.getElementById("tax-sync-btn");
+    var taxValNational = document.getElementById("tax-val-national");
+    var taxValLocal = document.getElementById("tax-val-local");
+    var taxValInsurance = document.getElementById("tax-val-insurance");
+    var taxValTakehome = document.getElementById("tax-val-takehome");
+    var taxValEffective = document.getElementById("tax-val-effective");
+    var taxBracketsTbody = document.getElementById("tax-brackets-tbody");
+    var taxInsuranceGrid = document.getElementById("tax-insurance-grid");
+    var taxSourcesLabel = document.getElementById("tax-sources-label");
+    var taxSourcesLinks = document.getElementById("tax-sources-links");
+
     var kofiBox = document.getElementById("kofi-box");
     var kofiLink = document.getElementById("kofi-link");
 
     if (!presetSelect || !amountInput) return;
 
     var i18nMod = root.APP_I18N || { DICT: {}, detectLang: function () { return "en"; } };
+    var taxMod = root.TAX_DATA || null;
     var cfg = root.SITE_CONFIG || {};
 
     var state = {
@@ -546,7 +563,11 @@
       useCost: false,
       activeAddons: [],
       lastCopyText: "",
-      lastRows: []
+      lastRows: [],
+      lastNetPayout: 42.75,
+      taxCountry: "US",
+      taxRegion: "us_tx",
+      taxCountryManual: false
     };
 
     function tDict() {
@@ -695,6 +716,144 @@
 
       updateThemeBtnLabel();
       amountLabel.textContent = state.mode === "forward" ? t("labelAmountForward") : t("labelAmountReverse");
+
+      // Localize country names in Tax selector
+      if (taxMod && taxCountrySelect && taxCountrySelect.options) {
+        for (var tc = 0; tc < taxCountrySelect.options.length; tc++) {
+          var optC = taxCountrySelect.options[tc];
+          var cObj = taxMod.COUNTRIES[optC.value];
+          if (cObj && cObj.name) {
+            optC.textContent = cObj.name[state.lang] || cObj.name.en;
+          }
+        }
+      }
+      if (taxMod && !state.taxCountryManual) {
+        var mapped = taxMod.LANG_TO_COUNTRY[state.lang] || "US";
+        if (mapped !== state.taxCountry) {
+          setTaxCountry(mapped, false);
+        }
+      }
+    }
+
+    function populateTaxRegions(countryCode) {
+      if (!taxMod || !taxRegionSelect) return;
+      var country = taxMod.COUNTRIES[countryCode] || taxMod.COUNTRIES.US;
+      taxRegionSelect.innerHTML = "";
+      for (var i = 0; i < country.regions.length; i++) {
+        var r = country.regions[i];
+        var opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = r.label;
+        taxRegionSelect.appendChild(opt);
+      }
+      state.taxRegion = country.regions[0].id;
+      taxRegionSelect.value = state.taxRegion;
+    }
+
+    function setTaxCountry(countryCode, isManual) {
+      if (!taxMod || !taxMod.COUNTRIES[countryCode]) return;
+      state.taxCountry = countryCode;
+      if (isManual) state.taxCountryManual = true;
+      if (taxCountrySelect) taxCountrySelect.value = countryCode;
+      populateTaxRegions(countryCode);
+      var country = taxMod.COUNTRIES[countryCode];
+      if (taxIncomeInput) {
+        taxIncomeInput.value = String(country.defaultIncome);
+      }
+      updateTaxPanel();
+    }
+
+    function updateTaxPanel() {
+      if (!taxMod || !taxCountrySelect || !taxIncomeInput) return;
+      var country = taxMod.COUNTRIES[state.taxCountry] || taxMod.COUNTRIES.US;
+      var curInfo = CURRENCIES[country.currency] || CURRENCIES.USD;
+      if (taxCurrencyPrefix) taxCurrencyPrefix.textContent = curInfo.symbol;
+
+      var annualInc = parseAmount(taxIncomeInput.value);
+      if (Number.isNaN(annualInc) || annualInc < 0) annualInc = 0;
+
+      var est = taxMod.estimateAnnualTaxes(state.taxCountry, state.taxRegion, annualInc);
+      if (taxRegionNote) taxRegionNote.textContent = est.region.note || "";
+      if (taxValNational) taxValNational.textContent = formatMoney(est.nationalTax, country.currency);
+      if (taxValLocal) taxValLocal.textContent = formatMoney(est.localTax, country.currency);
+      if (taxValInsurance) taxValInsurance.textContent = formatMoney(est.insurance, country.currency);
+      if (taxValTakehome) taxValTakehome.textContent = formatMoney(est.takeHome, country.currency);
+      if (taxValEffective) {
+        taxValEffective.textContent = t("taxEffectiveSub", { rate: formatPercent(est.effectiveTotalRate) });
+      }
+
+      // Render progressive tax bracket table
+      if (taxBracketsTbody && typeof document.createElement === "function") {
+        taxBracketsTbody.innerHTML = "";
+        for (var i = 0; i < country.brackets.length; i++) {
+          var b = country.brackets[i];
+          var tr = document.createElement("tr");
+          var isActive = annualInc > 0 && i === est.bracketIndex;
+          if (isActive) tr.className = "active-row";
+
+          var tdRange = document.createElement("td");
+          var minStr = formatMoney(b.min, country.currency);
+          var maxStr = b.max === null ? "+" : " – " + formatMoney(b.max, country.currency);
+          tdRange.textContent = b.max === null ? minStr + "+" : minStr + maxStr;
+
+          var tdRate = document.createElement("td");
+          tdRate.className = "num";
+          tdRate.textContent = b.displayRate ? b.displayRate : (b.rate * 100).toFixed(1).replace(/\.0$/, "") + "%";
+
+          var tdStatus = document.createElement("td");
+          if (isActive) {
+            var badge = document.createElement("span");
+            badge.className = "row-tag";
+            badge.textContent = t("taxCurrentBracket");
+            tdStatus.appendChild(badge);
+          } else {
+            tdStatus.textContent = "—";
+          }
+
+          tr.appendChild(tdRange);
+          tr.appendChild(tdRate);
+          tr.appendChild(tdStatus);
+          taxBracketsTbody.appendChild(tr);
+        }
+      }
+
+      // Render social insurance quick cards
+      if (taxInsuranceGrid && typeof document.createElement === "function") {
+        taxInsuranceGrid.innerHTML = "";
+        for (var s = 0; s < country.insuranceSummary.length; s++) {
+          var item = country.insuranceSummary[s];
+          var box = document.createElement("div");
+          box.className = "insurance-item";
+          var titleEl = document.createElement("p");
+          titleEl.className = "insurance-item-name";
+          titleEl.textContent = item.name;
+          var rateEl = document.createElement("p");
+          rateEl.className = "insurance-item-rate";
+          rateEl.textContent = item.rate;
+          box.appendChild(titleEl);
+          box.appendChild(rateEl);
+          taxInsuranceGrid.appendChild(box);
+        }
+      }
+
+      // Official monitored sources bar
+      if (taxSourcesLabel) {
+        taxSourcesLabel.textContent = t("taxSourcesLabel", { date: taxMod.LAST_VERIFIED });
+      }
+      if (taxSourcesLinks && typeof document.createElement === "function") {
+        taxSourcesLinks.innerHTML = "";
+        for (var u = 0; u < country.sources.length; u++) {
+          if (u > 0) {
+            taxSourcesLinks.appendChild(document.createTextNode(" · "));
+          }
+          var a = document.createElement("a");
+          a.href = country.sources[u].url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = country.sources[u].label;
+          taxSourcesLinks.appendChild(a);
+        }
+      }
     }
 
     function syncUrl() {
@@ -1044,6 +1203,7 @@
 
       rowNet.textContent = formatMoney(roundCents(result.netPayout * qty), state.currency);
       rowEffective.textContent = formatPercent(result.effectiveRate);
+      state.lastNetPayout = roundCents(result.netPayout * qty);
 
       updateSplitBar(result);
       updateGoalPlanner(result);
@@ -1080,6 +1240,30 @@
         applyStaticLanguage();
         renderAddons();
         update();
+        updateTaxPanel();
+      });
+    }
+
+    if (taxCountrySelect) {
+      taxCountrySelect.addEventListener("change", function () {
+        setTaxCountry(taxCountrySelect.value, true);
+      });
+    }
+    if (taxRegionSelect) {
+      taxRegionSelect.addEventListener("change", function () {
+        state.taxRegion = taxRegionSelect.value;
+        updateTaxPanel();
+      });
+    }
+    if (taxIncomeInput) {
+      taxIncomeInput.addEventListener("input", updateTaxPanel);
+    }
+    if (taxSyncBtn) {
+      taxSyncBtn.addEventListener("click", function () {
+        if (!taxIncomeInput) return;
+        var annualized = Math.max(0, roundCents(state.lastNetPayout * 12));
+        taxIncomeInput.value = String(annualized);
+        updateTaxPanel();
       });
     }
 
@@ -1224,10 +1408,18 @@
       document.body.removeChild(ta);
     }
 
+    if (taxMod) {
+      var initCountry = taxMod.LANG_TO_COUNTRY[state.lang] || "US";
+      state.taxCountry = initCountry;
+      if (taxCountrySelect) taxCountrySelect.value = initCountry;
+      populateTaxRegions(initCountry);
+      if (taxIncomeInput) taxIncomeInput.value = String(taxMod.COUNTRIES[initCountry].defaultIncome);
+    }
     applyStaticLanguage();
     renderAddons();
     updateQtyButtons();
     setMode(state.mode);
+    updateTaxPanel();
   }
 
   if (document.readyState === "loading") {
