@@ -1262,6 +1262,10 @@
 
   function initUI() {
     var langSelect = document.getElementById("lang-select");
+    var langPicker = document.getElementById("lang-picker");
+    var langTrigger = document.getElementById("lang-trigger");
+    var langTriggerLabel = document.getElementById("lang-trigger-label");
+    var langMenu = document.getElementById("lang-menu");
     var themeToggle = document.getElementById("theme-toggle");
     var modeForwardBtn = document.getElementById("mode-forward");
     var modeReverseBtn = document.getElementById("mode-reverse");
@@ -1643,8 +1647,40 @@
       updateTaxPanel();
     }
 
+    var NATIVE_LANG_NAMES = {
+      en: "English",
+      ja: "日本語",
+      de: "Deutsch",
+      ko: "한국어",
+      es: "Español",
+      it: "Italiano",
+      fr: "Français"
+    };
+
+    function syncLanguageControls() {
+      if (langSelect) langSelect.value = state.lang;
+      if (langTriggerLabel) langTriggerLabel.textContent = NATIVE_LANG_NAMES[state.lang] || "English";
+      var choiceButtons = document.querySelectorAll("[data-lang-choice]");
+      for (var i = 0; i < choiceButtons.length; i++) {
+        var btn = choiceButtons[i];
+        var isActive = btn.getAttribute("data-lang-choice") === state.lang;
+        if (btn.getAttribute("role") === "menuitemradio") {
+          btn.setAttribute("aria-checked", String(isActive));
+        } else {
+          btn.setAttribute("aria-pressed", String(isActive));
+        }
+      }
+    }
+
+    function setLangMenuOpen(open) {
+      if (!langMenu || !langTrigger) return;
+      langMenu.hidden = !open;
+      langTrigger.setAttribute("aria-expanded", String(Boolean(open)));
+    }
+
     function applyStaticLanguage() {
       if (document.documentElement) document.documentElement.setAttribute("lang", state.lang);
+      syncLanguageControls();
       var nodes = document.querySelectorAll("[data-i18n]");
       for (var i = 0; i < nodes.length; i++) {
         var key = nodes[i].getAttribute("data-i18n");
@@ -2304,20 +2340,52 @@
       update();
     }
 
+    function selectLanguage(nextLang) {
+      if (!nextLang) return;
+      state.lang = i18nMod.detectLang(nextLang);
+      if (!state.currencyManual) {
+        var nextCur = LANG_TO_CURRENCY[state.lang] || "USD";
+        switchCurrency(nextCur, false);
+      }
+      if (!state.marketManual && taxMod) {
+        state.market = taxMod.LANG_TO_COUNTRY[state.lang] || "US";
+      }
+      setLangMenuOpen(false);
+      applyStaticLanguage();
+      renderAddons();
+      update();
+      updateTaxPanel();
+    }
+
     if (langSelect) {
       langSelect.addEventListener("change", function () {
-        state.lang = langSelect.value;
-        if (!state.currencyManual) {
-          var nextCur = LANG_TO_CURRENCY[state.lang] || "USD";
-          switchCurrency(nextCur, false);
+        selectLanguage(langSelect.value);
+      });
+    }
+
+    if (langTrigger && langMenu) {
+      langTrigger.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        setLangMenuOpen(langMenu.hidden);
+      });
+      document.addEventListener("click", function (ev) {
+        if (!langMenu.hidden && langPicker && !langPicker.contains(ev.target)) {
+          setLangMenuOpen(false);
         }
-        if (!state.marketManual && taxMod) {
-          state.market = taxMod.LANG_TO_COUNTRY[state.lang] || "US";
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && !langMenu.hidden) {
+          setLangMenuOpen(false);
+          langTrigger.focus();
         }
-        applyStaticLanguage();
-        renderAddons();
-        update();
-        updateTaxPanel();
+      });
+    }
+
+    var langChoiceBtns = document.querySelectorAll("[data-lang-choice]");
+    for (var lc = 0; lc < langChoiceBtns.length; lc++) {
+      langChoiceBtns[lc].addEventListener("click", function (ev) {
+        var code = ev.currentTarget.getAttribute("data-lang-choice");
+        selectLanguage(code);
       });
     }
 
