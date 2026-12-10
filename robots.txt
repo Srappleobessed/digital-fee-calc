@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://digital-fee-calc.pages.dev/sitemap.xml
+Sitemap: https://digital-fee-calc.apple4denis.workers.dev/sitemap.xml

@@ -1,0 +1,8 @@
+docs/
+tests/
+.git/
+.gitignore
+.assetsignore
+wrangler.jsonc
+.DS_Store
+._*
