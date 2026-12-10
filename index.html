@@ -119,21 +119,16 @@
         </div>
 
         <form class="calc-form" onsubmit="return false;" novalidate>
-          <div>
+          <div class="market-search-wrap">
             <div class="field-label">
-              <span data-i18n="labelPlatform">Pick a platform</span>
+              <label for="market-search" data-i18n="labelMarketSearch">Where are you selling?</label>
+              <span id="market-count" class="section-sub"></span>
             </div>
+            <input type="search" id="market-search" class="search-input" placeholder="Search country or payment system (Japan, Germany, BOOTH, Toss, Stripe...)" autocomplete="off">
+            <div id="market-pills" class="market-pills" role="group" aria-label="Filter by country"></div>
             <div id="platform-pills" class="pill-grid" role="group" aria-label="Platform"></div>
-            <select id="preset-select" class="sr-only-select" aria-hidden="true" tabindex="-1">
-              <option value="gumroad_direct">Gumroad Direct</option>
-              <option value="gumroad_discover">Gumroad Discover</option>
-              <option value="gumroad_volume">Gumroad &gt;$20k</option>
-              <option value="lemonsqueezy">Lemon Squeezy</option>
-              <option value="payhip_free">Payhip Free</option>
-              <option value="stripe_us">Stripe Direct</option>
-              <option value="paypal_us">PayPal US</option>
-              <option value="custom">Custom</option>
-            </select>
+            <p id="no-matches" class="no-matches" hidden></p>
+            <select id="preset-select" class="sr-only-select" aria-hidden="true" tabindex="-1"></select>
           </div>
 
           <div id="custom-fields" class="field-row custom-col" hidden>

@@ -32,10 +32,33 @@
     FR: { max: 200000, step: 2000 }
   };
 
+  var MARKET_ALIASES = {
+    US: ["us", "usa", "united states", "america", "アメリカ", "米国", "미국", "estados unidos", "stati uniti", "etats-unis", "états-unis", "vereinigte staaten"],
+    JP: ["jp", "japan", "nihon", "日本", "일본", "japon", "japón", "giappone"],
+    DE: ["de", "germany", "deutschland", "ドイツ", "독일", "alemania", "germania", "allemagne", "dach"],
+    KR: ["kr", "korea", "south korea", "韓国", "한국", "대한민국", "corea", "coree", "corée", "südkorea", "suedkorea"],
+    ES: ["es", "spain", "espana", "españa", "スペイン", "스페인", "spagna", "espagne", "spanien"],
+    IT: ["it", "italy", "italia", "イタリア", "이탈리아", "italie", "italien"],
+    FR: ["fr", "france", "フランス", "프랑스", "francia", "frankreich"]
+  };
+
+  var COUNTRY_TO_CURRENCY = {
+    US: "USD",
+    JP: "JPY",
+    DE: "EUR",
+    KR: "KRW",
+    ES: "EUR",
+    IT: "EUR",
+    FR: "EUR"
+  };
+
   var PRESETS = {
     gumroad_direct: {
       id: "gumroad_direct",
       shortName: "Gumroad Direct",
+      badge: "Global",
+      nativeCurrency: "USD",
+      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
       formulaText: "10% + $0.50 + 2.9% + $0.30",
       name: "Gumroad Direct (10% + $0.50 + card)",
       platformLabel: "Gumroad (10% + $0.50)",
@@ -52,6 +75,9 @@
     gumroad_discover: {
       id: "gumroad_discover",
       shortName: "Gumroad Discover",
+      badge: "Global",
+      nativeCurrency: "USD",
+      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
       formulaText: "30% flat",
       name: "Gumroad Discover (30% flat)",
       platformLabel: "Gumroad Discover (30% all-in)",
@@ -66,6 +92,9 @@
     gumroad_volume: {
       id: "gumroad_volume",
       shortName: "Gumroad >$20k",
+      badge: "Global",
+      nativeCurrency: "USD",
+      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
       formulaText: "5% + $0.50 + 2.9% + $0.30",
       name: "Gumroad >$20k/mo (5% + $0.50 + card)",
       platformLabel: "Gumroad volume tier (5% + $0.50)",
@@ -82,6 +111,9 @@
     lemonsqueezy: {
       id: "lemonsqueezy",
       shortName: "Lemon Squeezy",
+      badge: "Global",
+      nativeCurrency: "USD",
+      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
       formulaText: "5% + $0.50 (MoR)",
       name: "Lemon Squeezy (5% + $0.50)",
       platformLabel: "Lemon Squeezy MoR",
@@ -95,11 +127,14 @@
         { id: "ls_paypal", label: "PayPal checkout (+1.5%)", target: "platform", pct: 0.015 },
         { id: "ls_sub", label: "Subscription (+0.5%)", target: "platform", pct: 0.005 }
       ],
-      note: "5% + $0.50 US card base (Merchant of Record). Surcharges stack below."
+      note: "5% + $0.50 base (Merchant of Record). Surcharges stack below."
     },
     payhip_free: {
       id: "payhip_free",
       shortName: "Payhip Free",
+      badge: "Global",
+      nativeCurrency: "USD",
+      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
       formulaText: "5% + 2.9% + $0.30",
       name: "Payhip Free (5% + card)",
       platformLabel: "Payhip (5%)",
@@ -113,13 +148,17 @@
       ],
       note: "$0/month, 5% platform cut plus standard Stripe or PayPal."
     },
+    // US local
     stripe_us: {
       id: "stripe_us",
-      shortName: "Stripe Direct",
+      shortName: "Stripe US",
+      badge: "US",
+      nativeCurrency: "USD",
+      countries: ["US"],
       formulaText: "2.9% + $0.30",
-      name: "Stripe Direct (2.9% + $0.30)",
+      name: "Stripe US Card (2.9% + $0.30)",
       platformLabel: "Platform fee (none)",
-      procLabel: "Stripe card fee",
+      procLabel: "Stripe US card fee",
       platformPct: 0.00,
       platformFixed: 0.00,
       procPct: 0.029,
@@ -128,15 +167,18 @@
         { id: "st_intl", label: "International card (+1.5%)", target: "proc", pct: 0.015 },
         { id: "st_fx", label: "Currency conversion (+1.0%)", target: "proc", pct: 0.01 }
       ],
-      note: "Direct checkout via Stripe US cards."
+      note: "US domestic card rate (2.9% + $0.30). Optional international & FX surcharges."
     },
     paypal_us: {
       id: "paypal_us",
       shortName: "PayPal US",
+      badge: "US",
+      nativeCurrency: "USD",
+      countries: ["US"],
       formulaText: "3.49% + $0.49",
-      name: "PayPal Invoice (3.49% + $0.49)",
+      name: "PayPal US Commercial (3.49% + $0.49)",
       platformLabel: "Platform fee (none)",
-      procLabel: "PayPal commercial fee",
+      procLabel: "PayPal US commercial fee",
       platformPct: 0.00,
       platformFixed: 0.00,
       procPct: 0.0349,
@@ -144,11 +186,334 @@
       addons: [
         { id: "pp_intl", label: "International buyer (+1.50%)", target: "proc", pct: 0.015 }
       ],
-      note: "US PayPal Checkout/Invoice rate."
+      note: "US PayPal Checkout / Invoicing commercial rate (3.49% + $0.49)."
+    },
+    square_us: {
+      id: "square_us",
+      shortName: "Square US",
+      badge: "US",
+      nativeCurrency: "USD",
+      countries: ["US"],
+      formulaText: "2.9% + $0.30",
+      name: "Square US Online (2.9% + $0.30)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Square online card fee",
+      platformPct: 0.00,
+      platformFixed: 0.00,
+      procPct: 0.029,
+      procFixed: 0.30,
+      addons: [],
+      note: "Square US standard online / payment link processing rate."
+    },
+    // Japan local
+    stripe_jp: {
+      id: "stripe_jp",
+      shortName: "Stripe Japan",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      formulaText: "3.6% + ¥0",
+      name: "Stripe Japan (3.6%, no fixed fee)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe Japan card (3.6%)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.036,
+      procFixed: 0,
+      addons: [
+        { id: "jp_konbini", label: "JCB / Intl FX conversion (+2.0% est.)", target: "proc", pct: 0.02 }
+      ],
+      note: "Stripe Japan domestic Visa/Mastercard/Amex rate is a flat 3.6% with ¥0 fixed fee."
+    },
+    paypal_jp: {
+      id: "paypal_jp",
+      shortName: "PayPal Japan",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      formulaText: "3.6% + ¥40",
+      name: "PayPal Japan Commercial (3.6% + ¥40)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal Japan (3.6% + ¥40)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.036,
+      procFixed: 40,
+      addons: [
+        { id: "pp_jp_intl", label: "Cross-border buyer (+0.5%)", target: "proc", pct: 0.005 }
+      ],
+      note: "PayPal Japan standard domestic commercial rate: 3.6% + ¥40 per transaction."
+    },
+    booth_jp: {
+      id: "booth_jp",
+      shortName: "BOOTH (JP)",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      formulaText: "5.6% + ¥45",
+      name: "BOOTH / pixiv (5.6% + ¥45)",
+      platformLabel: "BOOTH service fee (5.6% + ¥45)",
+      procLabel: "Payment processing (included)",
+      platformPct: 0.056,
+      platformFixed: 45,
+      procPct: 0.00,
+      procFixed: 0,
+      addons: [],
+      note: "Japan's #1 indie digital download store (BOOTH): flat 5.6% + ¥45 all-in (2025/2026 official rate)."
+    },
+    base_jp: {
+      id: "base_jp",
+      shortName: "BASE (JP)",
+      badge: "JP",
+      nativeCurrency: "JPY",
+      countries: ["JP"],
+      formulaText: "3% + 3.6% + ¥40",
+      name: "BASE Standard (6.6% + ¥40)",
+      platformLabel: "BASE service fee (3.0%)",
+      procLabel: "BASE payment fee (3.6% + ¥40)",
+      platformPct: 0.03,
+      platformFixed: 0,
+      procPct: 0.036,
+      procFixed: 40,
+      addons: [
+        { id: "base_altpay", label: "PayPay / Amazon Pay / PayPal (+1.0%)", target: "proc", pct: 0.01 }
+      ],
+      note: "BASE Standard ($0/mo): 3% service fee + 3.6% + ¥40 payment processing = 6.6% + ¥40."
+    },
+    // EU / Germany / Spain / Italy / France shared EEA card rail
+    stripe_eu: {
+      id: "stripe_eu",
+      shortName: "Stripe EEA (EU)",
+      badge: "EU",
+      nativeCurrency: "EUR",
+      countries: ["DE", "ES", "IT", "FR"],
+      formulaText: "1.5% + €0.25",
+      name: "Stripe Europe EEA Card (1.5% + €0.25)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Stripe EEA card (1.5% + €0.25)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.015,
+      procFixed: 0.25,
+      addons: [
+        { id: "eu_uk", label: "UK card (+1.0% -> 2.5%)", target: "proc", pct: 0.01 },
+        { id: "eu_non_eea", label: "Non-EEA card (+1.65% -> 3.15%)", target: "proc", pct: 0.0165 }
+      ],
+      note: "Standard EEA Visa/Mastercard/Cartes Bancaires rate in DE, ES, IT, FR: 1.5% + €0.25."
+    },
+    // Germany local
+    paypal_de: {
+      id: "paypal_de",
+      shortName: "PayPal DE",
+      badge: "DE",
+      nativeCurrency: "EUR",
+      countries: ["DE"],
+      formulaText: "2.99% + €0.39",
+      name: "PayPal Germany (2.99% + €0.39)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal DE (2.99% + €0.39)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.0299,
+      procFixed: 0.39,
+      addons: [
+        { id: "pp_de_non_eea", label: "Outside EEA (+1.99%)", target: "proc", pct: 0.0199 }
+      ],
+      note: "PayPal Germany standard commercial checkout rate (2.99% + €0.39 within EEA)."
+    },
+    digistore24_de: {
+      id: "digistore24_de",
+      shortName: "Digistore24",
+      badge: "DE",
+      nativeCurrency: "EUR",
+      countries: ["DE", "ES", "IT", "FR", "US"],
+      formulaText: "7.9% + €1.00 (MoR)",
+      name: "Digistore24 Europe MoR (7.9% + €1.00)",
+      platformLabel: "Digistore24 MoR (7.9% + €1.00)",
+      procLabel: "Processing & VAT (included)",
+      platformPct: 0.079,
+      platformFixed: 1.00,
+      procPct: 0.00,
+      procFixed: 0,
+      addons: [],
+      note: "Popular DACH/EU digital product Merchant of Record: 7.9% + €1.00 all-in (4.9% on amount over €400)."
+    },
+    // South Korea local
+    toss_kr_micro: {
+      id: "toss_kr_micro",
+      shortName: "Toss Payments (영세)",
+      badge: "KR",
+      nativeCurrency: "KRW",
+      countries: ["KR"],
+      formulaText: "0.75% card",
+      name: "Toss Payments Micro-Biz (0.75%, ≤₩300M/yr)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Toss PG card (0.75% 영세)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.0075,
+      procFixed: 0,
+      addons: [
+        { id: "kr_vat", label: "Include 10% VAT on PG fee (+0.08%)", target: "proc", pct: 0.0008 }
+      ],
+      note: "Korea preferential micro-merchant card PG rate (annual revenue ≤₩300M, ~0.64%–0.79%)."
+    },
+    toss_kr_std: {
+      id: "toss_kr_std",
+      shortName: "Toss Payments (일반)",
+      badge: "KR",
+      nativeCurrency: "KRW",
+      countries: ["KR"],
+      formulaText: "2.05% card",
+      name: "Toss Payments Standard PG (2.05%)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Toss PG card (2.05% 일반)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.0205,
+      procFixed: 0,
+      addons: [
+        { id: "kr_vat_std", label: "Include 10% VAT on PG fee (+0.21%)", target: "proc", pct: 0.0021 }
+      ],
+      note: "Standard Korean online PG card rate (~2.01%–2.08% excl. VAT for general merchants >₩3B)."
+    },
+    naver_smartstore_kr: {
+      id: "naver_smartstore_kr",
+      shortName: "Naver Smart Store",
+      badge: "KR",
+      nativeCurrency: "KRW",
+      countries: ["KR"],
+      formulaText: "2.73% + 1.98%",
+      name: "Naver Smart Store (2.73% + 1.98% 영세)",
+      platformLabel: "Smart Store sales fee (2.73%)",
+      procLabel: "NaverPay order mgmt (1.98% 영세)",
+      platformPct: 0.0273,
+      platformFixed: 0,
+      procPct: 0.0198,
+      procFixed: 0,
+      addons: [
+        { id: "naver_std_tier", label: "General merchant tier (+1.65% -> 3.63% NaverPay)", target: "proc", pct: 0.0165 },
+        { id: "naver_mkt_link", label: "Seller marketing link discount (-1.82% -> 0.91%)", target: "platform", pct: -0.0182 }
+      ],
+      note: "2026 Naver Smart Store structure: 2.73% base sales fee + 1.98% (영세) to 3.63% (일반) NaverPay fee."
+    },
+    // Spain local
+    paypal_es: {
+      id: "paypal_es",
+      shortName: "PayPal ES",
+      badge: "ES",
+      nativeCurrency: "EUR",
+      countries: ["ES"],
+      formulaText: "2.90% + €0.35",
+      name: "PayPal Spain (2.90% + €0.35)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal Spain (2.90% + €0.35)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.029,
+      procFixed: 0.35,
+      addons: [
+        { id: "pp_es_non_eea", label: "Outside EEA (+1.99%)", target: "proc", pct: 0.0199 }
+      ],
+      note: "PayPal Spain commercial checkout rate (2.90% + €0.35 within EEA)."
+    },
+    hotmart_es: {
+      id: "hotmart_es",
+      shortName: "Hotmart",
+      badge: "ES",
+      nativeCurrency: "EUR",
+      countries: ["ES", "IT", "FR", "US"],
+      formulaText: "9.9% + €1.00 (MoR)",
+      name: "Hotmart Digital Products (9.9% + €1.00)",
+      platformLabel: "Hotmart all-in fee (9.9% + €1.00)",
+      procLabel: "Payment processing (included)",
+      platformPct: 0.099,
+      platformFixed: 1.00,
+      procPct: 0.00,
+      procFixed: 0,
+      addons: [],
+      note: "Leading Spanish / LatAm digital course & ebook platform: 9.9% + €1.00 per sale all-in."
+    },
+    // Italy local
+    paypal_it: {
+      id: "paypal_it",
+      shortName: "PayPal IT",
+      badge: "IT",
+      nativeCurrency: "EUR",
+      countries: ["IT"],
+      formulaText: "3.40% + €0.35",
+      name: "PayPal Italy (3.40% + €0.35)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal Italy (3.40% + €0.35)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.034,
+      procFixed: 0.35,
+      addons: [
+        { id: "pp_it_non_eea", label: "Outside EEA (+1.99%)", target: "proc", pct: 0.0199 }
+      ],
+      note: "PayPal Italy standard commercial checkout rate (3.40% + €0.35 within EEA)."
+    },
+    satispay_it: {
+      id: "satispay_it",
+      shortName: "Satispay (IT)",
+      badge: "IT",
+      nativeCurrency: "EUR",
+      countries: ["IT"],
+      formulaText: "1.0% flat",
+      name: "Satispay Business Italy (1.0% flat)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "Satispay Business (1.0%)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.01,
+      procFixed: 0,
+      addons: [],
+      note: "Popular Italian mobile payment app: 1% commission (€0 monthly fee; 0% on transactions under €10)."
+    },
+    // France local
+    paypal_fr: {
+      id: "paypal_fr",
+      shortName: "PayPal FR",
+      badge: "FR",
+      nativeCurrency: "EUR",
+      countries: ["FR"],
+      formulaText: "2.90% + €0.35",
+      name: "PayPal France (2.90% + €0.35)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "PayPal France (2.90% + €0.35)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.029,
+      procFixed: 0.35,
+      addons: [
+        { id: "pp_fr_non_eea", label: "Outside EEA (+1.99%)", target: "proc", pct: 0.0199 }
+      ],
+      note: "PayPal France standard commercial checkout rate (2.90% + €0.35 within EEA)."
+    },
+    sumup_fr: {
+      id: "sumup_fr",
+      shortName: "SumUp Online (EU)",
+      badge: "FR",
+      nativeCurrency: "EUR",
+      countries: ["FR", "DE", "IT", "ES"],
+      formulaText: "2.5% flat",
+      name: "SumUp Payment Links EU (2.5% flat)",
+      platformLabel: "Platform fee (none)",
+      procLabel: "SumUp online (2.5%)",
+      platformPct: 0.00,
+      platformFixed: 0,
+      procPct: 0.025,
+      procFixed: 0,
+      addons: [],
+      note: "Flat 2.5% remote payment link / online invoice fee across France, Germany, Italy & Spain (€0 fixed)."
     },
     custom: {
       id: "custom",
       shortName: "Custom",
+      badge: "Any",
+      nativeCurrency: "USD",
+      countries: ["GLOBAL", "US", "JP", "DE", "KR", "ES", "IT", "FR"],
       formulaText: "Custom",
       name: "Custom rate",
       platformLabel: "Custom fee",
@@ -163,14 +528,17 @@
   };
 
   var PILL_ORDER = [
-    "gumroad_direct",
-    "gumroad_discover",
-    "gumroad_volume",
-    "lemonsqueezy",
-    "payhip_free",
-    "stripe_us",
-    "paypal_us",
-    "custom"
+    // Local favorites surfaced first when a country is picked
+    "stripe_jp", "paypal_jp", "booth_jp", "base_jp",
+    "stripe_eu", "paypal_de", "digistore24_de",
+    "toss_kr_micro", "toss_kr_std", "naver_smartstore_kr",
+    "paypal_es", "hotmart_es",
+    "paypal_it", "satispay_it",
+    "paypal_fr", "sumup_fr",
+    "stripe_us", "paypal_us", "square_us",
+    // Global platforms
+    "gumroad_direct", "gumroad_discover", "gumroad_volume",
+    "lemonsqueezy", "payhip_free", "custom"
   ];
 
   var COMPARE_ORDER = [
@@ -183,15 +551,7 @@
     "gumroad_discover"
   ];
 
-  var COUNTRY_FLAGS = {
-    US: "US",
-    JP: "JP",
-    DE: "DE",
-    KR: "KR",
-    ES: "ES",
-    IT: "IT",
-    FR: "FR"
-  };
+  var MARKET_ORDER = ["ALL", "US", "JP", "DE", "KR", "ES", "IT", "FR"];
 
   function roundCents(value) {
     if (!Number.isFinite(value)) return 0;
@@ -229,12 +589,12 @@
 
   function buildFeeStructure(presetId, activeAddonIds, customRates, currencyCode) {
     var preset = PRESETS[presetId] || PRESETS.gumroad_direct;
-    var cur = CURRENCIES[currencyCode] || CURRENCIES.USD;
-    var fx = cur.fxFromUsd || 1;
+    var targetCur = currencyCode || preset.nativeCurrency || "USD";
+    var nativeCur = preset.nativeCurrency || "USD";
     var platformPct = preset.platformPct;
-    var platformFixed = roundByCurrency(preset.platformFixed * fx, cur.code);
+    var platformFixed = convertCurrency(preset.platformFixed, nativeCur, targetCur);
     var procPct = preset.procPct;
-    var procFixed = roundByCurrency(preset.procFixed * fx, cur.code);
+    var procFixed = convertCurrency(preset.procFixed, nativeCur, targetCur);
 
     if (preset.id === "custom" && customRates) {
       platformPct = (Number(customRates.pct) || 0) / 100;
@@ -245,7 +605,7 @@
       for (var i = 0; i < preset.addons.length; i++) {
         var addon = preset.addons[i];
         if (activeAddonIds.indexOf(addon.id) !== -1) {
-          var addonFix = roundByCurrency((addon.fixed || 0) * fx, cur.code);
+          var addonFix = convertCurrency(addon.fixed || 0, nativeCur, targetCur);
           if (addon.target === "platform") {
             platformPct += addon.pct || 0;
             platformFixed += addonFix;
@@ -259,14 +619,68 @@
 
     return {
       preset: preset,
-      currency: cur.code,
-      platformPct: platformPct,
-      platformFixed: platformFixed,
-      procPct: procPct,
-      procFixed: procFixed,
-      totalPct: platformPct + procPct,
-      totalFixed: platformFixed + procFixed
+      currency: targetCur,
+      platformPct: Math.max(0, platformPct),
+      platformFixed: Math.max(0, platformFixed),
+      procPct: Math.max(0, procPct),
+      procFixed: Math.max(0, procFixed),
+      totalPct: Math.max(0, platformPct) + Math.max(0, procPct),
+      totalFixed: Math.max(0, platformFixed) + Math.max(0, procFixed)
     };
+  }
+
+  function detectCountryFromQuery(query) {
+    var q = String(query || "").trim().toLowerCase();
+    if (!q) return null;
+    var codes = Object.keys(MARKET_ALIASES);
+    for (var i = 0; i < codes.length; i++) {
+      var list = MARKET_ALIASES[codes[i]];
+      for (var j = 0; j < list.length; j++) {
+        if (q === list[j] || (q.length >= 2 && list[j].indexOf(q) !== -1) || (list[j].length >= 2 && q.indexOf(list[j]) !== -1)) {
+          return codes[i];
+        }
+      }
+    }
+    return null;
+  }
+
+  function filterPresets(marketCode, searchQuery) {
+    var q = String(searchQuery || "").trim().toLowerCase();
+    var matchedCountry = q ? detectCountryFromQuery(q) : null;
+    var activeCountry = marketCode && marketCode !== "ALL" ? marketCode : matchedCountry;
+
+    var results = [];
+    for (var i = 0; i < PILL_ORDER.length; i++) {
+      var id = PILL_ORDER[i];
+      var p = PRESETS[id];
+      if (!p) continue;
+
+      if (marketCode && marketCode !== "ALL") {
+        if (p.countries.indexOf(marketCode) === -1) continue;
+      }
+
+      if (q) {
+        var hay = (p.shortName + " " + p.name + " " + p.badge + " " + p.formulaText + " " + p.note).toLowerCase();
+        var countryHit = matchedCountry && p.countries.indexOf(matchedCountry) !== -1;
+        var textHit = hay.indexOf(q) !== -1;
+        if (!countryHit && !textHit) continue;
+      }
+
+      results.push(id);
+    }
+
+    // Put local country-specific systems before global platforms when a country is active
+    if (activeCountry) {
+      results.sort(function (a, b) {
+        var pa = PRESETS[a];
+        var pb = PRESETS[b];
+        var aLocal = pa.countries.indexOf("GLOBAL") === -1 ? 0 : 1;
+        var bLocal = pb.countries.indexOf("GLOBAL") === -1 ? 0 : 1;
+        if (aLocal !== bLocal) return aLocal - bLocal;
+        return PILL_ORDER.indexOf(a) - PILL_ORDER.indexOf(b);
+      });
+    }
+    return results;
   }
 
   function calculateForward(grossPrice, feeStruct, unitCost) {
@@ -399,14 +813,22 @@
     };
   }
 
-  function calculateAllPlatforms(amount, mode, unitCost, currencyCode) {
+  function calculateAllPlatforms(amount, mode, unitCost, currencyCode, presetIds) {
+    var list = Array.isArray(presetIds) && presetIds.length > 0 ? presetIds : COMPARE_ORDER;
     var rows = [];
-    for (var i = 0; i < COMPARE_ORDER.length; i++) {
-      var id = COMPARE_ORDER[i];
+    for (var i = 0; i < list.length; i++) {
+      var id = list[i];
+      if (id === "custom") continue;
       var fs = buildFeeStructure(id, [], null, currencyCode);
       var res = mode === "reverse" ? calculateReverse(amount, fs, unitCost) : calculateForward(amount, fs, unitCost);
       rows.push({ id: id, preset: fs.preset, feeStruct: fs, result: res });
     }
+    // Sort by best take-home (or lowest required price in reverse mode)
+    rows.sort(function (a, b) {
+      return mode === "reverse"
+        ? a.result.grossPrice - b.result.grossPrice
+        : b.result.netPayout - a.result.netPayout;
+    });
     return rows;
   }
 
@@ -485,13 +907,19 @@
   var FeeEngine = {
     CURRENCIES: CURRENCIES,
     LANG_TO_CURRENCY: LANG_TO_CURRENCY,
+    COUNTRY_TO_CURRENCY: COUNTRY_TO_CURRENCY,
+    MARKET_ALIASES: MARKET_ALIASES,
+    MARKET_ORDER: MARKET_ORDER,
     PRESETS: PRESETS,
+    PILL_ORDER: PILL_ORDER,
     COMPARE_ORDER: COMPARE_ORDER,
     roundCents: roundCents,
     roundByCurrency: roundByCurrency,
     convertCurrency: convertCurrency,
     parseAmount: parseAmount,
     buildFeeStructure: buildFeeStructure,
+    detectCountryFromQuery: detectCountryFromQuery,
+    filterPresets: filterPresets,
     calculateForward: calculateForward,
     calculateReverse: calculateReverse,
     calculateComparisonSavings: calculateComparisonSavings,
@@ -514,6 +942,10 @@
     var themeToggle = document.getElementById("theme-toggle");
     var modeForwardBtn = document.getElementById("mode-forward");
     var modeReverseBtn = document.getElementById("mode-reverse");
+    var marketSearch = document.getElementById("market-search");
+    var marketPills = document.getElementById("market-pills");
+    var marketCount = document.getElementById("market-count");
+    var noMatches = document.getElementById("no-matches");
     var platformPills = document.getElementById("platform-pills");
     var presetSelect = document.getElementById("preset-select");
     var currencySelect = document.getElementById("currency-select");
@@ -623,6 +1055,9 @@
     var state = {
       lang: "en",
       mode: "forward",
+      market: "US",
+      marketManual: false,
+      searchQuery: "",
       presetId: "gumroad_direct",
       currency: "USD",
       currencyManual: false,
@@ -697,6 +1132,7 @@
     var navLang = (typeof navigator !== "undefined" && navigator.language) ? navigator.language : "en";
     state.lang = i18nMod.detectLang(urlLang, navLang);
     if (langSelect) langSelect.value = state.lang;
+    state.market = (taxMod && taxMod.LANG_TO_COUNTRY[state.lang]) || "US";
     if (!urlCurrency) {
       state.currency = LANG_TO_CURRENCY[state.lang] || "USD";
       if (currencySelect) currencySelect.value = state.currency;
@@ -726,11 +1162,68 @@
       });
     }
 
+    function selectMarket(nextMarket, isManual) {
+      state.market = nextMarket;
+      if (isManual) state.marketManual = true;
+      if (nextMarket !== "ALL") {
+        if (COUNTRY_TO_CURRENCY[nextMarket] && (!state.currencyManual || isManual)) {
+          switchCurrency(COUNTRY_TO_CURRENCY[nextMarket], false);
+        }
+        if (taxMod && taxMod.COUNTRIES[nextMarket]) {
+          setTaxCountry(nextMarket, false);
+        }
+      }
+      var visible = filterPresets(state.market, state.searchQuery);
+      if (visible.length > 0 && visible.indexOf(state.presetId) === -1) {
+        state.presetId = visible[0];
+        renderAddons();
+      }
+      renderMarketPills();
+      renderPlatformPills();
+      update();
+    }
+
+    function renderMarketPills() {
+      if (!marketPills || typeof document.createElement !== "function") return;
+      marketPills.innerHTML = "";
+      for (var i = 0; i < MARKET_ORDER.length; i++) {
+        (function (code) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "market-chip";
+          btn.setAttribute("aria-pressed", String(code === state.market));
+          if (code === "ALL") {
+            btn.textContent = t("marketAll") || "All";
+          } else if (taxMod && taxMod.COUNTRIES[code]) {
+            btn.textContent = (taxMod.COUNTRIES[code].name[state.lang] || code).replace(/\s*\(2026.*?\)/, "");
+          } else {
+            btn.textContent = code;
+          }
+          btn.addEventListener("click", function () {
+            if (marketSearch && state.searchQuery) {
+              state.searchQuery = "";
+              marketSearch.value = "";
+            }
+            selectMarket(code, true);
+          });
+          marketPills.appendChild(btn);
+        })(MARKET_ORDER[i]);
+      }
+    }
+
     function renderPlatformPills() {
       if (!platformPills || typeof document.createElement !== "function") return;
+      var visible = filterPresets(state.market, state.searchQuery);
       platformPills.innerHTML = "";
-      for (var i = 0; i < PILL_ORDER.length; i++) {
+      if (marketCount) marketCount.textContent = t("marketCount", { n: visible.length });
+      if (noMatches) {
+        noMatches.textContent = t("marketNoMatches");
+        noMatches.hidden = visible.length > 0;
+      }
+
+      for (var i = 0; i < visible.length; i++) {
         (function (id) {
+          var p = PRESETS[id];
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "pill-btn";
@@ -738,9 +1231,14 @@
           var dot = document.createElement("span");
           dot.className = "pill-dot";
           var label = document.createElement("span");
-          label.textContent = presetText(id).shortName || PRESETS[id].shortName;
+          var pt = presetText(id);
+          label.textContent = (pt && pt.shortName) || p.shortName;
+          var badge = document.createElement("span");
+          badge.className = "pill-region-badge";
+          badge.textContent = p.badge || "Global";
           btn.appendChild(dot);
           btn.appendChild(label);
+          btn.appendChild(badge);
           btn.addEventListener("click", function () {
             state.presetId = id;
             if (presetSelect) presetSelect.value = id;
@@ -749,7 +1247,7 @@
             update();
           });
           platformPills.appendChild(btn);
-        })(PILL_ORDER[i]);
+        })(visible[i]);
       }
     }
 
@@ -866,6 +1364,10 @@
         }
       }
 
+      if (marketSearch) {
+        marketSearch.placeholder = t("marketSearchPlaceholder");
+      }
+      renderMarketPills();
       renderPlatformPills();
       updateThemeBtnLabel();
       amountLabel.textContent = state.mode === "forward" ? t("labelAmountForward") : t("labelAmountReverse");
@@ -1095,7 +1597,8 @@
             : t("compareSubReverse", { amount: formatMoney(amountForTable, state.currency), qty: qtyStr });
       }
 
-      var rows = calculateAllPlatforms(amountForTable, state.mode, activeCost, state.currency);
+      var visibleCompare = filterPresets(state.market, state.searchQuery);
+      var rows = calculateAllPlatforms(amountForTable, state.mode, activeCost, state.currency, visibleCompare.length > 0 ? visibleCompare : null);
       state.lastRows = rows;
       compareRace.innerHTML = "";
 
@@ -1116,7 +1619,11 @@
           function selectRow() {
             state.presetId = row.id;
             if (presetSelect) presetSelect.value = row.id;
-            renderPlatformPills();
+            if (marketSearch) {
+        marketSearch.placeholder = t("marketSearchPlaceholder");
+      }
+      renderMarketPills();
+      renderPlatformPills();
             renderAddons();
             update();
           }
@@ -1480,10 +1987,26 @@
           var nextCur = LANG_TO_CURRENCY[state.lang] || "USD";
           switchCurrency(nextCur, false);
         }
+        if (!state.marketManual && taxMod) {
+          state.market = taxMod.LANG_TO_COUNTRY[state.lang] || "US";
+        }
         applyStaticLanguage();
         renderAddons();
         update();
         updateTaxPanel();
+      });
+    }
+
+    if (marketSearch) {
+      marketSearch.addEventListener("input", function () {
+        state.searchQuery = marketSearch.value;
+        var detected = detectCountryFromQuery(state.searchQuery);
+        if (detected && state.market !== "ALL") {
+          state.market = "ALL";
+        }
+        renderMarketPills();
+        renderPlatformPills();
+        update();
       });
     }
 

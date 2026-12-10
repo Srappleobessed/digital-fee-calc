@@ -219,6 +219,46 @@ assertEq(gdEur.platformFixed, 0.46, "Gumroad EUR fixed fee = €0.46");
 assertEq(E.convertCurrency(100, "USD", "JPY"), 15000, "Convert $100 -> ¥15,000");
 assertEq(E.convertCurrency(15000, "JPY", "USD"), 100, "Convert ¥15,000 -> $100");
 
+// 14. 7-Country Local Payment Systems & Multilingual Country Search
+var jpSearch = E.filterPresets("ALL", "日本");
+assert(jpSearch.indexOf("booth_jp") !== -1 && jpSearch.indexOf("stripe_jp") !== -1 && jpSearch.indexOf("base_jp") !== -1, "Search '日本' surfaces JP local systems");
+assert(jpSearch.indexOf("booth_jp") < jpSearch.indexOf("gumroad_direct"), "Local JP systems appear before global");
+
+var deSearch = E.filterPresets("ALL", "Deutschland");
+assert(deSearch.indexOf("stripe_eu") !== -1 && deSearch.indexOf("paypal_de") !== -1 && deSearch.indexOf("digistore24_de") !== -1, "Search 'Deutschland' surfaces DE systems");
+
+var krSearch = E.filterPresets("ALL", "한국");
+assert(krSearch.indexOf("toss_kr_micro") !== -1 && krSearch.indexOf("naver_smartstore_kr") !== -1, "Search '한국' surfaces KR systems");
+
+var esSearch = E.filterPresets("ALL", "España");
+assert(esSearch.indexOf("paypal_es") !== -1 && esSearch.indexOf("hotmart_es") !== -1 && esSearch.indexOf("stripe_eu") !== -1, "Search 'España' surfaces ES systems");
+
+var itSearch = E.filterPresets("ALL", "Italia");
+assert(itSearch.indexOf("satispay_it") !== -1 && itSearch.indexOf("paypal_it") !== -1 && itSearch.indexOf("stripe_eu") !== -1, "Search 'Italia' surfaces IT systems");
+
+var frSearch = E.filterPresets("ALL", "France");
+assert(frSearch.indexOf("paypal_fr") !== -1 && frSearch.indexOf("sumup_fr") !== -1 && frSearch.indexOf("stripe_eu") !== -1, "Search 'France' surfaces FR systems");
+
+// Exact native-currency local calculations
+var boothFs = E.buildFeeStructure("booth_jp", [], null, "JPY");
+assertEq(boothFs.platformFixed, 45, "BOOTH native JPY fixed fee = exact ¥45");
+var booth5k = E.calculateForward(5000, boothFs);
+assertEq(booth5k.totalFee, 325, "BOOTH ¥5,000 fee = ¥325 (5.6% + ¥45)");
+assertEq(booth5k.netPayout, 4675, "BOOTH ¥5,000 net = ¥4,675");
+
+var stripeEuFs = E.buildFeeStructure("stripe_eu", [], null, "EUR");
+assertEq(stripeEuFs.procFixed, 0.25, "Stripe EU native EUR fixed fee = exact €0.25");
+var eu100 = E.calculateForward(100, stripeEuFs);
+assertEq(eu100.totalFee, 1.75, "Stripe EU €100 fee = €1.75 (1.5% + €0.25)");
+
+var tossFs = E.buildFeeStructure("toss_kr_micro", [], null, "KRW");
+var toss100k = E.calculateForward(100000, tossFs);
+assertEq(toss100k.totalFee, 750, "Toss micro ₩100,000 fee = ₩750 (0.75%)");
+
+var satispayFs = E.buildFeeStructure("satispay_it", [], null, "EUR");
+var sat50 = E.calculateForward(50, satispayFs);
+assertEq(sat50.totalFee, 0.5, "Satispay €50 fee = €0.50 (1.0%)");
+
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {
   throw new Error(failed + " tests failed");

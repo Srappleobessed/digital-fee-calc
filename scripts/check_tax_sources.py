@@ -31,6 +31,11 @@ SOURCES = [
     {"id": "FEE_PAYHIP", "country": "GLOBAL", "name": "Payhip Pricing", "url": "https://payhip.com/pricing"},
     {"id": "FEE_STRIPE", "country": "GLOBAL", "name": "Stripe Pricing", "url": "https://stripe.com/pricing"},
     {"id": "FEE_PAYPAL", "country": "GLOBAL", "name": "PayPal US Business Fees", "url": "https://www.paypal.com/us/business/paypal-business-fees"},
+    {"id": "FEE_BOOTH_JP", "country": "JP", "name": "BOOTH Fees (Japan)", "url": "https://booth.pm/"},
+    {"id": "FEE_BASE_JP", "country": "JP", "name": "BASE Pricing (Japan)", "url": "https://thebase.com/"},
+    {"id": "FEE_DIGISTORE_DE", "country": "DE", "name": "Digistore24 Pricing (DE/EU)", "url": "https://www.digistore24.com/"},
+    {"id": "FEE_TOSS_KR", "country": "KR", "name": "Toss Payments (Korea)", "url": "https://www.tosspayments.com/"},
+    {"id": "FEE_SATISPAY_IT", "country": "IT", "name": "Satispay Business (Italy)", "url": "https://www.satispay.com/"},
 ]
 
 def normalize_html(raw: str) -> str:

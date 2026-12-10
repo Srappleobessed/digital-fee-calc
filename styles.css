@@ -274,6 +274,89 @@ h3 {
   color: var(--muted);
 }
 
+/* Country / Market Search & Filter Bar */
+.market-search-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.search-input::placeholder {
+  color: var(--muted);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-soft);
+}
+
+.market-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.market-chip {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--muted);
+  padding: 4px 11px;
+  min-height: 29px;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
+}
+
+.market-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.market-chip[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+
+.pill-region-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.pill-btn[aria-pressed="true"] .pill-region-badge {
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+}
+
+.no-matches {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
 /* Tactile Platform Pills (replaces stiff dropdown!) */
 .pill-grid {
   display: flex;
