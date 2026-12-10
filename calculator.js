@@ -2,11 +2,13 @@
   "use strict";
 
   var CURRENCIES = {
-    USD: { symbol: "$", code: "USD" },
-    EUR: { symbol: "€", code: "EUR" },
-    GBP: { symbol: "£", code: "GBP" },
-    CAD: { symbol: "CA$", code: "CAD" },
-    AUD: { symbol: "A$", code: "AUD" }
+    USD: { symbol: "$", code: "USD", decimals: 2 },
+    EUR: { symbol: "€", code: "EUR", decimals: 2 },
+    GBP: { symbol: "£", code: "GBP", decimals: 2 },
+    JPY: { symbol: "¥", code: "JPY", decimals: 0 },
+    KRW: { symbol: "₩", code: "KRW", decimals: 0 },
+    CAD: { symbol: "CA$", code: "CAD", decimals: 2 },
+    AUD: { symbol: "A$", code: "AUD", decimals: 2 }
   };
 
   var PRESETS = {
@@ -24,7 +26,7 @@
       addons: [
         { id: "intl_card", label: "International card / PayPal surcharge (+1.5% est.)", target: "proc", pct: 0.015 }
       ],
-      note: "Gumroad Direct sales charge 10% + $0.50 plus standard payment processing (~2.9% + $0.30 for US cards)."
+      note: "Gumroad Direct charges 10% + $0.50 plus standard payment processing (~2.9% + $0.30 for US cards)."
     },
     gumroad_discover: {
       id: "gumroad_discover",
@@ -205,18 +207,23 @@
     };
   }
 
-  function calculateForward(grossPrice, feeStruct) {
+  function calculateForward(grossPrice, feeStruct, unitCost) {
+    var cost = unitCost == null ? 0 : unitCost;
     if (!Number.isFinite(grossPrice) || grossPrice < 0) {
-      return { error: "Enter a valid non-negative amount." };
+      return { error: "errAmount" };
+    }
+    if (!Number.isFinite(cost) || cost < 0) {
+      return { error: "errCostNeg" };
     }
     if (feeStruct.totalPct < 0 || feeStruct.totalPct >= 1) {
-      return { error: "Total percentage fee must be between 0% and 99.99%." };
+      return { error: "errPctRange" };
     }
     if (feeStruct.totalFixed < 0) {
-      return { error: "Fixed fee cannot be negative." };
+      return { error: "errFixedNeg" };
     }
 
     var price = roundCents(grossPrice);
+    var c = roundCents(cost);
     if (price === 0) {
       return {
         error: null,
@@ -225,16 +232,21 @@
         platformFee: 0,
         procFee: 0,
         totalFee: 0,
-        netPayout: 0,
-        effectiveRate: 0
+        unitCost: c,
+        netBeforeCost: 0,
+        netPayout: roundCents(-c),
+        effectiveRate: 0,
+        profitMargin: 0
       };
     }
 
     var platformFee = roundCents(price * feeStruct.platformPct + feeStruct.platformFixed);
     var procFee = roundCents(price * feeStruct.procPct + feeStruct.procFixed);
     var totalFee = roundCents(platformFee + procFee);
-    var netPayout = roundCents(price - totalFee);
+    var netBeforeCost = roundCents(price - totalFee);
+    var netPayout = roundCents(netBeforeCost - c);
     var effectiveRate = (totalFee / price) * 100;
+    var profitMargin = (netPayout / price) * 100;
 
     return {
       error: null,
@@ -243,24 +255,32 @@
       platformFee: platformFee,
       procFee: procFee,
       totalFee: totalFee,
+      unitCost: c,
+      netBeforeCost: netBeforeCost,
       netPayout: netPayout,
-      effectiveRate: effectiveRate
+      effectiveRate: effectiveRate,
+      profitMargin: profitMargin
     };
   }
 
-  function calculateReverse(targetNet, feeStruct) {
+  function calculateReverse(targetNet, feeStruct, unitCost) {
+    var cost = unitCost == null ? 0 : unitCost;
     if (!Number.isFinite(targetNet) || targetNet < 0) {
-      return { error: "Enter a valid non-negative target payout." };
+      return { error: "errAmount" };
+    }
+    if (!Number.isFinite(cost) || cost < 0) {
+      return { error: "errCostNeg" };
     }
     if (feeStruct.totalPct < 0 || feeStruct.totalPct >= 1) {
-      return { error: "Total percentage fee must be between 0% and 99.99%." };
+      return { error: "errPctRange" };
     }
     if (feeStruct.totalFixed < 0) {
-      return { error: "Fixed fee cannot be negative." };
+      return { error: "errFixedNeg" };
     }
 
     var netGoal = roundCents(targetNet);
-    if (netGoal === 0) {
+    var c = roundCents(cost);
+    if (netGoal === 0 && c === 0) {
       return {
         error: null,
         mode: "reverse",
@@ -269,26 +289,29 @@
         platformFee: 0,
         procFee: 0,
         totalFee: 0,
+        unitCost: 0,
+        netBeforeCost: 0,
         netPayout: 0,
-        effectiveRate: 0
+        effectiveRate: 0,
+        profitMargin: 0
       };
     }
 
-    var rawPrice = (netGoal + feeStruct.totalFixed) / (1 - feeStruct.totalPct);
+    var rawPrice = (netGoal + c + feeStruct.totalFixed) / (1 - feeStruct.totalPct);
     var candidate = Math.ceil(rawPrice * 100 - 1e-9) / 100;
     if (candidate < 0.01) candidate = 0.01;
 
     var guard = 0;
-    while (guard < 20) {
-      var res = calculateForward(candidate, feeStruct);
+    while (guard < 25) {
+      var res = calculateForward(candidate, feeStruct, c);
       if (res.netPayout >= netGoal) break;
       candidate = roundCents(candidate + 0.01);
       guard++;
     }
     guard = 0;
-    while (guard < 20 && candidate > 0.01) {
+    while (guard < 25 && candidate > 0.01) {
       var prev = roundCents(candidate - 0.01);
-      var prevRes = calculateForward(prev, feeStruct);
+      var prevRes = calculateForward(prev, feeStruct, c);
       if (prevRes.netPayout >= netGoal) {
         candidate = prev;
       } else {
@@ -297,7 +320,7 @@
       guard++;
     }
 
-    var finalForward = calculateForward(candidate, feeStruct);
+    var finalForward = calculateForward(candidate, feeStruct, c);
     return {
       error: null,
       mode: "reverse",
@@ -306,8 +329,11 @@
       platformFee: finalForward.platformFee,
       procFee: finalForward.procFee,
       totalFee: finalForward.totalFee,
+      unitCost: c,
+      netBeforeCost: finalForward.netBeforeCost,
       netPayout: finalForward.netPayout,
-      effectiveRate: finalForward.effectiveRate
+      effectiveRate: finalForward.effectiveRate,
+      profitMargin: finalForward.profitMargin
     };
   }
 
@@ -333,12 +359,39 @@
     };
   }
 
-  function calculateAllPlatforms(amount, mode) {
+  function calculateGoalPlan(monthlyGoal, result, cfg) {
+    if (!Number.isFinite(monthlyGoal) || monthlyGoal <= 0 || !result || result.error || result.netPayout <= 0 || result.grossPrice <= 0) {
+      return null;
+    }
+    var salesNeeded = Math.ceil(monthlyGoal / result.netPayout);
+    var grossNeeded = roundCents(salesNeeded * result.grossPrice);
+    var feesPaid = roundCents(salesNeeded * result.totalFee);
+
+    // Compare against 0%-platform-fee baseline (only standard processing)
+    var cmp = calculateComparisonSavings(result.grossPrice, result.totalFee, cfg || {
+      AFFILIATE_COMPARE_PLATFORM_PCT: 0,
+      AFFILIATE_COMPARE_PLATFORM_FIXED: 0,
+      AFFILIATE_COMPARE_PROC_PCT: 0.029,
+      AFFILIATE_COMPARE_PROC_FIXED: 0.30
+    });
+    var altNet = roundCents(result.grossPrice - cmp.altTotalFee - (result.unitCost || 0));
+    var altSales = altNet > 0 ? Math.ceil(monthlyGoal / altNet) : salesNeeded;
+    var extraSales = Math.max(0, salesNeeded - altSales);
+
+    return {
+      salesNeeded: salesNeeded,
+      grossNeeded: grossNeeded,
+      feesPaid: feesPaid,
+      extraSales: extraSales
+    };
+  }
+
+  function calculateAllPlatforms(amount, mode, unitCost) {
     var rows = [];
     for (var i = 0; i < COMPARE_ORDER.length; i++) {
       var id = COMPARE_ORDER[i];
       var fs = buildFeeStructure(id, []);
-      var res = mode === "reverse" ? calculateReverse(amount, fs) : calculateForward(amount, fs);
+      var res = mode === "reverse" ? calculateReverse(amount, fs, unitCost) : calculateForward(amount, fs, unitCost);
       rows.push({
         id: id,
         preset: fs.preset,
@@ -352,7 +405,8 @@
     var cur = CURRENCIES[currencyCode] || CURRENCIES.USD;
     var sign = amount < 0 ? "-" : "";
     var absVal = Math.abs(amount);
-    var parts = absVal.toFixed(2).split(".");
+    var dec = cur.decimals === 0 ? 0 : 2;
+    var parts = absVal.toFixed(dec).split(".");
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     return sign + cur.symbol + parts.join(".");
   }
@@ -368,6 +422,13 @@
     return rate.toFixed(2) + "%";
   }
 
+  function tpl(str, vars) {
+    if (!str) return "";
+    return String(str).replace(/\{(\w+)\}/g, function (_, k) {
+      return vars && vars[k] !== undefined ? String(vars[k]) : "";
+    });
+  }
+
   var FeeEngine = {
     CURRENCIES: CURRENCIES,
     PRESETS: PRESETS,
@@ -378,10 +439,12 @@
     calculateForward: calculateForward,
     calculateReverse: calculateReverse,
     calculateComparisonSavings: calculateComparisonSavings,
+    calculateGoalPlan: calculateGoalPlan,
     calculateAllPlatforms: calculateAllPlatforms,
     formatMoney: formatMoney,
     formatSignedMoney: formatSignedMoney,
-    formatPercent: formatPercent
+    formatPercent: formatPercent,
+    tpl: tpl
   };
 
   root.FeeEngine = FeeEngine;
@@ -391,6 +454,7 @@
   }
 
   function initUI() {
+    var langSelect = document.getElementById("lang-select");
     var themeToggle = document.getElementById("theme-toggle");
     var modeForwardBtn = document.getElementById("mode-forward");
     var modeReverseBtn = document.getElementById("mode-reverse");
@@ -399,24 +463,33 @@
     var amountInput = document.getElementById("amount-input");
     var amountLabel = document.getElementById("amount-label");
     var currencyPrefix = document.getElementById("currency-prefix");
+    var costCurrencyPrefix = document.getElementById("cost-currency-prefix");
+    var goalCurrencyPrefix = document.getElementById("goal-currency-prefix");
     var customFields = document.getElementById("custom-fields");
     var customPctInput = document.getElementById("custom-pct");
     var customFixedInput = document.getElementById("custom-fixed");
     var addonsContainer = document.getElementById("addons-container");
     var presetNote = document.getElementById("preset-note");
+    var costToggle = document.getElementById("cost-toggle");
+    var costInputs = document.getElementById("cost-inputs");
+    var unitCostInput = document.getElementById("unit-cost-input");
     var errorMsg = document.getElementById("error-msg");
 
     var primaryLabel = document.getElementById("result-primary-label");
     var primaryValue = document.getElementById("result-primary-value");
     var effectiveBadge = document.getElementById("effective-badge");
+    var marginBadge = document.getElementById("margin-badge");
     var resultWarning = document.getElementById("result-warning");
 
     var barNet = document.getElementById("bar-net");
     var barPlatform = document.getElementById("bar-platform");
     var barProc = document.getElementById("bar-proc");
+    var barCost = document.getElementById("bar-cost");
     var legendNet = document.getElementById("legend-net");
     var legendPlatform = document.getElementById("legend-platform");
     var legendProc = document.getElementById("legend-proc");
+    var legendCostWrap = document.getElementById("legend-cost-wrap");
+    var legendCost = document.getElementById("legend-cost");
 
     var labelGross = document.getElementById("label-gross");
     var rowGross = document.getElementById("val-gross");
@@ -425,69 +498,92 @@
     var rowProcLabel = document.getElementById("label-proc-fee");
     var rowProc = document.getElementById("val-proc-fee");
     var rowTotalFee = document.getElementById("val-total-fee");
+    var rowCostItem = document.getElementById("row-cost-item");
+    var valUnitCost = document.getElementById("val-unit-cost");
     var labelNet = document.getElementById("label-net");
     var rowNet = document.getElementById("val-net");
     var rowEffective = document.getElementById("val-effective");
+    var rowMarginItem = document.getElementById("row-margin-item");
+    var valMargin = document.getElementById("val-margin");
 
     var copyBtn = document.getElementById("copy-btn");
     var shareBtn = document.getElementById("share-btn");
+    var csvBtn = document.getElementById("csv-btn");
     var copyStatus = document.getElementById("copy-status");
 
     var affiliateBox = document.getElementById("affiliate-box");
     var affiliateHeadline = document.getElementById("affiliate-headline");
     var affiliateLink = document.getElementById("affiliate-link");
 
+    var goalInput = document.getElementById("goal-input");
+    var goalUnavailable = document.getElementById("goal-unavailable");
+    var goalMetrics = document.getElementById("goal-metrics");
+    var goalSalesEl = document.getElementById("goal-sales");
+    var goalGrossEl = document.getElementById("goal-gross");
+    var goalFeesEl = document.getElementById("goal-fees");
+    var goalExtraEl = document.getElementById("goal-extra");
+    var goalExtraSubEl = document.getElementById("goal-extra-sub");
+
     var compareTbody = document.getElementById("compare-tbody");
     var compareSubtitle = document.getElementById("compare-subtitle");
     var colPrimaryHead = document.getElementById("col-primary-head");
+    var faqList = document.getElementById("faq-list");
 
     var kofiBox = document.getElementById("kofi-box");
     var kofiLink = document.getElementById("kofi-link");
 
     if (!presetSelect || !amountInput) return;
 
+    var i18nMod = root.APP_I18N || { DICT: {}, detectLang: function () { return "en"; } };
+    var cfg = root.SITE_CONFIG || {};
+
     var state = {
+      lang: "en",
       mode: "forward",
       presetId: "gumroad_direct",
       currency: "USD",
       qty: 1,
+      useCost: false,
       activeAddons: [],
-      lastCopyText: ""
+      lastCopyText: "",
+      lastRows: []
     };
 
-    var cfg = root.SITE_CONFIG || {};
-
-    // Theme toggle (stored only locally if user clicks)
-    if (themeToggle && document.documentElement) {
-      function applyTheme(dark) {
-        if (dark) {
-          document.documentElement.setAttribute("data-theme", "dark");
-          themeToggle.textContent = "Light mode";
-        } else {
-          document.documentElement.removeAttribute("data-theme");
-          themeToggle.textContent = "Dark mode";
-        }
-      }
-      var prefersDark = false;
-      try {
-        prefersDark = root.matchMedia && root.matchMedia("(prefers-color-scheme: dark)").matches;
-      } catch (e) {}
-      applyTheme(prefersDark);
-      themeToggle.addEventListener("click", function () {
-        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-        applyTheme(!isDark);
-      });
+    function tDict() {
+      return (i18nMod.DICT && i18nMod.DICT[state.lang]) || (i18nMod.DICT && i18nMod.DICT.en) || {};
     }
 
-    // Hydrate initial state from URL query params if present
+    function t(key, vars) {
+      var d = tDict();
+      var en = (i18nMod.DICT && i18nMod.DICT.en) || {};
+      var val = d[key] !== undefined ? d[key] : en[key];
+      return vars ? tpl(val, vars) : (val || "");
+    }
+
+    function presetText(presetId) {
+      var d = tDict();
+      var en = (i18nMod.DICT && i18nMod.DICT.en) || {};
+      return (d.presets && d.presets[presetId]) || (en.presets && en.presets[presetId]) || PRESETS[presetId] || PRESETS.gumroad_direct;
+    }
+
+    function addonText(addonId, fallback) {
+      var d = tDict();
+      var en = (i18nMod.DICT && i18nMod.DICT.en) || {};
+      return (d.addons && d.addons[addonId]) || (en.addons && en.addons[addonId]) || fallback;
+    }
+
+    // Hydrate initial state from URL query params + browser language
+    var urlLang = null;
     try {
       if (root.location && root.location.search && typeof URLSearchParams !== "undefined") {
         var params = new URLSearchParams(root.location.search);
+        urlLang = params.get("lang");
         var qMode = params.get("mode");
         var qPlatform = params.get("platform");
         var qAmount = params.get("amount");
         var qCurrency = params.get("currency");
         var qQty = Number(params.get("qty"));
+        var qCost = params.get("cost");
         if (qMode === "reverse" || qMode === "forward") state.mode = qMode;
         if (qPlatform && PRESETS[qPlatform]) {
           state.presetId = qPlatform;
@@ -503,36 +599,124 @@
         if ([1, 10, 50, 100, 500].indexOf(qQty) !== -1) {
           state.qty = qQty;
         }
+        if (qCost !== null && parseAmount(qCost) > 0 && costToggle && unitCostInput) {
+          state.useCost = true;
+          costToggle.checked = true;
+          unitCostInput.value = qCost;
+          if (costInputs) costInputs.hidden = false;
+        }
       }
     } catch (e) {}
 
-    // Initialize Ko-fi block safely from config.js
-    if (kofiBox && kofiLink) {
-      var kofiUrl = (cfg.KOFI_URL || "").trim();
-      if (kofiUrl) {
-        kofiLink.href = kofiUrl;
-        kofiLink.textContent = cfg.KOFI_CTA_TEXT || "Support on Ko-fi";
-        kofiBox.hidden = false;
-      } else {
-        kofiBox.hidden = true;
+    var navLang = (typeof navigator !== "undefined" && navigator.language) ? navigator.language : "en";
+    state.lang = i18nMod.detectLang(urlLang, navLang);
+    if (langSelect) langSelect.value = state.lang;
+
+    // Theme toggle
+    function updateThemeBtnLabel() {
+      if (!themeToggle || !document.documentElement) return;
+      var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeToggle.textContent = isDark ? t("lightMode") : t("darkMode");
+    }
+
+    if (themeToggle && document.documentElement) {
+      var prefersDark = false;
+      try {
+        prefersDark = root.matchMedia && root.matchMedia("(prefers-color-scheme: dark)").matches;
+      } catch (e) {}
+      if (prefersDark) document.documentElement.setAttribute("data-theme", "dark");
+      themeToggle.addEventListener("click", function () {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+        updateThemeBtnLabel();
+      });
+    }
+
+    function applyStaticLanguage() {
+      if (document.documentElement) {
+        document.documentElement.setAttribute("lang", state.lang);
       }
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var key = nodes[i].getAttribute("data-i18n");
+        var txt = t(key);
+        if (txt) nodes[i].textContent = txt;
+      }
+
+      // Translate preset dropdown options
+      if (presetSelect && presetSelect.options) {
+        for (var o = 0; o < presetSelect.options.length; o++) {
+          var opt = presetSelect.options[o];
+          var pt = presetText(opt.value);
+          if (pt && pt.name) opt.textContent = pt.name;
+        }
+      }
+
+      // Translate volume buttons
+      var qtyButtons = document.querySelectorAll("[data-qty]");
+      for (var b = 0; b < qtyButtons.length; b++) {
+        var n = Number(qtyButtons[b].getAttribute("data-qty")) || 1;
+        qtyButtons[b].textContent = n === 1 ? t("saleUnit", { n: n }) : t("salesUnit", { n: n });
+      }
+
+      // Translate FAQs
+      if (faqList && typeof document.createElement === "function") {
+        var d = tDict();
+        var faqs = (d && d.faqs) || (i18nMod.DICT && i18nMod.DICT.en && i18nMod.DICT.en.faqs) || [];
+        faqList.innerHTML = "";
+        for (var f = 0; f < faqs.length; f++) {
+          var item = document.createElement("div");
+          item.className = "faq-item";
+          var h3 = document.createElement("h3");
+          h3.textContent = faqs[f].q;
+          var p = document.createElement("p");
+          p.textContent = faqs[f].a;
+          item.appendChild(h3);
+          item.appendChild(p);
+          faqList.appendChild(item);
+        }
+      }
+
+      // Ko-fi block
+      if (kofiBox && kofiLink) {
+        var kofiUrl = (cfg.KOFI_URL || "").trim();
+        if (kofiUrl) {
+          kofiLink.href = kofiUrl;
+          kofiLink.textContent = t("kofiCta") || cfg.KOFI_CTA_TEXT || "Support on Ko-fi";
+          kofiBox.hidden = false;
+        } else {
+          kofiBox.hidden = true;
+        }
+      }
+
+      updateThemeBtnLabel();
+      amountLabel.textContent = state.mode === "forward" ? t("labelAmountForward") : t("labelAmountReverse");
     }
 
     function syncUrl() {
       try {
         if (!root.history || !root.history.replaceState || typeof URLSearchParams === "undefined") return;
         var params = new URLSearchParams();
+        if (state.lang !== "en") params.set("lang", state.lang);
         params.set("platform", state.presetId);
         params.set("mode", state.mode);
         params.set("amount", amountInput.value.trim() || "0");
         if (state.currency !== "USD") params.set("currency", state.currency);
         if (state.qty !== 1) params.set("qty", String(state.qty));
+        if (state.useCost && unitCostInput && parseAmount(unitCostInput.value) > 0) {
+          params.set("cost", unitCostInput.value.trim());
+        }
         root.history.replaceState(null, "", "?" + params.toString());
       } catch (e) {}
     }
 
     function renderAddons() {
       var preset = PRESETS[state.presetId] || PRESETS.gumroad_direct;
+      var pt = presetText(state.presetId);
       state.activeAddons = [];
       addonsContainer.innerHTML = "";
 
@@ -551,18 +735,14 @@
               cb.value = addon.id;
               cb.addEventListener("change", function () {
                 if (cb.checked) {
-                  if (state.activeAddons.indexOf(addon.id) === -1) {
-                    state.activeAddons.push(addon.id);
-                  }
+                  if (state.activeAddons.indexOf(addon.id) === -1) state.activeAddons.push(addon.id);
                 } else {
-                  state.activeAddons = state.activeAddons.filter(function (id) {
-                    return id !== addon.id;
-                  });
+                  state.activeAddons = state.activeAddons.filter(function (id) { return id !== addon.id; });
                 }
                 update();
               });
               var span = document.createElement("span");
-              span.textContent = addon.label;
+              span.textContent = addonText(addon.id, addon.label);
               label.appendChild(cb);
               label.appendChild(span);
               addonsContainer.appendChild(label);
@@ -574,54 +754,83 @@
         }
       }
 
-      if (presetNote) {
-        presetNote.textContent = preset.note;
-      }
+      if (presetNote) presetNote.textContent = pt.note || preset.note;
     }
 
     function updateSplitBar(result) {
       if (!barNet || !barPlatform || !barProc) return;
+      var hasCost = state.useCost && result.unitCost > 0;
+      if (legendCostWrap) legendCostWrap.hidden = !hasCost;
+
       if (result.grossPrice <= 0) {
         barNet.style.width = "100%";
         barPlatform.style.width = "0%";
         barProc.style.width = "0%";
-        if (legendNet) legendNet.textContent = "Keep 0.0%";
-        if (legendPlatform) legendPlatform.textContent = "Platform 0.0%";
-        if (legendProc) legendProc.textContent = "Processing 0.0%";
+        if (barCost) barCost.style.width = "0%";
+        if (legendNet) legendNet.textContent = t("legendKeep", { pct: "0.0" });
+        if (legendPlatform) legendPlatform.textContent = t("legendPlatform", { pct: "0.0" });
+        if (legendProc) legendProc.textContent = t("legendProc", { pct: "0.0" });
+        if (legendCost) legendCost.textContent = t("legendCost", { pct: "0.0" });
         return;
       }
       var netPct = Math.max(0, (result.netPayout / result.grossPrice) * 100);
-      var platPct = Math.max(0, Math.min(100, (result.platformFee / result.grossPrice) * 100));
-      var procPct = Math.max(0, Math.min(100 - platPct, (result.procFee / result.grossPrice) * 100));
-      var sum = netPct + platPct + procPct;
+      var platPct = Math.max(0, (result.platformFee / result.grossPrice) * 100);
+      var procPct = Math.max(0, (result.procFee / result.grossPrice) * 100);
+      var costPct = hasCost ? Math.max(0, (result.unitCost / result.grossPrice) * 100) : 0;
+      var sum = netPct + platPct + procPct + costPct;
       if (sum > 0) {
         barNet.style.width = ((netPct / sum) * 100).toFixed(2) + "%";
         barPlatform.style.width = ((platPct / sum) * 100).toFixed(2) + "%";
         barProc.style.width = ((procPct / sum) * 100).toFixed(2) + "%";
+        if (barCost) barCost.style.width = ((costPct / sum) * 100).toFixed(2) + "%";
       }
-      if (legendNet) legendNet.textContent = "Keep " + netPct.toFixed(1) + "%";
-      if (legendPlatform) legendPlatform.textContent = "Platform " + platPct.toFixed(1) + "%";
-      if (legendProc) legendProc.textContent = "Processing " + procPct.toFixed(1) + "%";
+      if (legendNet) legendNet.textContent = t("legendKeep", { pct: netPct.toFixed(1) });
+      if (legendPlatform) legendPlatform.textContent = t("legendPlatform", { pct: platPct.toFixed(1) });
+      if (legendProc) legendProc.textContent = t("legendProc", { pct: procPct.toFixed(1) });
+      if (legendCost) legendCost.textContent = t("legendCost", { pct: costPct.toFixed(1) });
     }
 
-    function updateComparisonTable(parsedAmount, currentResult) {
+    function updateGoalPlanner(result) {
+      if (!goalInput || !goalMetrics) return;
+      var targetMonthly = parseAmount(goalInput.value);
+      var plan = calculateGoalPlan(targetMonthly, result, cfg);
+      if (!plan) {
+        if (goalUnavailable) {
+          goalUnavailable.textContent = t("goalUnavailable");
+          goalUnavailable.hidden = false;
+        }
+        goalMetrics.hidden = true;
+        return;
+      }
+      if (goalUnavailable) goalUnavailable.hidden = true;
+      goalMetrics.hidden = false;
+      if (goalSalesEl) goalSalesEl.textContent = t("goalSalesCount", { n: plan.salesNeeded.toLocaleString() });
+      if (goalGrossEl) goalGrossEl.textContent = formatMoney(plan.grossNeeded, state.currency);
+      if (goalFeesEl) goalFeesEl.textContent = formatMoney(plan.feesPaid, state.currency);
+      if (goalExtraEl) goalExtraEl.textContent = plan.extraSales > 0 ? "+" + plan.extraSales : "0";
+      if (goalExtraSubEl) {
+        goalExtraSubEl.textContent = plan.extraSales > 0 ? t("goalExtraMore", { n: plan.extraSales }) : t("goalExtraNone");
+      }
+    }
+
+    function updateComparisonTable(parsedAmount, currentResult, activeCost) {
       if (!compareTbody || typeof document.createElement !== "function") return;
       var amountForTable = parsedAmount > 0 ? parsedAmount : 50;
       var qty = state.qty;
 
       if (compareSubtitle) {
-        var modeDesc =
+        var qtyStr = qty > 1 ? " × " + qty : "";
+        compareSubtitle.textContent =
           state.mode === "forward"
-            ? "For " + formatMoney(amountForTable, state.currency) + " sale"
-            : "To net " + formatMoney(amountForTable, state.currency);
-        var qtyDesc = qty > 1 ? " × " + qty + " sales" : "";
-        compareSubtitle.textContent = modeDesc + qtyDesc + " (click any row to switch)";
+            ? t("compareSubForward", { amount: formatMoney(amountForTable, state.currency), qty: qtyStr })
+            : t("compareSubReverse", { amount: formatMoney(amountForTable, state.currency), qty: qtyStr });
       }
       if (colPrimaryHead) {
-        colPrimaryHead.textContent = state.mode === "forward" ? "You Keep" : "Charge Price";
+        colPrimaryHead.textContent = state.mode === "forward" ? t("colKeep") : t("colCharge");
       }
 
-      var rows = calculateAllPlatforms(amountForTable, state.mode);
+      var rows = calculateAllPlatforms(amountForTable, state.mode, activeCost);
+      state.lastRows = rows;
       compareTbody.innerHTML = "";
 
       for (var i = 0; i < rows.length; i++) {
@@ -636,12 +845,13 @@
             update();
           });
 
+          var pt = presetText(row.id);
           var tdName = document.createElement("td");
-          tdName.textContent = row.preset.shortName;
+          tdName.textContent = pt.shortName || row.preset.shortName;
           if (isSelected) {
             var tag = document.createElement("span");
             tag.className = "row-tag";
-            tag.textContent = "Selected";
+            tag.textContent = t("tagSelected");
             tdName.appendChild(tag);
           }
 
@@ -671,11 +881,8 @@
           } else {
             var savings = roundCents((currentResult.totalFee - row.result.totalFee) * qty);
             tdDelta.textContent = formatSignedMoney(savings, state.currency);
-            if (savings > 0.005) {
-              tdDelta.className = "num delta-pos";
-            } else if (savings < -0.005) {
-              tdDelta.className = "num delta-neg";
-            }
+            if (savings > 0.005) tdDelta.className = "num delta-pos";
+            else if (savings < -0.005) tdDelta.className = "num delta-neg";
           }
 
           tr.appendChild(tdName);
@@ -697,7 +904,7 @@
       }
 
       affiliateLink.href = affUrl;
-      affiliateLink.textContent = cfg.AFFILIATE_CTA_TEXT || "Compare lower-fee platform";
+      affiliateLink.textContent = t("affCta") || cfg.AFFILIATE_CTA_TEXT || "Compare lower-fee platform";
 
       var altName = cfg.AFFILIATE_COMPARE_NAME || "Systeme.io Free";
       var altLabel = cfg.AFFILIATE_COMPARE_LABEL || "0% platform fee";
@@ -706,33 +913,18 @@
         if (cmp.savingsPerSale > 0.009) {
           var batchCount = state.qty > 1 ? state.qty : 100;
           var batchSavings = roundCents(cmp.savingsPerSale * batchCount);
-          affiliateHeadline.textContent =
-            "Save " +
-            formatMoney(cmp.savingsPerSale, state.currency) +
-            " per sale (" +
-            formatMoney(batchSavings, state.currency) +
-            " per " +
-            batchCount +
-            " sales) with " +
-            altName +
-            " (" +
-            altLabel +
-            " vs. current fees).";
+          affiliateHeadline.textContent = t("affSave", {
+            perSale: formatMoney(cmp.savingsPerSale, state.currency),
+            batch: formatMoney(batchSavings, state.currency),
+            count: batchCount,
+            altName: altName,
+            altLabel: altLabel
+          });
         } else {
-          affiliateHeadline.textContent =
-            "Selling digital downloads with $0/month fixed cost? Compare " +
-            altName +
-            " (" +
-            altLabel +
-            " + standard processing).";
+          affiliateHeadline.textContent = t("affNeutral", { altName: altName, altLabel: altLabel });
         }
       } else {
-        affiliateHeadline.textContent =
-          "Cut platform fees on digital downloads with " +
-          altName +
-          " ($0/month, " +
-          altLabel +
-          ").";
+        affiliateHeadline.textContent = t("affFallback", { altName: altName, altLabel: altLabel });
       }
 
       affiliateBox.hidden = false;
@@ -749,19 +941,26 @@
     function update() {
       var cur = CURRENCIES[state.currency] || CURRENCIES.USD;
       currencyPrefix.textContent = cur.symbol;
+      if (costCurrencyPrefix) costCurrencyPrefix.textContent = cur.symbol;
+      if (goalCurrencyPrefix) goalCurrencyPrefix.textContent = cur.symbol;
 
       var parsed = parseAmount(amountInput.value);
       var customPct = parseAmount(customPctInput ? customPctInput.value : "10");
       var customFixed = parseAmount(customFixedInput ? customFixedInput.value : "0.50");
+      var rawCost = state.useCost && unitCostInput ? parseAmount(unitCostInput.value) : 0;
 
       if (Number.isNaN(parsed) || parsed < 0) {
-        errorMsg.textContent = "Please enter a valid non-negative number (e.g. 29 or 49.99).";
+        errorMsg.textContent = t("errAmount");
         errorMsg.hidden = false;
         return;
       }
-
+      if (state.useCost && (Number.isNaN(rawCost) || rawCost < 0)) {
+        errorMsg.textContent = t("errCostNeg");
+        errorMsg.hidden = false;
+        return;
+      }
       if (state.presetId === "custom" && (Number.isNaN(customPct) || Number.isNaN(customFixed))) {
-        errorMsg.textContent = "Please enter valid numbers for custom percentage and fixed fee.";
+        errorMsg.textContent = t("errCustom");
         errorMsg.hidden = false;
         return;
       }
@@ -773,69 +972,97 @@
 
       var result =
         state.mode === "forward"
-          ? calculateForward(parsed, feeStruct)
-          : calculateReverse(parsed, feeStruct);
+          ? calculateForward(parsed, feeStruct, rawCost)
+          : calculateReverse(parsed, feeStruct, rawCost);
 
       if (result.error) {
-        errorMsg.textContent = result.error;
+        errorMsg.textContent = t(result.error) || result.error;
         errorMsg.hidden = false;
         return;
       }
 
       errorMsg.hidden = true;
       var qty = state.qty;
-      var qtySuffix = qty > 1 ? " (" + qty + " sales)" : "";
+      var hasCost = state.useCost && rawCost > 0;
+      var pt = presetText(state.presetId);
 
       if (state.mode === "forward") {
-        primaryLabel.textContent = "You Keep — Net Payout" + qtySuffix;
+        primaryLabel.textContent = hasCost ? t("primaryForwardProfit") : t("primaryForward");
         primaryValue.textContent = formatMoney(roundCents(result.netPayout * qty), state.currency);
       } else {
-        primaryLabel.textContent = qty > 1 ? "Charge Per Sale (to net " + formatMoney(roundCents(parsed * qty), state.currency) + " total)" : "Charge This Listing Price";
+        primaryLabel.textContent =
+          qty > 1
+            ? t("primaryReverseMulti", { total: formatMoney(roundCents(parsed * qty), state.currency) })
+            : t("primaryReverse");
         primaryValue.textContent = formatMoney(result.grossPrice, state.currency);
       }
 
       if (effectiveBadge) {
-        effectiveBadge.textContent = formatPercent(result.effectiveRate) + " total fee";
+        effectiveBadge.textContent = t("totalFeeBadge", { rate: formatPercent(result.effectiveRate) });
+      }
+      if (marginBadge) {
+        if (hasCost && result.grossPrice > 0) {
+          marginBadge.textContent = t("marginBadge", { rate: formatPercent(result.profitMargin) });
+          marginBadge.hidden = false;
+        } else {
+          marginBadge.hidden = true;
+        }
       }
 
       if (result.netPayout < 0) {
         primaryValue.classList.add("negative");
-        resultWarning.textContent = "Sale price is lower than total fees, resulting in a net loss.";
+        resultWarning.textContent = t("lossWarning");
         resultWarning.hidden = false;
       } else {
         primaryValue.classList.remove("negative");
         resultWarning.hidden = true;
       }
 
-      if (labelGross) labelGross.textContent = qty > 1 ? "Total Gross Revenue (" + qty + " × " + formatMoney(result.grossPrice, state.currency) + ")" : "Listing Price (Gross)";
-      if (labelNet) labelNet.textContent = "Net Payout" + qtySuffix;
+      if (labelGross) {
+        labelGross.textContent =
+          qty > 1
+            ? t("rowGrossMulti", { n: qty, price: formatMoney(result.grossPrice, state.currency) })
+            : t("rowGross");
+      }
+      if (labelNet) labelNet.textContent = hasCost ? t("rowProfit") : t("rowNet");
 
       rowGross.textContent = formatMoney(roundCents(result.grossPrice * qty), state.currency);
-      rowPlatformLabel.textContent = feeStruct.preset.platformLabel;
+      rowPlatformLabel.textContent = pt.platformLabel || feeStruct.preset.platformLabel;
       rowPlatform.textContent = "-" + formatMoney(roundCents(result.platformFee * qty), state.currency);
-      rowProcLabel.textContent = feeStruct.preset.procLabel;
+      rowProcLabel.textContent = pt.procLabel || feeStruct.preset.procLabel;
       rowProc.textContent = "-" + formatMoney(roundCents(result.procFee * qty), state.currency);
       rowTotalFee.textContent = "-" + formatMoney(roundCents(result.totalFee * qty), state.currency);
+
+      if (rowCostItem && valUnitCost) {
+        rowCostItem.hidden = !hasCost;
+        valUnitCost.textContent = "-" + formatMoney(roundCents(result.unitCost * qty), state.currency);
+      }
+      if (rowMarginItem && valMargin) {
+        rowMarginItem.hidden = !hasCost;
+        valMargin.textContent = formatPercent(result.profitMargin);
+      }
+
       rowNet.textContent = formatMoney(roundCents(result.netPayout * qty), state.currency);
       rowEffective.textContent = formatPercent(result.effectiveRate);
 
       updateSplitBar(result);
-      updateComparisonTable(parsed, result);
+      updateGoalPlanner(result);
+      updateComparisonTable(parsed, result, rawCost);
       updateAffiliateBox(result);
       syncUrl();
 
-      var modeTitle =
-        state.mode === "forward"
-          ? "Forward (Sale Price -> Net Payout)"
-          : "Reverse (Target Net -> Listing Price)";
-      state.lastCopyText = [
-        feeStruct.preset.name + " — " + modeTitle + qtySuffix,
-        "Listing Price: " + formatMoney(result.grossPrice, state.currency) + (qty > 1 ? " (Total: " + formatMoney(roundCents(result.grossPrice * qty), state.currency) + ")" : ""),
-        "Platform Fee: " + formatMoney(roundCents(result.platformFee * qty), state.currency),
-        "Processing Fee: " + formatMoney(roundCents(result.procFee * qty), state.currency),
-        "Total Fees: " + formatMoney(roundCents(result.totalFee * qty), state.currency) + " (" + formatPercent(result.effectiveRate) + ")",
-        "Net Payout: " + formatMoney(roundCents(result.netPayout * qty), state.currency)
-      ].join("\n");
+      var lines = [
+        (pt.name || feeStruct.preset.name) + " (" + (state.mode === "forward" ? t("modeForward") : t("modeReverse")) + ")",
+        t("rowGross") + ": " + formatMoney(roundCents(result.grossPrice * qty), state.currency),
+        (pt.platformLabel || feeStruct.preset.platformLabel) + ": -" + formatMoney(roundCents(result.platformFee * qty), state.currency),
+        (pt.procLabel || feeStruct.preset.procLabel) + ": -" + formatMoney(roundCents(result.procFee * qty), state.currency),
+        t("rowTotalFees") + ": -" + formatMoney(roundCents(result.totalFee * qty), state.currency) + " (" + formatPercent(result.effectiveRate) + ")"
+      ];
+      if (hasCost) {
+        lines.push(t("rowUnitCost") + ": -" + formatMoney(roundCents(result.unitCost * qty), state.currency));
+      }
+      lines.push((hasCost ? t("rowProfit") : t("rowNet")) + ": " + formatMoney(roundCents(result.netPayout * qty), state.currency));
+      state.lastCopyText = lines.join("\n");
     }
 
     function setMode(nextMode) {
@@ -843,19 +1070,21 @@
       var isForward = nextMode === "forward";
       modeForwardBtn.setAttribute("aria-pressed", String(isForward));
       modeReverseBtn.setAttribute("aria-pressed", String(!isForward));
-      amountLabel.textContent = isForward
-        ? "Product Listing Price"
-        : "Desired Net Payout (Per Sale)";
+      amountLabel.textContent = isForward ? t("labelAmountForward") : t("labelAmountReverse");
       update();
     }
 
-    modeForwardBtn.addEventListener("click", function () {
-      setMode("forward");
-    });
+    if (langSelect) {
+      langSelect.addEventListener("change", function () {
+        state.lang = langSelect.value;
+        applyStaticLanguage();
+        renderAddons();
+        update();
+      });
+    }
 
-    modeReverseBtn.addEventListener("click", function () {
-      setMode("reverse");
-    });
+    modeForwardBtn.addEventListener("click", function () { setMode("forward"); });
+    modeReverseBtn.addEventListener("click", function () { setMode("reverse"); });
 
     presetSelect.addEventListener("change", function () {
       state.presetId = presetSelect.value;
@@ -871,12 +1100,32 @@
     amountInput.addEventListener("input", update);
     if (customPctInput) customPctInput.addEventListener("input", update);
     if (customFixedInput) customFixedInput.addEventListener("input", update);
+    if (unitCostInput) unitCostInput.addEventListener("input", update);
+    if (goalInput) goalInput.addEventListener("input", update);
+
+    if (costToggle) {
+      costToggle.addEventListener("change", function () {
+        state.useCost = Boolean(costToggle.checked);
+        if (costInputs) costInputs.hidden = !state.useCost;
+        update();
+      });
+    }
 
     var quickButtons = document.querySelectorAll("[data-quick-amount]");
     for (var q = 0; q < quickButtons.length; q++) {
       quickButtons[q].addEventListener("click", function (ev) {
         amountInput.value = ev.currentTarget.getAttribute("data-quick-amount");
         update();
+      });
+    }
+
+    var goalButtons = document.querySelectorAll("[data-goal]");
+    for (var g = 0; g < goalButtons.length; g++) {
+      goalButtons[g].addEventListener("click", function (ev) {
+        if (goalInput) {
+          goalInput.value = ev.currentTarget.getAttribute("data-goal");
+          update();
+        }
       });
     }
 
@@ -889,33 +1138,77 @@
       });
     }
 
+    function showToast(msg) {
+      if (!copyStatus) return;
+      copyStatus.textContent = msg;
+      setTimeout(function () {
+        copyStatus.textContent = "";
+      }, 2200);
+    }
+
     function copyText(text, label) {
-      function showStatus() {
-        copyStatus.textContent = label;
-        setTimeout(function () {
-          copyStatus.textContent = "";
-        }, 2000);
-      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(showStatus, function () {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast(label);
+        }, function () {
           fallbackCopy(text);
-          showStatus();
+          showToast(label);
         });
       } else {
         fallbackCopy(text);
-        showStatus();
+        showToast(label);
       }
     }
 
     copyBtn.addEventListener("click", function () {
       if (!state.lastCopyText) return;
-      copyText(state.lastCopyText, "Breakdown copied.");
+      copyText(state.lastCopyText, t("copiedBreakdown"));
     });
 
     if (shareBtn) {
       shareBtn.addEventListener("click", function () {
         var shareUrl = (root.location && root.location.href) ? root.location.href : (cfg.SITE_URL || "");
-        copyText(shareUrl, "Share link copied.");
+        copyText(shareUrl, t("copiedShare"));
+      });
+    }
+
+    if (csvBtn) {
+      csvBtn.addEventListener("click", function () {
+        if (!state.lastRows || !state.lastRows.length) return;
+        var qty = state.qty;
+        var header = ["Platform", "Formula", "Currency", "Volume", "Gross", "PlatformFee", "ProcessingFee", "TotalFees", "EffectiveRate%", "UnitCost", "NetPayout"];
+        var lines = [header.join(",")];
+        for (var i = 0; i < state.lastRows.length; i++) {
+          var r = state.lastRows[i];
+          var res = r.result;
+          var pt = presetText(r.id);
+          var vals = [
+            '"' + String(pt.shortName || r.preset.shortName).replace(/"/g, '""') + '"',
+            '"' + String(r.preset.formulaText).replace(/"/g, '""') + '"',
+            state.currency,
+            qty,
+            roundCents(res.grossPrice * qty).toFixed(2),
+            roundCents(res.platformFee * qty).toFixed(2),
+            roundCents(res.procFee * qty).toFixed(2),
+            roundCents(res.totalFee * qty).toFixed(2),
+            res.effectiveRate.toFixed(2),
+            roundCents((res.unitCost || 0) * qty).toFixed(2),
+            roundCents(res.netPayout * qty).toFixed(2)
+          ];
+          lines.push(vals.join(","));
+        }
+        try {
+          var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "fee-comparison-" + state.currency.toLowerCase() + ".csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(t("exportedCsv"));
+        } catch (e) {}
       });
     }
 
@@ -927,12 +1220,11 @@
       ta.style.left = "-9999px";
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand("copy");
-      } catch (e) {}
+      try { document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
     }
 
+    applyStaticLanguage();
     renderAddons();
     updateQtyButtons();
     setMode(state.mode);
