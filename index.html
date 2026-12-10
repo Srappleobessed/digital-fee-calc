@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://payout-net-calc.100tools.workers.dev/">
   <meta name="google-site-verification" content="D_LdFffEVm0AC6YYYstZpQYm0P1f88Gfh-eggj6rZDw">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261210">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -164,6 +164,104 @@
       <p class="error-msg">Enable JavaScript for the interactive sliders and live calculator. Tables and formulas stay readable below.</p>
     </noscript>
 
+    <section id="tax-section" class="editorial-section top-section" aria-labelledby="tax-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="tax-heading" data-i18n="taxTitle">Now let the taxman take a bite</h2>
+          <p class="lead" data-i18n="taxSub">Slide your yearly income, switch cities, and see your real post-tax take-home, mandatory insurance, and Tax Freedom Day.</p>
+        </div>
+      </div>
+
+      <div id="tax-country-pills" class="tax-pills-row" role="group" aria-label="Country"></div>
+      <select id="tax-country-select" class="sr-only-select" aria-hidden="true" tabindex="-1">
+        <option value="US">US</option>
+        <option value="JP">JP</option>
+        <option value="GB">GB</option>
+        <option value="AU">AU</option>
+        <option value="NZ">NZ</option>
+        <option value="CA">CA</option>
+        <option value="SG">SG</option>
+        <option value="AE">AE</option>
+        <option value="CH">CH</option>
+        <option value="DE">DE</option>
+        <option value="FR">FR</option>
+        <option value="ES">ES</option>
+        <option value="IT">IT</option>
+        <option value="PT">PT</option>
+        <option value="KR">KR</option>
+        <option value="TH">TH</option>
+      </select>
+
+      <div id="tax-region-pills" class="tax-pills-row" role="group" aria-label="City or Region"></div>
+      <select id="tax-region-select" class="sr-only-select" aria-hidden="true" tabindex="-1"></select>
+
+      <div class="tax-income-stage">
+        <div class="tax-income-top">
+          <label for="tax-income-input" data-i18n="taxIncomeLabel">Yearly net income</label>
+          <button type="button" id="tax-sync-btn" class="secondary-btn" data-i18n="taxSyncBtn">Pull from fee calc &times; 12 mo</button>
+        </div>
+        <div class="big-amount-wrap">
+          <span id="tax-currency-prefix" class="big-currency" aria-hidden="true">$</span>
+          <input type="text" id="tax-income-input" inputmode="decimal" value="80000" autocomplete="off">
+        </div>
+        <input type="range" id="tax-income-slider" class="tactile-slider" min="0" max="300000" step="1000" value="80000" aria-label="Annual income slider">
+        <p id="tax-region-note" class="field-note"></p>
+      </div>
+
+      <div class="tax-freedom-banner">
+        <p class="tax-freedom-kicker" data-i18n="taxFreedomLabel">Your Tax Freedom Day</p>
+        <p id="tax-freedom-text" class="tax-freedom-text"></p>
+        <div class="year-bar" aria-label="Year split between taxes and your pocket">
+          <div id="year-tax-seg" class="year-tax" style="width: 30%;"></div>
+          <div id="year-yours-seg" class="year-yours" style="width: 70%;"></div>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="taxMetricNational">National tax</p>
+          <p id="tax-val-national" class="metric-value">$0</p>
+        </div>
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="taxMetricLocal">City / local tax</p>
+          <p id="tax-val-local" class="metric-value">$0</p>
+        </div>
+        <div class="stat-item">
+          <p class="metric-label" data-i18n="taxMetricInsurance">Social insurance</p>
+          <p id="tax-val-insurance" class="metric-value">$0</p>
+        </div>
+        <div class="stat-item highlight">
+          <p class="metric-label" data-i18n="taxMetricTakeHome">Real take-home</p>
+          <p id="tax-val-takehome" class="metric-value">$0</p>
+          <p id="tax-val-effective" class="metric-sub"></p>
+        </div>
+      </div>
+
+      <h3 data-i18n="taxBracketsHeading">Progressive tax ladder</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="taxColRange">Taxable slice</th>
+              <th class="num" data-i18n="taxColRate">Rate</th>
+              <th data-i18n="taxColStatus">You</th>
+            </tr>
+          </thead>
+          <tbody id="tax-brackets-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 data-i18n="taxInsuranceHeading">Mandatory insurance &amp; pension cheat sheet (2026)</h3>
+      <div id="tax-insurance-grid" class="insurance-grid"></div>
+
+      <div class="tax-sources-bar">
+        <span id="tax-sources-label">Official sources monitored:</span>
+        <span id="tax-sources-links"></span>
+      </div>
+      <p class="field-note" data-i18n="taxDisclaimer">Quick single/self-employed estimate for planning. Double-check exact deductions with official tax authorities.</p>
+    </section>
+
+    <section id="fee-section" class="editorial-section" aria-label="Platform fee calculator">
     <div class="workspace-grid">
       <section aria-label="Calculator controls">
         <div class="mode-toggle" role="group" aria-label="Calculation mode">
@@ -341,6 +439,7 @@
       </div>
       <p class="affiliate-disclosure" data-i18n="affDisclosure">Affiliate note: signing up via this link may earn us a small commission at zero extra cost to you.</p>
     </aside>
+    </section>
 
     <section class="editorial-section" aria-labelledby="rates-heading">
       <div class="section-head">
@@ -394,103 +493,6 @@
       </div>
     </section>
 
-    <section class="editorial-section" aria-labelledby="tax-heading">
-      <div class="section-head">
-        <div>
-          <h2 id="tax-heading" data-i18n="taxTitle">Now let the taxman take a bite</h2>
-          <p class="lead" data-i18n="taxSub">Slide your yearly income, switch cities, and see your real post-tax take-home, mandatory insurance, and Tax Freedom Day.</p>
-        </div>
-      </div>
-
-      <div id="tax-country-pills" class="tax-pills-row" role="group" aria-label="Country"></div>
-      <select id="tax-country-select" class="sr-only-select" aria-hidden="true" tabindex="-1">
-        <option value="US">US</option>
-        <option value="JP">JP</option>
-        <option value="GB">GB</option>
-        <option value="AU">AU</option>
-        <option value="NZ">NZ</option>
-        <option value="CA">CA</option>
-        <option value="SG">SG</option>
-        <option value="AE">AE</option>
-        <option value="CH">CH</option>
-        <option value="DE">DE</option>
-        <option value="FR">FR</option>
-        <option value="ES">ES</option>
-        <option value="IT">IT</option>
-        <option value="PT">PT</option>
-        <option value="KR">KR</option>
-        <option value="TH">TH</option>
-      </select>
-
-      <div id="tax-region-pills" class="tax-pills-row" role="group" aria-label="City or Region"></div>
-      <select id="tax-region-select" class="sr-only-select" aria-hidden="true" tabindex="-1"></select>
-
-      <div class="tax-income-stage">
-        <div class="tax-income-top">
-          <label for="tax-income-input" data-i18n="taxIncomeLabel">Yearly net income</label>
-          <button type="button" id="tax-sync-btn" class="secondary-btn" data-i18n="taxSyncBtn">Pull from above &times; 12 mo</button>
-        </div>
-        <div class="big-amount-wrap">
-          <span id="tax-currency-prefix" class="big-currency" aria-hidden="true">$</span>
-          <input type="text" id="tax-income-input" inputmode="decimal" value="80000" autocomplete="off">
-        </div>
-        <input type="range" id="tax-income-slider" class="tactile-slider" min="0" max="300000" step="1000" value="80000" aria-label="Annual income slider">
-        <p id="tax-region-note" class="field-note"></p>
-      </div>
-
-      <div class="tax-freedom-banner">
-        <p class="tax-freedom-kicker" data-i18n="taxFreedomLabel">Your Tax Freedom Day</p>
-        <p id="tax-freedom-text" class="tax-freedom-text"></p>
-        <div class="year-bar" aria-label="Year split between taxes and your pocket">
-          <div id="year-tax-seg" class="year-tax" style="width: 30%;"></div>
-          <div id="year-yours-seg" class="year-yours" style="width: 70%;"></div>
-        </div>
-      </div>
-
-      <div class="stat-strip">
-        <div class="stat-item">
-          <p class="metric-label" data-i18n="taxMetricNational">National tax</p>
-          <p id="tax-val-national" class="metric-value">$0</p>
-        </div>
-        <div class="stat-item">
-          <p class="metric-label" data-i18n="taxMetricLocal">City / local tax</p>
-          <p id="tax-val-local" class="metric-value">$0</p>
-        </div>
-        <div class="stat-item">
-          <p class="metric-label" data-i18n="taxMetricInsurance">Social insurance</p>
-          <p id="tax-val-insurance" class="metric-value">$0</p>
-        </div>
-        <div class="stat-item highlight">
-          <p class="metric-label" data-i18n="taxMetricTakeHome">Real take-home</p>
-          <p id="tax-val-takehome" class="metric-value">$0</p>
-          <p id="tax-val-effective" class="metric-sub"></p>
-        </div>
-      </div>
-
-      <h3 data-i18n="taxBracketsHeading">Progressive tax ladder</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="taxColRange">Taxable slice</th>
-              <th class="num" data-i18n="taxColRate">Rate</th>
-              <th data-i18n="taxColStatus">You</th>
-            </tr>
-          </thead>
-          <tbody id="tax-brackets-tbody"></tbody>
-        </table>
-      </div>
-
-      <h3 data-i18n="taxInsuranceHeading">Mandatory insurance &amp; pension cheat sheet (2026)</h3>
-      <div id="tax-insurance-grid" class="insurance-grid"></div>
-
-      <div class="tax-sources-bar">
-        <span id="tax-sources-label">Official sources monitored:</span>
-        <span id="tax-sources-links"></span>
-      </div>
-      <p class="field-note" data-i18n="taxDisclaimer">Quick single/self-employed estimate for planning. Double-check exact deductions with official tax authorities.</p>
-    </section>
-
     <section class="editorial-section" aria-labelledby="faq-heading">
       <h2 id="faq-heading" data-i18n="faqTitle">Quick answers</h2>
       <div id="faq-list"></div>
@@ -522,9 +524,9 @@ Reverse (Listing Price to Pocket a Target Amount):
     <p data-i18n="footerNote">Made independently. All brand names belong to their owners. Estimates only — always confirm live rates.</p>
   </footer>
 
-  <script src="config.js"></script>
-  <script src="i18n.js"></script>
-  <script src="tax-data.js"></script>
-  <script src="calculator.js"></script>
+  <script src="config.js?v=20261210"></script>
+  <script src="i18n.js?v=20261210"></script>
+  <script src="tax-data.js?v=20261210"></script>
+  <script src="calculator.js?v=20261210"></script>
 </body>
 </html>

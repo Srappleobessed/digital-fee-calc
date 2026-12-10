@@ -63,7 +63,7 @@ body {
   max-width: 1020px;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
   line-height: 1.55;
   text-align: left;
   -webkit-font-smoothing: antialiased;
@@ -320,20 +320,20 @@ header {
 
 h1 {
   margin: 0 0 8px;
-  font-family: Georgia, "Hiragino Mincho ProN", "Yu Mincho", serif;
-  font-size: clamp(1.75rem, 3.6vw, 2.35rem);
-  font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -0.025em;
+  font-family: inherit;
+  font-size: clamp(1.75rem, 3.6vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
 }
 
 h2 {
   margin: 0 0 6px;
-  font-family: Georgia, "Hiragino Mincho ProN", "Yu Mincho", serif;
-  font-size: 1.32rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
 }
 
 h3 {
@@ -1143,6 +1143,12 @@ input[type="range"].tactile-slider::-moz-range-thumb {
   padding-top: 34px;
   margin-top: 34px;
   border-top: 1px solid var(--border);
+}
+
+.editorial-section.top-section {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
 }
 
 .section-head {
