@@ -3,50 +3,134 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About &amp; Fee Sources — Digital Product Fee Calculator</title>
-  <meta name="description" content="Methodology, calculation formulas, and official pricing sources used by the Digital Product Fee & Reverse Price Calculator.">
+  <title>About &amp; Official Sources — TakeHome.</title>
+  <meta name="description" content="How TakeHome calculates 16-country progressive taxes, mandatory social insurance, and 64 payment/platform fees — plus every official source monitored.">
   <link rel="canonical" href="https://payout-net-calc.100tools.workers.dev/about">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261210e">
 </head>
-<body>
+<body data-page="about">
   <header>
-    <nav class="site-nav" aria-label="Primary">
-      <a href="/">Calculator</a>
-      <a href="/about" aria-current="page">About &amp; Sources</a>
-      <a href="/privacy">Privacy &amp; Disclosure</a>
-    </nav>
-    <h1>About &amp; Fee Sources</h1>
-    <p class="lead">How this calculator computes forward payouts, reverse listing prices, and where every fee rate comes from.</p>
+    <div class="header-bar">
+      <div class="brand-group">
+        <a href="/" class="brand-mark" data-keep-lang>TakeHome<span class="brand-dot" aria-hidden="true"></span></a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/" data-keep-lang data-pi18n="navCalc">Calculator</a>
+          <a href="/about" aria-current="page" data-keep-lang data-pi18n="navAbout">Sources</a>
+          <a href="/privacy" data-keep-lang data-pi18n="navPrivacy">Privacy</a>
+        </nav>
+      </div>
+      <div class="header-controls">
+        <div class="lang-picker" id="lang-picker">
+          <button type="button" id="lang-trigger" class="lang-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Change language">
+            <svg class="globe-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M2 12h20"></path>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span id="lang-trigger-label">English</span>
+            <svg class="chevron-icon" viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 8l4 4 4-4"></path>
+            </svg>
+          </button>
+          <div id="lang-menu" class="lang-menu" role="menu" aria-label="Select language" hidden>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="true" data-lang-choice="en"><span class="lang-native">English</span><span class="lang-code">EN</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="ja"><span class="lang-native">日本語</span><span class="lang-code">JA</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="de"><span class="lang-native">Deutsch</span><span class="lang-code">DE</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="ko"><span class="lang-native">한국어</span><span class="lang-code">KO</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="es"><span class="lang-native">Español</span><span class="lang-code">ES</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="it"><span class="lang-native">Italiano</span><span class="lang-code">IT</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="fr"><span class="lang-native">Français</span><span class="lang-code">FR</span></button>
+          </div>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">Dark</button>
+      </div>
+    </div>
+    <h1 data-pi18n="aboutTitle">About &amp; Official Sources</h1>
+    <p class="lead" data-pi18n="aboutLead">How TakeHome calculates 16-country progressive taxes, mandatory social insurance, and 64 payment/platform fees — plus every official source we monitor.</p>
+    <div class="lang-bar" role="group" aria-label="Languages">
+      <span class="lang-bar-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M2 12h20"></path>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span>A/あ</span>
+      </span>
+      <button type="button" class="lang-pill" data-lang-choice="en" aria-pressed="true">English</button>
+      <button type="button" class="lang-pill" data-lang-choice="ja" aria-pressed="false">日本語</button>
+      <button type="button" class="lang-pill" data-lang-choice="de" aria-pressed="false">Deutsch</button>
+      <button type="button" class="lang-pill" data-lang-choice="ko" aria-pressed="false">한국어</button>
+      <button type="button" class="lang-pill" data-lang-choice="es" aria-pressed="false">Español</button>
+      <button type="button" class="lang-pill" data-lang-choice="it" aria-pressed="false">Italiano</button>
+      <button type="button" class="lang-pill" data-lang-choice="fr" aria-pressed="false">Français</button>
+    </div>
   </header>
 
   <main>
-    <h2>Purpose</h2>
-    <p>Digital Product Fee &amp; Reverse Price Calculator is a lightweight, client-side utility built for independent digital creators. It lets you estimate net take-home pay or reverse-calculate the exact listing price needed to reach a target net payout across popular creator and checkout platforms.</p>
+    <section class="editorial-section top-section">
+      <h2 data-pi18n="aboutH2Purpose">Purpose</h2>
+      <p data-pi18n="aboutPPurpose">TakeHome is a fast, 100% client-side calculator for independent creators, freelancers, and small merchants. It helps you estimate real post-tax take-home pay across 16 countries (378 prefectures, states, provinces, and cantons), compare 64 global &amp; local payment methods (PayPay, Visa, Mastercard, Amex, JCB, Stripe, PayPal, Gumroad, and more), and reverse-calculate the exact price to charge.</p>
+    </section>
 
-    <h2>Calculation Method</h2>
-    <p>In forward mode, platform fees and payment processing fees are each rounded to the nearest cent and subtracted from the gross listing price. In reverse mode, the calculator solves <code>(Target Net + Fixed Fees) / (1 - Percentage Fees)</code> and verifies the result to the exact cent so that applying forward fees to the suggested price meets or exceeds your desired net payout.</p>
-    <p>Sales tax, VAT, GST, and foreign-exchange spreads depend on customer location and payout bank settings and are excluded from base fee estimates unless selected as an explicit surcharge option.</p>
+    <section class="editorial-section">
+      <h2 data-pi18n="aboutH2Method">Calculation Method</h2>
+      <p data-pi18n="aboutPMethod1">For taxes and social insurance, TakeHome applies each country's 2026 progressive marginal tax brackets slice by slice, applies standard deductions and regional/municipal/cantonal overrides, and estimates mandatory self-employed health, pension, and social contributions.</p>
+      <p data-pi18n="aboutPMethod2">For payment and platform fees, forward mode rounds platform and processing fees to the currency's smallest unit and subtracts them from the listing price. Reverse mode solves (Target Net + Costs + Fixed Fees) / (1 - Percentage Fees) and verifies the result to the exact cent so your take-home meets or exceeds your goal.</p>
+      <p data-pi18n="aboutPMethod3">Sales tax, VAT, GST, and bank FX spreads vary by buyer location and account settings and are excluded from base fee estimates unless explicitly toggled.</p>
+    </section>
 
-    <h2>Official Fee Sources (Last Verified: December 2026)</h2>
-    <ul>
-      <li>Gumroad Pricing &amp; Fees: <a href="https://gumroad.com/pricing" target="_blank" rel="noopener noreferrer">gumroad.com/pricing</a> and <a href="https://gumroad.com/help/article/66-gumroads-fees" target="_blank" rel="noopener noreferrer">gumroad.com/help/article/66-gumroads-fees</a></li>
-      <li>Lemon Squeezy Pricing: <a href="https://www.lemonsqueezy.com/pricing" target="_blank" rel="noopener noreferrer">lemonsqueezy.com/pricing</a></li>
-      <li>Payhip Pricing: <a href="https://payhip.com/pricing" target="_blank" rel="noopener noreferrer">payhip.com/pricing</a></li>
-      <li>Stripe Pricing: <a href="https://stripe.com/pricing" target="_blank" rel="noopener noreferrer">stripe.com/pricing</a></li>
-      <li>PayPal US Business Fees: <a href="https://www.paypal.com/us/business/paypal-business-fees" target="_blank" rel="noopener noreferrer">paypal.com/us/business/paypal-business-fees</a></li>
-    </ul>
+    <section class="editorial-section">
+      <h2 data-pi18n="aboutH2TaxSources">Official Tax &amp; Insurance Authorities Monitored (16 Countries — 2026)</h2>
+      <ul>
+        <li>United States (IRS): <a href="https://www.irs.gov/newsroom/irs-provides-tax-inflation-adjustments-for-tax-year-2026" target="_blank" rel="noopener noreferrer">irs.gov</a></li>
+        <li>Japan (国税庁 NTA / 日本年金機構): <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" target="_blank" rel="noopener noreferrer">nta.go.jp</a> · <a href="https://www.nenkin.go.jp/service/kokunen/hokenryo/hokenryo.html" target="_blank" rel="noopener noreferrer">nenkin.go.jp</a></li>
+        <li>United Kingdom (GOV.UK / HMRC): <a href="https://www.gov.uk/income-tax-rates" target="_blank" rel="noopener noreferrer">gov.uk/income-tax-rates</a></li>
+        <li>Australia (ATO): <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener noreferrer">ato.gov.au</a></li>
+        <li>New Zealand (IRD): <a href="https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals" target="_blank" rel="noopener noreferrer">ird.govt.nz</a></li>
+        <li>Canada (CRA): <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html" target="_blank" rel="noopener noreferrer">canada.ca</a></li>
+        <li>Singapore (IRAS): <a href="https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates" target="_blank" rel="noopener noreferrer">iras.gov.sg</a></li>
+        <li>UAE / Dubai (FTA): <a href="https://tax.gov.ae/" target="_blank" rel="noopener noreferrer">tax.gov.ae</a></li>
+        <li>Switzerland (ESTV): <a href="https://swisstaxcalculator.estv.admin.ch/" target="_blank" rel="noopener noreferrer">estv.admin.ch</a></li>
+        <li>Germany (BMF): <a href="https://www.bmf-steuerrechner.de/" target="_blank" rel="noopener noreferrer">bmf-steuerrechner.de</a></li>
+        <li>France (impots.gouv.fr / URSSAF): <a href="https://www.impots.gouv.fr/" target="_blank" rel="noopener noreferrer">impots.gouv.fr</a> · <a href="https://www.autoentrepreneur.urssaf.fr/" target="_blank" rel="noopener noreferrer">urssaf.fr</a></li>
+        <li>Spain (Agencia Tributaria): <a href="https://sede.agenciatributaria.gob.es/" target="_blank" rel="noopener noreferrer">agenciatributaria.gob.es</a></li>
+        <li>Italy (Agenzia delle Entrate): <a href="https://www.agenziaentrate.gov.it/" target="_blank" rel="noopener noreferrer">agenziaentrate.gov.it</a></li>
+        <li>Portugal (Portal das Finanças): <a href="https://info.portaldasfinancas.gov.pt/" target="_blank" rel="noopener noreferrer">portaldasfinancas.gov.pt</a></li>
+        <li>South Korea (국세청 NTS): <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2227&amp;cntntsId=7667" target="_blank" rel="noopener noreferrer">nts.go.kr</a></li>
+        <li>Thailand (Revenue Department): <a href="https://www.rd.go.th/english/" target="_blank" rel="noopener noreferrer">rd.go.th</a></li>
+      </ul>
+    </section>
 
-    <h2>Independence Disclaimer</h2>
-    <p>This site is an independent tool and is not affiliated with, endorsed by, or sponsored by Gumroad, Stripe, PayPal, Lemon Squeezy, or Payhip. All trademarks and brand names belong to their respective owners.</p>
+    <section class="editorial-section">
+      <h2 data-pi18n="aboutH2FeeSources">Official Payment &amp; Platform Fee Sources (Verified Dec 2026)</h2>
+      <ul>
+        <li>Stripe Pricing (Global &amp; Local): <a href="https://stripe.com/pricing" target="_blank" rel="noopener noreferrer">stripe.com/pricing</a></li>
+        <li>PayPal Business Fees: <a href="https://www.paypal.com/us/business/paypal-business-fees" target="_blank" rel="noopener noreferrer">paypal.com/us/business/paypal-business-fees</a></li>
+        <li>PayPay Japan Merchant Fees: <a href="https://paypay.ne.jp/store/" target="_blank" rel="noopener noreferrer">paypay.ne.jp/store</a></li>
+        <li>Square Pricing (US / Japan / Global): <a href="https://squareup.com/us/en/payments/our-fees" target="_blank" rel="noopener noreferrer">squareup.com</a></li>
+        <li>Gumroad Pricing &amp; Fees: <a href="https://gumroad.com/pricing" target="_blank" rel="noopener noreferrer">gumroad.com/pricing</a></li>
+        <li>Lemon Squeezy Pricing: <a href="https://www.lemonsqueezy.com/pricing" target="_blank" rel="noopener noreferrer">lemonsqueezy.com/pricing</a></li>
+        <li>Payhip Pricing: <a href="https://payhip.com/pricing" target="_blank" rel="noopener noreferrer">payhip.com/pricing</a></li>
+        <li>Toss Payments (Korea) / Satispay (Italy) / BOOTH &amp; BASE (Japan): <a href="https://www.tosspayments.com/" target="_blank" rel="noopener noreferrer">tosspayments.com</a> · <a href="https://www.satispay.com/" target="_blank" rel="noopener noreferrer">satispay.com</a> · <a href="https://booth.pm/" target="_blank" rel="noopener noreferrer">booth.pm</a></li>
+      </ul>
+    </section>
+
+    <section class="editorial-section">
+      <h2 data-pi18n="aboutH2Disclaimer">Independence Disclaimer</h2>
+      <p data-pi18n="aboutPDisclaimer">TakeHome is an independent tool and is not affiliated with, endorsed by, or sponsored by Visa, Mastercard, American Express, JCB, PayPay, Stripe, PayPal, Gumroad, Lemon Squeezy, Payhip, or any government tax authority. All trademarks belong to their respective owners.</p>
+    </section>
   </main>
 
   <footer>
     <nav aria-label="Footer">
-      <a href="/">Calculator</a>
-      <a href="/about">About &amp; Official Sources</a>
-      <a href="/privacy">Privacy &amp; Affiliate Disclosure</a>
+      <a href="/" data-keep-lang data-pi18n="navCalc">Calculator</a>
+      <a href="/about" data-keep-lang data-pi18n="navAbout">Sources</a>
+      <a href="/privacy" data-keep-lang data-pi18n="navPrivacy">Privacy</a>
     </nav>
-    <p><a href="/">&larr; Back to Calculator</a></p>
+    <p><a href="/" data-keep-lang data-pi18n="backCalc">&larr; Back to Calculator</a></p>
+    <p data-pi18n="footerNote">Made independently. All brand names belong to their owners. Estimates only — always confirm live rates.</p>
   </footer>
+
+  <script src="pages-i18n.js?v=20261210e"></script>
 </body>
 </html>

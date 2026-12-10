@@ -1,5 +1,6 @@
 // Automated calculation, unit-cost, goal-planner, 7-country tax & 7-language i18n test suite
 load("i18n.js");
+load("pages-i18n.js");
 load("tax-data.js");
 load("tax-regions-all.js");
 load("calculator.js");
@@ -385,6 +386,22 @@ assert(E.filterPresets("ALL", "afterpay").indexOf("afterpay") !== -1, "Search af
 assert(E.filterPresets("ALL", "tabby").indexOf("tabby_ae") !== -1, "Search tabby -> tabby_ae");
 assert(E.filterPresets("ALL", "interac").indexOf("interac_ca") !== -1, "Search interac -> interac_ca");
 assert(E.filterPresets("ALL", "sepa").indexOf("sepa_eu") !== -1, "Search sepa -> sepa_eu");
+
+// 19. About & Privacy Pages Full 7-Language Coverage
+var PI = globalThis.PAGES_I18N;
+assert(Boolean(PI), "PAGES_I18N loaded");
+var enPageKeys = Object.keys(PI.DICT.en);
+for (var pl = 0; pl < PI.SUPPORTED.length; pl++) {
+  var pCode = PI.SUPPORTED[pl];
+  var pDict = PI.DICT[pCode];
+  assert(Boolean(pDict), "Subpage dict exists: " + pCode);
+  for (var pk = 0; pk < enPageKeys.length; pk++) {
+    assert(typeof pDict[enPageKeys[pk]] === "string" && pDict[enPageKeys[pk]].length > 0, "Subpage key " + pCode + "." + enPageKeys[pk]);
+  }
+}
+assertEq(PI.detectLang(null), "en", "Subpages default to English");
+assertEq(PI.detectLang("ja"), "ja", "Subpages honor ?lang=ja");
+assertEq(PI.detectLang("fr"), "fr", "Subpages honor ?lang=fr");
 
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {

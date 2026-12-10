@@ -3,47 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy Policy &amp; Affiliate Disclosure — Digital Product Fee Calculator</title>
-  <meta name="description" content="Zero-tracking privacy policy and FTC-compliant affiliate disclosure for the Digital Product Fee & Reverse Price Calculator.">
+  <title>Privacy Policy &amp; Affiliate Disclosure — TakeHome.</title>
+  <meta name="description" content="Zero-tracking privacy policy and transparent affiliate disclosure for TakeHome in 7 languages.">
   <link rel="canonical" href="https://payout-net-calc.100tools.workers.dev/privacy">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261210e">
 </head>
-<body>
+<body data-page="privacy">
   <header>
-    <nav class="site-nav" aria-label="Primary">
-      <a href="/">Calculator</a>
-      <a href="/about">About &amp; Sources</a>
-      <a href="/privacy" aria-current="page">Privacy &amp; Disclosure</a>
-    </nav>
-    <h1>Privacy Policy &amp; Affiliate Disclosure</h1>
-    <p class="lead">Effective date: December 10, 2026</p>
+    <div class="header-bar">
+      <div class="brand-group">
+        <a href="/" class="brand-mark" data-keep-lang>TakeHome<span class="brand-dot" aria-hidden="true"></span></a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/" data-keep-lang data-pi18n="navCalc">Calculator</a>
+          <a href="/about" data-keep-lang data-pi18n="navAbout">Sources</a>
+          <a href="/privacy" aria-current="page" data-keep-lang data-pi18n="navPrivacy">Privacy</a>
+        </nav>
+      </div>
+      <div class="header-controls">
+        <div class="lang-picker" id="lang-picker">
+          <button type="button" id="lang-trigger" class="lang-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Change language">
+            <svg class="globe-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M2 12h20"></path>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span id="lang-trigger-label">English</span>
+            <svg class="chevron-icon" viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 8l4 4 4-4"></path>
+            </svg>
+          </button>
+          <div id="lang-menu" class="lang-menu" role="menu" aria-label="Select language" hidden>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="true" data-lang-choice="en"><span class="lang-native">English</span><span class="lang-code">EN</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="ja"><span class="lang-native">日本語</span><span class="lang-code">JA</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="de"><span class="lang-native">Deutsch</span><span class="lang-code">DE</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="ko"><span class="lang-native">한국어</span><span class="lang-code">KO</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="es"><span class="lang-native">Español</span><span class="lang-code">ES</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="it"><span class="lang-native">Italiano</span><span class="lang-code">IT</span></button>
+            <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang-choice="fr"><span class="lang-native">Français</span><span class="lang-code">FR</span></button>
+          </div>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">Dark</button>
+      </div>
+    </div>
+    <h1 data-pi18n="privacyTitle">Privacy Policy &amp; Affiliate Disclosure</h1>
+    <p class="lead" data-pi18n="privacyLead">Effective date: December 10, 2026 · Zero tracking, zero ads, 100% browser-side math.</p>
+    <div class="lang-bar" role="group" aria-label="Languages">
+      <span class="lang-bar-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M2 12h20"></path>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span>A/あ</span>
+      </span>
+      <button type="button" class="lang-pill" data-lang-choice="en" aria-pressed="true">English</button>
+      <button type="button" class="lang-pill" data-lang-choice="ja" aria-pressed="false">日本語</button>
+      <button type="button" class="lang-pill" data-lang-choice="de" aria-pressed="false">Deutsch</button>
+      <button type="button" class="lang-pill" data-lang-choice="ko" aria-pressed="false">한국어</button>
+      <button type="button" class="lang-pill" data-lang-choice="es" aria-pressed="false">Español</button>
+      <button type="button" class="lang-pill" data-lang-choice="it" aria-pressed="false">Italiano</button>
+      <button type="button" class="lang-pill" data-lang-choice="fr" aria-pressed="false">Français</button>
+    </div>
   </header>
 
   <main>
-    <h2>1. Client-Side Calculations Only</h2>
-    <p>All calculations run locally inside your web browser using JavaScript. Amounts, custom fee rates, and results you enter are never transmitted to or stored on any server operated by this site.</p>
+    <section class="editorial-section top-section">
+      <h2 data-pi18n="privH2_1">1. Client-Side Calculations Only</h2>
+      <p data-pi18n="privP_1">All tax, social insurance, fee, and pricing calculations run strictly inside your web browser using JavaScript. Income figures, prices, custom rates, and results you enter are never transmitted to or stored on any server operated by TakeHome.</p>
+    </section>
 
-    <h2>2. No Cookies, Ads, or Analytics Trackers</h2>
-    <p>This website does not display third-party advertisements, does not set tracking cookies, and does not run third-party behavioral analytics scripts. Static files are served via Cloudflare Pages, which may process standard HTTP connection metadata (such as IP address and user agent) strictly for network delivery and security.</p>
+    <section class="editorial-section">
+      <h2 data-pi18n="privH2_2">2. No Cookies, Ads, or Analytics Trackers</h2>
+      <p data-pi18n="privP_2">This website displays no third-party advertisements, sets no tracking cookies, and loads no behavioral analytics or ad-retargeting scripts. Static files are served via Cloudflare's global edge network, which processes standard HTTP connection metadata (such as IP address and user agent) solely for delivery and DDoS/security protection.</p>
+    </section>
 
-    <h2>3. Affiliate Disclosure</h2>
-    <p>To keep this tool free and ad-free, this site may include referral or affiliate links to lower-fee digital commerce platforms (marked with <code>rel="sponsored"</code> and an inline disclosure). If you click an affiliate link and sign up or make a qualifying transaction, the site owner may earn a commission at no additional cost to you.</p>
-    <p>Fee numbers and comparisons are calculated mathematically from publicly documented pricing schedules and are not altered by affiliate relationships.</p>
+    <section class="editorial-section">
+      <h2 data-pi18n="privH2_3">3. Affiliate Disclosure</h2>
+      <p data-pi18n="privP_3a">To keep TakeHome completely free and ad-free, pages may include referral or affiliate links to lower-fee commerce platforms (clearly marked with rel="sponsored" and an inline disclosure). If you click an affiliate link and sign up or make a qualifying purchase, the site operator may earn a commission at zero extra cost to you.</p>
+      <p data-pi18n="privP_3b">All fee comparisons, rankings, and tax numbers are calculated mathematically from publicly documented rates and are never altered by affiliate relationships.</p>
+    </section>
 
-    <h2>4. Voluntary Support Links</h2>
-    <p>This site may display an optional link to Ko-fi for voluntary user support. Clicking external links (including affiliate partners or Ko-fi) takes you to third-party websites governed by their own privacy policies.</p>
+    <section class="editorial-section">
+      <h2 data-pi18n="privH2_4">4. Voluntary Support Links</h2>
+      <p data-pi18n="privP_4">This site includes an optional Ko-fi link for voluntary reader support. Clicking any external link (including affiliate partners, Ko-fi, or official tax authority links) takes you to a third-party website governed by its own privacy policy.</p>
+    </section>
 
-    <h2>5. Accuracy Disclaimer</h2>
-    <p>Calculator results are provided for informational purposes only and do not constitute financial, legal, or tax advice. Always confirm current pricing directly with your payment processor or platform before setting final prices.</p>
+    <section class="editorial-section">
+      <h2 data-pi18n="privH2_5">5. Accuracy &amp; Tax Disclaimer</h2>
+      <p data-pi18n="privP_5">All outputs are provided for planning and informational purposes only and do not constitute tax, legal, accounting, or financial advice. Always verify live tax brackets, insurance rules, and payment processor fees directly with official authorities or your provider.</p>
+    </section>
   </main>
 
   <footer>
     <nav aria-label="Footer">
-      <a href="/">Calculator</a>
-      <a href="/about">About &amp; Official Sources</a>
-      <a href="/privacy">Privacy &amp; Affiliate Disclosure</a>
+      <a href="/" data-keep-lang data-pi18n="navCalc">Calculator</a>
+      <a href="/about" data-keep-lang data-pi18n="navAbout">Sources</a>
+      <a href="/privacy" data-keep-lang data-pi18n="navPrivacy">Privacy</a>
     </nav>
-    <p><a href="/">&larr; Back to Calculator</a></p>
+    <p><a href="/" data-keep-lang data-pi18n="backCalc">&larr; Back to Calculator</a></p>
+    <p data-pi18n="footerNote">Made independently. All brand names belong to their owners. Estimates only — always confirm live rates.</p>
   </footer>
+
+  <script src="pages-i18n.js?v=20261210e"></script>
 </body>
 </html>

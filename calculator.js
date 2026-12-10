@@ -2131,6 +2131,12 @@
           btn.setAttribute("aria-pressed", String(isActive));
         }
       }
+      var navLinks = document.querySelectorAll("a[data-keep-lang]");
+      for (var n = 0; n < navLinks.length; n++) {
+        var baseHref = navLinks[n].getAttribute("data-base-href") || navLinks[n].getAttribute("href").split("?")[0];
+        navLinks[n].setAttribute("data-base-href", baseHref);
+        navLinks[n].setAttribute("href", state.lang === "en" ? baseHref : baseHref + "?lang=" + encodeURIComponent(state.lang));
+      }
     }
 
     function setLangMenuOpen(open) {
