@@ -11,5 +11,10 @@ window.SITE_CONFIG = {
   AFFILIATE_COMPARE_PROC_PCT: 0.029,
   AFFILIATE_COMPARE_PROC_FIXED: 0.3,
   KOFI_URL: "https://ko-fi.com/srapple",
-  KOFI_CTA_TEXT: "Support on Ko-fi"
+  KOFI_CTA_TEXT: "Support on Ko-fi",
+  // Display Ads ("a-ads" | "adsterra" | "adsense" | "iframe" | "" to hide slots)
+  AD_PROVIDER: "",
+  ADSENSE_CLIENT: "",
+  AD_UNIT_MID: "",
+  AD_UNIT_BOTTOM: ""
 };

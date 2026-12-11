@@ -4,6 +4,7 @@ load("pages-i18n.js");
 load("tax-data.js");
 load("tax-regions-all.js");
 load("i18n-extra-langs.js");
+load("ads.js");
 load("calculator.js");
 
 var passed = 0;
@@ -468,6 +469,17 @@ assert(!/[ぁ-んァ-ン一-龥]/.test(I18N.localizeRegionLabel(TAX.COUNTRIES.JP
 assert(/[ぁ-んァ-ン一-龥]/.test(I18N.localizeRegionNote(TAX.COUNTRIES.AE.regions[0], TAX.COUNTRIES.AE, "ja")), "JA Dubai note in Japanese");
 assert(/[ก-ฮ]/.test(I18N.localizeRegionNote(TAX.COUNTRIES.TH.regions[0], TAX.COUNTRIES.TH, "th")), "TH Thailand note in Thai");
 assert(/[\u0600-\u06FF]/.test(I18N.localizeRegionNote(TAX.COUNTRIES.AE.regions[0], TAX.COUNTRIES.AE, "ar")), "AR Dubai note in Arabic");
+
+// 22. Plug-and-Play Display Ad Engine (A-Ads / Adsterra / AdSense / Safe Hide)
+var AD = globalThis.AD_ENGINE;
+assert(Boolean(AD), "AD_ENGINE loaded");
+assertEq(AD.buildAdConfig({ AD_PROVIDER: "", AD_UNIT_MID: "" }).active, false, "Ads stay hidden when unconfigured");
+assertEq(AD.buildAdConfig({ AD_PROVIDER: "a-ads", AD_UNIT_MID: "2345678" }).active, true, "A-Ads active when unit ID set");
+assertEq(AD.getAAdsIframeSrc("2345678", false), "https://ad.a-ads.com/2345678?size=728x90", "A-Ads desktop 728x90 iframe URL");
+assertEq(AD.getAAdsIframeSrc("2345678", true), "https://ad.a-ads.com/2345678?size=320x100", "A-Ads mobile 320x100 iframe URL");
+for (var al = 0; al < I18N.SUPPORTED.length; al++) {
+  assert(Boolean(AD.getAdLabel(I18N.SUPPORTED[al])), "Ad disclosure label exists for " + I18N.SUPPORTED[al]);
+}
 
 print("TESTS COMPLETE: passed=" + passed + " failed=" + failed);
 if (failed > 0) {
